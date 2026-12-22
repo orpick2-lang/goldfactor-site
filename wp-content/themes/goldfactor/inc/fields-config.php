@@ -34,7 +34,7 @@ function gf_groups() {
 			'finder_hide' => gf_f( 'checkbox', 'להסתיר את האזור הזה' ),
 		) ),
 		'cards'    => array( 'on' => 'front', 'title' => '3. שלושת הנושאים', 'fields' => array(
-			'cards' => gf_f( 'repeater', '', array( 'row' => 'title', 'sub' => array( 'title' => gf_f( 'text', 'כותרת' ), 'text' => gf_f( 'textarea', 'טקסט' ), 'label' => gf_f( 'text', 'טקסט הקישור' ), 'url' => gf_f( 'text', 'קישור' ) ) ) ),
+			'cards' => gf_f( 'repeater', '', array( 'row' => 'title', 'sub' => array( 'title' => gf_f( 'text', 'כותרת' ), 'text' => gf_f( 'textarea', 'טקסט' ), 'label' => gf_f( 'text', 'טקסט הקישור' ), 'url' => gf_f( 'text', 'קישור' ), 'image' => gf_f( 'image', 'תמונה' ) ) ) ),
 		) ),
 		'about'    => array( 'on' => 'front', 'title' => '4. ליווי וייעוץ', 'fields' => array(
 			'about_title' => gf_f( 'text', 'כותרת' ),
@@ -52,6 +52,9 @@ function gf_groups() {
 			'questions' => gf_f( 'repeater', '', array( 'row' => 'text', 'sub' => array( 'text' => gf_f( 'textarea', 'שאלה' ) ) ) ),
 		) ),
 		'reviews'  => array( 'on' => 'front', 'title' => '6. המלצות מגוגל', 'fields' => array(
+			'rev_score' => gf_f( 'text', 'דירוג בגוגל' ),
+			'rev_count' => gf_f( 'number', 'מספר הביקורות בגוגל' ),
+			'rev_url'   => gf_f( 'text', 'קישור לפרופיל בגוגל' ),
 			'reviews' => gf_f( 'repeater', '', array( 'row' => 'name', 'sub' => array( 'name' => gf_f( 'text', 'שם' ), 'stars' => gf_f( 'number', 'כוכבים (1 עד 5)' ), 'text' => gf_f( 'textarea', 'ההמלצה, כלשונה', array( 'rows' => 6 ) ) ) ) ),
 		) ),
 		'services' => array( 'on' => 'front', 'title' => '7. שירותים', 'fields' => array(

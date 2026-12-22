@@ -1,27 +1,29 @@
 <?php
 defined( 'ABSPATH' ) || exit;
-$rows = gf_rows( 'reviews', $args['id'] );
+$pid  = $args['id'];
+$rows = gf_rows( 'reviews', $pid );
 if ( ! $rows ) {
 	return;
 }
+$star  = gf_icon( 'star' );
+$score = gf( 'rev_score', $pid );
+$count = gf( 'rev_count', $pid );
 ?>
-<section class="h-rev" aria-label="Google"><div class="w reviews" data-tabs>
-	<div class="names" role="group" aria-label="Google">
-		<?php foreach ( $rows as $i => $r ) : ?>
-			<button type="button" aria-pressed="<?php echo 0 === $i ? 'true' : 'false'; ?>" aria-controls="rev-<?php echo (int) $i; ?>"><?php echo esc_html( $r['name'] ); ?></button>
-		<?php endforeach; ?>
+<section class="h-rev" aria-label="ביקורות בגוגל">
+	<div class="in"><div class="head">
+		<?php if ( $score ) : ?><p class="score"><b dir="ltr"><?php echo esc_html( $score ); ?></b><span><span class="stars" aria-hidden="true"><?php echo str_repeat( $star, 5 ); // phpcs:ignore ?></span><?php
+			$t = $count ? $count . ' ביקורות בגוגל' : 'ביקורות בגוגל';
+			echo gf( 'rev_url', $pid ) ? '<a href="' . esc_url( gf( 'rev_url', $pid ) ) . '" target="_blank" rel="noopener">' . esc_html( $t ) . '</a>' : esc_html( $t );
+		?></span></p><?php endif; ?>
+		<div class="step"><button type="button" data-rail="-1" aria-controls="rev-rail" aria-label="הביקורות הקודמות"><?php echo gf_icon( 'next' ); // phpcs:ignore ?></button><button type="button" data-rail="1" aria-controls="rev-rail" aria-label="הביקורות הבאות"><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></button><i class="prog" aria-hidden="true"></i></div>
 	</div>
-	<div class="rev-list">
-		<?php
-		foreach ( $rows as $i => $r ) :
-			$len = mb_strlen( $r['text'] );
-			$n   = max( 1, min( 5, (int) $r['stars'] ) );
-			?>
-			<figure id="rev-<?php echo (int) $i; ?>" class="<?php echo 0 === $i ? 'on' : ''; ?> <?php echo $len > 1000 ? 'long' : ( $len > 300 ? '' : 'short' ); ?>">
-				<figcaption><strong><?php echo esc_html( $r['name'] ); ?></strong><span class="stars" role="img" aria-label="Google <?php echo (int) $n; ?>/5"><?php echo str_repeat( gf_icon( 'star' ), $n ); // phpcs:ignore ?></span><span class="src">Google</span></figcaption>
-				<blockquote<?php echo $len > 420 ? ' data-clamp' : ''; ?>><?php echo esc_html( $r['text'] ); ?></blockquote>
+	<div class="rail" id="rev-rail" tabindex="0" role="group" aria-label="ביקורות בגוגל">
+		<?php foreach ( $rows as $r ) : $n = max( 1, min( 5, (int) $r['stars'] ) ); ?>
+			<figure>
+				<span class="stars" role="img" aria-label="<?php echo (int) $n; ?> מתוך 5 כוכבים"><?php echo str_repeat( $star, $n ); // phpcs:ignore ?></span>
+				<blockquote<?php echo mb_strlen( $r['text'] ) > 230 ? ' data-clamp' : ''; ?>><?php echo esc_html( $r['text'] ); ?></blockquote>
+				<figcaption><i aria-hidden="true"><?php echo esc_html( mb_strtoupper( mb_substr( $r['name'], 0, 1 ) ) ); ?></i><span><strong><?php echo esc_html( $r['name'] ); ?></strong>Google</span></figcaption>
 			</figure>
 		<?php endforeach; ?>
-		<div class="step"><button type="button" data-step="-1" aria-label="ההמלצה הקודמת"><?php echo gf_icon( 'next' ); // phpcs:ignore ?></button><button type="button" data-step="1" aria-label="ההמלצה הבאה"><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></button></div>
-	</div>
-</div></section>
+	</div></div>
+</section>

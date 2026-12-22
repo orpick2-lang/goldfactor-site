@@ -9,9 +9,6 @@ defined( 'ABSPATH' ) || exit;
 function gf_seed_originals() {
 	return array(
 		'care.jpg'   => '6t.jpg',
-		't8.jpg'     => '8t.jpg',
-		't4.jpg'     => '4t.jpg',
-		't7.jpg'     => '7t.jpg',
 		'pillow.png' => 'pillow.png',
 		'maria.jpg'  => 'maria.jpg',
 		'trophy.jpg' => 'gold-factor-trophy-2027-617x1024.png',
@@ -71,7 +68,7 @@ function gf_seed_images( $v, $demo, &$log ) {
 	if ( $id ) {
 		return $id;
 	}
-	if ( $demo || 0 === strpos( $file, 'film-' ) ) {
+	if ( $demo || 0 === strpos( $file, 's-' ) ) {
 		$log[] = "תמונה זמנית, כדאי להחליף: $file";
 		return gf_seed_upload( $file, $alt );
 	}

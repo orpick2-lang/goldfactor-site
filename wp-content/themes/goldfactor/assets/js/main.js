@@ -44,11 +44,14 @@
   });
   function more(el, cls) {
     el.classList.add(cls);
+    if (cls === 'clamp' && el.scrollHeight <= el.clientHeight + 2) return el.classList.remove(cls);
     var b = d.createElement('button'); b.type = 'button'; b.className = 'readmore'; b.textContent = 'קרא עוד';
+    var card = el.closest('.rail figure');
+    if (card) { b.addEventListener('click', function () { var c = card.cloneNode(true); c.querySelector('.clamp').classList.remove('clamp'); c.querySelector('.readmore').remove(); c.className = 'full-rev'; pop(c); }); el.after(b); return; }
     b.addEventListener('click', function () { el.classList.remove(cls); el.tabIndex = -1; el.focus({ preventScroll: true }); b.remove(); });
     el.after(b);
   }
-  $('[data-clamp]').forEach(function (el) { more(el, 'clamp'); });
+  document.fonts.ready.then(function () { $('[data-clamp]').forEach(function (el) { more(el, 'clamp'); }); });
   $('[data-clamp-box]').forEach(function (el) { if (el.dataset.clampBox === 'phone' && !small.matches) return; if (el.scrollHeight > 480) more(el, 'lock'); });
   if (small.matches) $('[data-clamp-phone]').forEach(function (el) { if (el.textContent.length > 150) more(el, 'clamp3'); });
 
@@ -102,6 +105,16 @@
     b.addEventListener('click', function () { var r = d.getElementById(b.getAttribute('aria-controls')), c = r.firstElementChild; r.scrollBy({ left: -b.dataset.rail * (c.offsetWidth + 24) * 2, behavior: still.matches ? 'auto' : 'smooth' }); });
   });
 
+  /* rails can be dragged with the mouse */
+  $('.rail').forEach(function (r) {
+    var x = null, moved = 0, from = 0;
+    r.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && !e.button) { x = e.clientX; from = r.scrollLeft; moved = 0; } });
+    addEventListener('pointermove', function (e) { if (x === null) return; moved = e.clientX - x; if (Math.abs(moved) > 5) { r.classList.add('drag'); r.scrollLeft = from - moved; } });
+    addEventListener('pointerup', function () { if (x === null) return; x = null; r.classList.remove('drag'); });
+    r.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    r.addEventListener('click', function (e) { if (Math.abs(moved) > 5) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+  });
+
   /* hero film: joins after the page is ready, plays one clean segment in a loop */
   var hero = d.querySelector('.hero'), film = d.querySelector('.film'), ctl = null;
   function fileFilm(src) {
@@ -111,7 +124,7 @@
     return { play: function () { v.play(); }, pause: function () { v.pause(); } };
   }
   function tubeFilm(id, from, to) {
-    var f = d.createElement('iframe'), warm = Math.max(0, from - 4), alive = 0, state = -1;
+    var f = d.createElement('iframe'), warm = Math.max(0, from - 4), alive = 0, state = -1, sharp = 0, began = 0;
     f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&playsinline=1&disablekb=1&fs=0&rel=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&start=' + warm + '&origin=' + encodeURIComponent(location.origin);
     f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.title = ''; f.referrerPolicy = 'strict-origin-when-cross-origin';
     function say(m) { if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify(m), '*'); }
@@ -120,11 +133,14 @@
       if (e.source !== f.contentWindow || typeof e.data !== 'string') return;
       var m; try { m = JSON.parse(e.data); } catch (x) { return; }
       var n = m.info || {}, t = n.currentTime;
+      if (n.playbackQuality) sharp = /^hd|high/.test(n.playbackQuality);
       if (typeof n.playerState === 'number') { state = n.playerState; if (state !== 1) film.classList.remove('on'); }
       if (typeof t !== 'number') return;
-      alive = 1;
+      alive = 1; if (state === 1 && !began) began = Date.now();
+      /* stays on the sharp still until YouTube reaches HD (or 20 seconds pass) */
+      if (!began || Date.now() - began < 3600 || (!sharp && Date.now() - began < 20000)) { if (to && t > to) cmd('seekTo', [from, true]); return; }
       if (to && t > to - 1.3) film.classList.remove('on');
-      if (to && t > to) cmd('seekTo', [from - .4, true]);
+      if (to && t > to) cmd('seekTo', [Math.max(0, from - .4), true]);
       else if (state === 1 && t >= from && (!to || t < to - 1.3)) film.classList.add('on');
     });
     var hi = setInterval(function () { if (alive) return clearInterval(hi); say({ event: 'listening', id: 1, channel: 'widget' }); }, 400);
