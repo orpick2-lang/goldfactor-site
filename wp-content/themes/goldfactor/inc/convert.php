@@ -1463,7 +1463,7 @@ function gf_convert_emblems( $html ) {
 			return ''; // The page's own head carries the emblem now.
 		}
 		$next = substr( $html, $m[0][1] + strlen( $m[0][0] ), 2600 );
-		$near = preg_match( '~<h[2-4][^>]*>(.*?)</h[2-4]>~su', $next, $x ) ? wp_strip_all_tags( $x[1] ) : '';
+		$near = preg_match( '~<(h[2-4]|p)\b[^>]*>(.*?)</\1>~su', $next, $x ) ? wp_strip_all_tags( $x[2] ) : '';
 		$ic   = gf_topic( $near ? $near : $m[2][0] );
 		return '<!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"gx-emb"} -->' . "\n" . '<figure class="wp-block-image size-full gx-emb"><img src="' . esc_url( GF_URI . "/assets/img/ic/$ic.svg" ) . '" alt="' . $m[2][0] . '"/></figure>' . "\n<!-- /wp:image -->";
 	}, $html, -1, $n, PREG_OFFSET_CAPTURE );
@@ -1510,7 +1510,7 @@ function gf_convert_scene( $id ) {
 			$w = $g( 'background_image' );
 			$n = $g( 'background_image_mobile' );
 			if ( $w[1] >= 1400 && $w[1] > $w[2] * 1.5 && ! preg_match( '~לאתר-01|bg\.~u', rawurldecode( (string) wp_get_attachment_url( $w[0] ) ) ) ) {
-				$face = $n[2] > $n[1] && ! preg_match( '~/90\.jpg~', (string) wp_get_attachment_url( $n[0] ) );
+				$face = $n[2] > $n[1] && ! preg_match( '~222-scaled~', (string) wp_get_attachment_url( $n[0] ) );
 				return array( $w[0], $face ? $n[0] : 0 );
 			}
 		}
