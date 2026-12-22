@@ -6,8 +6,8 @@ if ( gf( 'finder_hide', $args['id'] ) || ! $care || ! $areas ) {
 	return;
 }
 ?>
-<section class="finder">
-	<form class="wrap" action="<?php echo esc_url( gf_url( gf( 'rating_url' ) ) ); ?>" method="get">
+<div class="finder">
+	<form action="<?php echo esc_url( gf_url( gf( 'rating_url' ) ) ); ?>" method="get">
 		<fieldset><legend><?php echo esc_html( gf( 'care_q' ) ); ?></legend><div class="chips">
 			<?php foreach ( $care as $c ) : ?>
 				<label><input type="radio" name="care" value="<?php echo esc_attr( $c['slug'] ); ?>"><span><?php echo esc_html( $c['label'] ); ?></span></label>
@@ -20,4 +20,4 @@ if ( gf( 'finder_hide', $args['id'] ) || ! $care || ! $areas ) {
 		</select></p>
 		<button class="btn btn-gold" type="submit"><?php echo esc_html( gf( 'find_btn' ) ); ?></button>
 	</form>
-</section>
+</div>

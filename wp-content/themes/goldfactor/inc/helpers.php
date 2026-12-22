@@ -74,7 +74,7 @@ function gf_video( $video, $img_id, $title, $class = '' ) {
 	if ( ! $id ) {
 		return '';
 	}
-	$img = gf_img( $img_id, 'medium_large', array( 'alt' => '', 'sizes' => '(max-width: 980px) 78vw, 420px' ) );
+	$img = gf_img( $img_id, 'medium_large', array( 'alt' => '', 'sizes' => '(max-width: 980px) 82vw, 560px' ) );
 	if ( ! $img ) {
 		$img = '<img src="https://i.ytimg.com/vi/' . esc_attr( $id ) . '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">';
 	}
@@ -86,7 +86,7 @@ function gf_video( $video, $img_id, $title, $class = '' ) {
 
 function gf_icon( $n ) {
 	$i = array(
-		'play'  => '<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M6 3l13 8-13 8z"/></svg>',
+		'play'  => '<svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M3 1.500l13.500 8.500L3 18.500z"/></svg>',
 		'pause' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M4 2h3.5v14H4zM10.500 2H14v14h-3.500z"/><path class="i-play" d="M4 2l12 7-12 7z"/></svg>',
 		'next'  => '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 8-8 8"/></svg>',
 		'prev'  => '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l-8 8 8 8"/></svg>',

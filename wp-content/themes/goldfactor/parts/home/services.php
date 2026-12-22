@@ -1,9 +1,10 @@
 <?php defined( 'ABSPATH' ) || exit; $pid = $args['id']; ?>
-<section class="sec mist"><div class="wrap">
-	<div class="cols split"><h2><?php echo esc_html( gf( 'services_title', $pid ) ); ?></h2><div class="rich wide"><?php echo gf_rich( gf( 'services_text', $pid ) ); // phpcs:ignore ?></div></div>
-	<div class="svc">
-		<?php foreach ( gf_rows( 'services', $pid ) as $i => $s ) : ?>
-			<a href="<?php echo esc_url( gf_url( $s['url'] ) ); ?>"><?php echo gf_img( $s['image'], 0 === $i ? 'large' : 'medium_large', array( 'sizes' => '(max-width: 980px) 112px, ' . ( 0 === $i ? '620px' : '420px' ) ) ); // phpcs:ignore ?><span><strong><?php echo esc_html( $s['title'] ); ?></strong><span><?php echo esc_html( $s['text'] ); ?></span></span></a>
+<section class="h-svc">
+	<div class="w top"><h2><?php echo esc_html( gf( 'services_title', $pid ) ); ?></h2><div class="rich"><?php echo gf_rich( gf( 'services_text', $pid ) ); // phpcs:ignore ?></div></div>
+	<div class="rail" id="svc-rail" tabindex="0" role="group" aria-label="<?php echo esc_attr( gf( 'services_title', $pid ) ); ?>">
+		<?php foreach ( gf_rows( 'services', $pid ) as $s ) : ?>
+			<a href="<?php echo esc_url( gf_url( $s['url'] ) ); ?>"><span class="ph"><?php echo gf_img( $s['image'], 'large', array( 'sizes' => '(max-width: 980px) 78vw, 420px' ) ); // phpcs:ignore ?></span><strong><?php echo esc_html( $s['title'] ); ?></strong><span class="d"><?php echo esc_html( $s['text'] ); ?></span></a>
 		<?php endforeach; ?>
 	</div>
-</div></section>
+	<div class="w"><div class="step"><button type="button" data-rail="-1" aria-controls="svc-rail" aria-label="השירותים הקודמים"><?php echo gf_icon( 'next' ); // phpcs:ignore ?></button><button type="button" data-rail="1" aria-controls="svc-rail" aria-label="השירותים הבאים"><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></button></div></div>
+</section>

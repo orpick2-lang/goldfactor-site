@@ -71,7 +71,7 @@ function gf_seed_images( $v, $demo, &$log ) {
 	if ( $id ) {
 		return $id;
 	}
-	if ( $demo || 'hero.jpg' === $file ) {
+	if ( $demo || 0 === strpos( $file, 'film-' ) ) {
 		$log[] = "תמונה זמנית, כדאי להחליף: $file";
 		return gf_seed_upload( $file, $alt );
 	}

@@ -25,6 +25,9 @@ function gf_groups() {
 			'hero_url2'  => gf_f( 'text', 'קישור' ),
 			'hero_image' => gf_f( 'image', 'תמונה', array( 'help' => 'נטענת ראשונה, וגם מוצגת במקום הווידאו במובייל. מומלץ 1920x1080.' ) ),
 			'hero_video' => gf_f( 'file', 'וידאו (MP4, לא חובה)', array( 'help' => 'קטע קצר ללא קול, עד כ-3MB. נטען אחרי שהעמוד מוכן, במסך מחשב בלבד.' ) ),
+			'hero_yt'    => gf_f( 'text', 'או: סרטון יוטיוב, קישור', array( 'help' => 'רץ ברקע בלי קול. עדיף קובץ MP4 בשדה שמעל: הוא נטען מהר יותר ובלי יוטיוב.' ) ),
+			'hero_from'  => gf_f( 'number', 'משנייה' ),
+			'hero_to'    => gf_f( 'number', 'עד שנייה' ),
 			'hero_flip'  => gf_f( 'checkbox', 'להפוך את התמונה והווידאו מימין לשמאל' ),
 		) ),
 		'finder'   => array( 'on' => 'front', 'title' => '2. חיפוש בית אבות', 'fields' => array(
@@ -41,9 +44,11 @@ function gf_groups() {
 			'about_url1'  => gf_f( 'text', 'קישור' ),
 			'about_btn2'  => gf_f( 'text', 'כפתור משני' ),
 			'about_url2'  => gf_f( 'text', 'קישור' ),
-			'about_image' => gf_f( 'image', 'תמונה' ),
+			'about_image' => gf_f( 'image', 'תמונה קטנה' ),
+			'about_image2' => gf_f( 'image', 'תמונה גדולה' ),
 		) ),
 		'questions' => array( 'on' => 'front', 'title' => '5. שאלות', 'fields' => array(
+			'q_bg' => gf_f( 'image', 'תמונת רקע' ),
 			'questions' => gf_f( 'repeater', '', array( 'row' => 'text', 'sub' => array( 'text' => gf_f( 'textarea', 'שאלה' ) ) ) ),
 		) ),
 		'reviews'  => array( 'on' => 'front', 'title' => '6. המלצות מגוגל', 'fields' => array(
@@ -85,6 +90,10 @@ function gf_groups() {
 			'maria_title' => gf_f( 'text', 'כותרת' ),
 			'maria_text'  => gf_f( 'rich', 'טקסט' ),
 			'maria_image' => gf_f( 'image', 'תמונה' ),
+		) ),
+		'formpics' => array( 'on' => 'front', 'title' => '12. תמונות ליד הטפסים', 'fields' => array(
+			'form_image'  => gf_f( 'image', 'טופס ראשון' ),
+			'form_image2' => gf_f( 'image', 'טופס שני' ),
 		) ),
 		/* ---------- one nursing home ---------- */
 		'home'     => array( 'on' => 'nursing', 'title' => 'פרטי בית האבות', 'fields' => array(

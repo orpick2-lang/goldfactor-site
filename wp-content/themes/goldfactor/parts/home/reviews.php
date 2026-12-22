@@ -5,7 +5,7 @@ if ( ! $rows ) {
 	return;
 }
 ?>
-<section class="sec" aria-label="Google"><div class="wrap reviews" data-tabs>
+<section class="h-rev" aria-label="Google"><div class="w reviews" data-tabs>
 	<div class="names" role="group" aria-label="Google">
 		<?php foreach ( $rows as $i => $r ) : ?>
 			<button type="button" aria-pressed="<?php echo 0 === $i ? 'true' : 'false'; ?>" aria-controls="rev-<?php echo (int) $i; ?>"><?php echo esc_html( $r['name'] ); ?></button>
