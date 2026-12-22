@@ -1,4 +1,5 @@
 (function () {
+  var self = document.currentScript;
   var d = document, $ = function (s, r) { return [].slice.call((r || d).querySelectorAll(s)); };
   var small = matchMedia('(max-width: 980px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -47,7 +48,7 @@
     if (cls === 'clamp' && el.scrollHeight <= el.clientHeight + 2) return el.classList.remove(cls);
     var b = d.createElement('button'); b.type = 'button'; b.className = 'readmore'; b.textContent = 'קרא עוד';
     var card = el.closest('.rail figure');
-    if (card) { b.addEventListener('click', function () { var c = card.cloneNode(true); c.querySelector('.clamp').classList.remove('clamp'); c.querySelector('.readmore').remove(); c.className = 'full-rev'; pop(c); }); el.after(b); return; }
+    if (card) { b.addEventListener('click', function () { var c = card.cloneNode(true); c.querySelector('.clamp').classList.remove('clamp'); c.querySelector('.readmore').remove(); c.className = 'full-rev'; morph(card, function () { pop(c); return c; }); }); el.after(b); return; }
     b.addEventListener('click', function () { el.classList.remove(cls); el.tabIndex = -1; el.focus({ preventScroll: true }); b.remove(); });
     el.after(b);
   }
@@ -73,6 +74,13 @@
     g.addEventListener('click', function (e) { if (e.target === g) g.close(); });
     d.body.append(g); g.showModal();
   }
+  /* the thing you clicked grows into the dialog */
+  function morph(from, open) {
+    if (!d.startViewTransition || still.matches) return open();
+    var to; from.style.viewTransitionName = 'grow';
+    d.startViewTransition(function () { from.style.viewTransitionName = ''; to = open(); to.style.viewTransitionName = 'grow'; })
+      .finished.then(function () { to.style.viewTransitionName = ''; });
+  }
   function gallery(p) {
     var all = $('a[data-pic]'), n = all.indexOf(p), box = d.createElement('div'), i = new Image(), t = d.createElement('p');
     function show(k) { n = (k + all.length) % all.length; i.src = all[n].href; i.alt = all[n].querySelector('img').alt; t.textContent = (n + 1) + ' מתוך ' + all.length; }
@@ -87,7 +95,7 @@
     if (a) {
       e.preventDefault();
       var f = frame(a.dataset.yt, a.getAttribute('aria-label') || a.textContent.trim());
-      if (a.hasAttribute('data-pop')) return pop(f);
+      if (a.hasAttribute('data-pop')) return morph(a, function () { pop(f); return f; });
       var w = d.createElement('div'); w.className = a.className; w.append(f); a.replaceWith(w); f.focus();
     } else if (p) {
       e.preventDefault();
@@ -105,6 +113,21 @@
     b.addEventListener('click', function () { var r = d.getElementById(b.getAttribute('aria-controls')), c = r.firstElementChild; r.scrollBy({ left: -b.dataset.rail * (c.offsetWidth + 24) * 2, behavior: still.matches ? 'auto' : 'smooth' }); });
   });
 
+  /* where each card stands in its rail */
+  $('.rail').forEach(function (r) {
+    var due = 0;
+    function place() {
+      due = 0; var w = r.clientWidth;
+      [].map.call(r.children, function (c) { return [c, c.offsetLeft - r.scrollLeft - (r.offsetParent === c.offsetParent ? r.offsetLeft : 0), c.offsetWidth]; }).forEach(function (q) {
+        var l = Math.max(0, -q[1]) / q[2], t = Math.max(0, q[1] + q[2] - w) / q[2], e = Math.min(1, Math.max(l, t));
+        q[0].style.setProperty('--e', e.toFixed(3)); q[0].style.setProperty('--s', l > t ? -1 : 1);
+        q[0].style.setProperty('--p', Math.max(-1, Math.min(1, (q[1] + q[2] / 2) / w * 2 - 1)).toFixed(3));
+      });
+    }
+    r.addEventListener('scroll', function () { if (!due) due = requestAnimationFrame(place); }, { passive: true });
+    new ResizeObserver(place).observe(r);
+  });
+
   /* rails can be dragged with the mouse */
   $('.rail').forEach(function (r) {
     var x = null, moved = 0, from = 0;
@@ -114,6 +137,28 @@
     r.addEventListener('dragstart', function (e) { e.preventDefault(); });
     r.addEventListener('click', function (e) { if (Math.abs(moved) > 5) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
   });
+
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !still.matches) {
+    /* eased wheel scrolling (native scroll underneath, so links, keyboard and find-in-page work as usual) */
+    var s = d.createElement('script'); s.src = self.src.replace('main.js', 'lenis.min.js');
+    s.onload = function () { window.gfLenis = new window.Lenis({ autoRaf: true, lerp: .11, anchors: { offset: -96 }, prevent: function (n) { return n.closest && n.closest('dialog,.mega,select'); } }); };
+    d.head.append(s);
+    /* light follows the pointer; panels lean toward it */
+    $('.h-doors a,.h-rev figure,.home .lead .wrap').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.style.setProperty('--x', x); el.style.setProperty('--y', y); });
+    });
+    /* main buttons pull slightly toward the pointer */
+    $('.btn').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(); el.style.translate = ((e.clientX - r.left - r.width / 2) * .12).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * .22).toFixed(1) + 'px'; });
+      el.addEventListener('pointerleave', function () { el.style.translate = ''; });
+    });
+    /* a drag cursor over the rails */
+    var cur = d.createElement('i'); cur.className = 'dragger'; cur.setAttribute('aria-hidden', 'true'); d.body.append(cur);
+    $('.rail').forEach(function (r) {
+      r.addEventListener('pointermove', function (e) { cur.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; cur.classList.toggle('on', !e.target.closest('button')); });
+      r.addEventListener('pointerleave', function () { cur.classList.remove('on'); });
+    });
+  }
 
   /* hero film: joins after the page is ready, plays one clean segment in a loop */
   var hero = d.querySelector('.hero'), film = d.querySelector('.film'), ctl = null;
@@ -152,7 +197,8 @@
     var net = navigator.connection || {};
     if (!still.matches && !net.saveData) addEventListener('load', function () {
       setTimeout(function () {
-        if (film.dataset.video) ctl = fileFilm(film.dataset.video);
+        if (window.gfScene) ctl = window.gfScene;
+        else if (film.dataset.video) ctl = fileFilm(film.dataset.video);
         else if (film.dataset.film) ctl = tubeFilm(film.dataset.film, +film.dataset.from, +film.dataset.to);
       }, 600);
     });
