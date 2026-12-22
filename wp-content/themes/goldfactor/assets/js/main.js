@@ -247,19 +247,14 @@
         else if (film.dataset.film) ctl = tubeFilm(film.dataset.film, +film.dataset.from, +film.dataset.to);
       }, 600);
     });
-    /* the two portraits: they change by themselves until stopped, or by choice */
+    /* the two portraits: they change by themselves until the visitor picks one */
     var sl = [].slice.call(hero.querySelectorAll('.sl')), now = 0;
     function turnTo(i) {
       now = i; film.classList.toggle('two', !!i);
       sl.forEach(function (x, k) { x.classList.toggle('on', k === i); x.setAttribute('aria-pressed', k === i); });
       if (window.gfScene && window.gfScene.show) window.gfScene.show(i);
     }
-    sl.forEach(function (x, i) { x.addEventListener('click', function () { turnTo(i); }); x.addEventListener('animationend', function () { if (scrollY < hero.offsetHeight) turnTo((now + 1) % sl.length); else { x.classList.remove('on'); void x.offsetWidth; x.classList.add('on'); } }); });
-    var b = d.querySelector('.pp');
-    b.addEventListener('click', function () {
-      var x = hero.classList.toggle('stopped'); b.setAttribute('aria-label', x ? b.dataset.play : b.dataset.pause);
-      if (ctl) ctl[x ? 'pause' : 'play']();
-    });
+    sl.forEach(function (x, i) { x.addEventListener('click', function () { turnTo(i); hero.classList.add('stopped'); if (ctl) ctl.pause(); }); x.addEventListener('animationend', function () { if (scrollY < hero.offsetHeight) turnTo((now + 1) % sl.length); else { x.classList.remove('on'); void x.offsetWidth; x.classList.add('on'); } }); });
   }
 
   var js = $('.jump a');
