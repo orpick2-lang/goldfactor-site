@@ -137,8 +137,8 @@
       if (typeof n.playerState === 'number') { state = n.playerState; if (state !== 1) film.classList.remove('on'); }
       if (typeof t !== 'number') return;
       alive = 1; if (state === 1 && !began) began = Date.now();
-      /* stays on the sharp still until YouTube reaches HD (or 20 seconds pass) */
-      if (!began || Date.now() - began < 3600 || (!sharp && Date.now() - began < 20000)) { if (to && t > to) cmd('seekTo', [from, true]); return; }
+      /* stays on the sharp still until YouTube delivers HD, so nobody sees a blurred film */
+      if (!began || Date.now() - began < 3600 || !sharp) { if (to && t > to) cmd('seekTo', [from, true]); return; }
       if (to && t > to - 1.3) film.classList.remove('on');
       if (to && t > to) cmd('seekTo', [Math.max(0, from - .4), true]);
       else if (state === 1 && t >= from && (!to || t < to - 1.3)) film.classList.add('on');
