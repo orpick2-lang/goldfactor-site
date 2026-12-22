@@ -13,7 +13,7 @@ $yt   = $file ? '' : gf_yt_id( gf( 'hero_yt', $pid ) );
 		printf( ' data-film="%s" data-from="%d" data-to="%d"', esc_attr( $yt ), (int) gf( 'hero_from', $pid, 0 ), (int) gf( 'hero_to', $pid, 0 ) );
 	}
 	?>>
-		<?php echo gf_img( gf( 'hero_image', $pid ), 'full', array( 'alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 980px) 560px, (max-aspect-ratio: 16/9) 178vh, 100vw' ) ); // phpcs:ignore ?>
+		<?php echo gf_img( gf( 'hero_image', $pid ), 'full', array( 'alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'sizes' => '(max-width: 980px) 430px, (max-aspect-ratio: 16/9) 178vh, 100vw' ) ); // phpcs:ignore ?>
 	</div>
 	<div class="hero-in">
 		<div class="hero-text">
