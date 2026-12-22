@@ -6,5 +6,5 @@ addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
 addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();const f=e.target;
  if(f.matches('.lead-form'))return say('בתצוגה המקדימה הטופס לא שולח פרטים');
  const d=new FormData(f),c=d.get('care')||'',a=[...d.getAll('area'),...d.getAll('area[]')].filter(Boolean);
- location.href=!c&&!a.length?'rating.html':!a.length?c+'.html':!a.includes('center')?'empty.html':c?'center-'+c+'.html':'center.html'},true);
+ location.href=!c&&!a.length?'rating.html':!a.length?c+'.html':c?'f-'+c+'-'+a[0]+'.html':a[0]+'.html'},true);
 }
