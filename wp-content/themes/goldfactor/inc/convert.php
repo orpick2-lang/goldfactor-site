@@ -614,7 +614,7 @@ class GF_Convert {
 				foreach ( (array) ( $g( 'gallery' ) ? $g( 'gallery' ) : ( $g( 'carousel' ) ? $g( 'carousel' ) : $g( 'wp_gallery' ) ) ) as $x ) {
 					$i[] = $this->img( (array) $x );
 				}
-				$i = array_values( array_filter( $i, function ( $x ) { return $x && ! preg_match( '~חוות-דעת|testimonal|המלצ~u', rawurldecode( $x['url'] ) ); } ) );
+				$i = array_values( array_filter( $i, function ( $x ) { return $x && ! preg_match( '~חוות-דעת|testimonal|המלצ|2024/0[12]/(?:Screenshot_(?:[689]|1\d)|x3|לאתר-1\d)[.-]~u', rawurldecode( $x['url'] ) ); } ) );
 				return count( $i ) > 1 || ( $i && 1 === count( (array) $g( 'gallery' ) ) ) ? array( self::node( 'gal', array( 'items' => $i ) ) ) : array();
 			case 'nested-carousel':
 				$c = array();
