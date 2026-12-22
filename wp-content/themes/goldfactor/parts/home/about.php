@@ -1,7 +1,7 @@
 <?php defined( 'ABSPATH' ) || exit; $pid = $args['id']; ?>
 <section class="h-about"><div class="w">
 	<div class="pics">
-		<div class="roof"><?php echo gf_img( gf( 'about_image2', $pid, gf( 'about_image', $pid ) ), 'full', array( 'alt' => '', 'sizes' => '(max-width: 980px) 160vw, 1100px' ) ); // phpcs:ignore ?></div>
+		<div class="roof"><?php echo gf_img( gf( 'about_image2', $pid, gf( 'about_image', $pid ) ), 'full', array( 'alt' => '', 'sizes' => '(max-width: 980px) 400px, 1150px' ) ); // phpcs:ignore ?></div>
 	</div>
 	<div class="text">
 		<h2><?php echo esc_html( gf( 'about_title', $pid ) ); ?></h2>

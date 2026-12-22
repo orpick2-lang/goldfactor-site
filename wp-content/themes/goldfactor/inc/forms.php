@@ -17,7 +17,7 @@ function gf_form( $set, $args = array() ) {
 	$sent = isset( $_GET['gf_sent'] ) ? sanitize_key( $_GET['gf_sent'] ) : ''; // phpcs:ignore
 	?>
 <section class="lead <?php echo esc_attr( $a['class'] ); ?>" id="<?php echo esc_attr( $a['id'] ); ?>">
-	<?php echo $a['image'] ? '<div class="lead-pic">' . gf_img( $a['image'], 'full', array( 'alt' => '', 'sizes' => '100vw' ) ) . '</div>' : ''; // phpcs:ignore ?>
+	<?php echo $a['image'] ? '<div class="lead-pic">' . gf_img( $a['image'], 'full', array( 'alt' => '', 'sizes' => '(max-width: 980px) 400px, 1300px' ) ) . '</div>' : ''; // phpcs:ignore ?>
 	<div class="wrap cols">
 		<div class="lead-head">
 			<h2><?php echo esc_html( $a['title'] ); ?></h2>
