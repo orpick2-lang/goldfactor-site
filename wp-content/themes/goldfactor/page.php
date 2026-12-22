@@ -9,13 +9,7 @@ while ( have_posts() ) {
 		the_content();
 		echo '</div>';
 	} else {
-		echo '<section class="ihead slim"><div class="wrap">';
-		gf_crumbs();
-		the_title( '<h1>', '</h1>' );
-		echo '</div></section><section class="sec"><div class="wrap prose">';
-		the_content();
-		wp_link_pages();
-		echo '</div></section>';
+		get_template_part( 'parts/article' );
 	}
 }
 get_footer();

@@ -131,3 +131,12 @@ function gf_crumbs() {
 	$t[] = '<span aria-current="page">' . esc_html( is_tax() ? single_term_title( '', false ) : ( is_singular() ? get_the_title( get_queried_object_id() ) : '' ) ) . '</span>';
 	echo '<nav class="crumbs" aria-label="מיקום באתר">' . implode( ' / ', $t ) . '</nav>'; // phpcs:ignore
 }
+
+/** A YouTube address alone in a paragraph becomes a light player (nothing loads from YouTube until it is clicked). */
+function gf_bare_videos( $html ) {
+	return preg_replace_callback( '~<p>\s*(?:<a[^>]*>)?\s*(https?://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?|shorts/|embed/)|youtu\.be/)[^\s<]+)\s*(?:</a>)?\s*</p>~i', function ( $m ) {
+		return gf_yt_id( $m[1] ) ? gf_video( $m[1], 0, get_the_title(), 'wide16' ) : $m[0];
+	}, (string) $html );
+}
+add_filter( 'the_content', function ( $c ) { return preg_replace( '~^\s*(https?://\S*(?:youtube\.com|youtu\.be)/\S+)\s*$~mi', '<p>$1</p>', $c ); }, 7 );
+add_filter( 'the_content', 'gf_bare_videos', 12 );

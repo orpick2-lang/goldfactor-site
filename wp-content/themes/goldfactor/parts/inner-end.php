@@ -1,7 +1,10 @@
 <?php
 /** Fixed sections at the end of city, rating and nursing-home pages. */
 defined( 'ABSPATH' ) || exit;
-gf_form( 'fi', array( 'id' => isset( $args['form_id'] ) ? $args['form_id'] : 'form', 'class' => 'mist' ) );
+$late = ! empty( $args['late'] ); // the page already has a form just above
+if ( ! $late ) {
+	gf_form( 'fi', array( 'id' => 'form', 'class' => 'mist' ) );
+}
 $vids = gf_rows( 'ip_videos' );
 if ( $vids ) :
 	?>
@@ -19,6 +22,7 @@ if ( $vids ) :
 </div></section>
 <section class="sec notop"><div class="wrap"><h2 class="h2-s"><?php echo esc_html( gf( 'info_title' ) ); ?></h2><div class="info">
 	<?php foreach ( gf_rows( 'info' ) as $i ) : ?>
-		<a href="<?php echo esc_url( gf_url( $i['url'] ) ); ?>"><h4><?php echo esc_html( $i['label'] ); ?></h4><span class="more"><?php echo esc_html( gf( 'info_more' ) ); ?></span></a>
+		<a href="<?php echo esc_url( gf_url( $i['url'] ) ); ?>"><h3><?php echo esc_html( $i['label'] ); ?></h3><span class="more"><?php echo esc_html( gf( 'info_more' ) ); ?></span></a>
 	<?php endforeach; ?>
 </div></div></section>
+<?php if ( $late ) { gf_form( 'fi', array( 'id' => 'form2', 'class' => 'mist' ) ); }

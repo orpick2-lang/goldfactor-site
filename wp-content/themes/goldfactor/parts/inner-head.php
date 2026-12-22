@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 $v60 = gf_yt_id( gf( 'v60_url' ) );
 ?>
-<section class="ihead"><div class="wrap">
+<section class="ihead"><span class="seal" aria-hidden="true"><?php readfile( GF_DIR . '/assets/img/hexline.svg' ); // phpcs:ignore ?></span><div class="wrap">
 	<?php gf_crumbs(); ?>
 	<div class="ihead-in"><h1><?php echo esc_html( $args['h1'] ); ?></h1><?php if ( $args['intro'] ) { echo '<div class="intro"><p data-clamp-phone>' . nl2br( esc_html( $args['intro'] ) ) . '</p></div>'; } ?></div>
 	<div class="btns"><?php echo gf_btn( gf( 'advice_btn' ), '#form' ); // phpcs:ignore ?>

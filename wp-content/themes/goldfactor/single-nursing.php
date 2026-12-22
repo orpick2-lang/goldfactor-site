@@ -13,7 +13,7 @@ $terms  = get_the_terms( $pid, 'seniorliving' );
 $terms  = $terms && ! is_wp_error( $terms ) ? $terms : array();
 $gf_more   = gf_related( $pid );
 ?>
-<section class="ihead home-head"><div class="wrap cols mid">
+<section class="ihead home-head"><span class="seal" aria-hidden="true"><?php readfile( GF_DIR . '/assets/img/hexline.svg' ); // phpcs:ignore ?></span><div class="wrap cols mid">
 	<div class="c-text">
 		<?php gf_crumbs(); ?>
 		<h1><?php the_title(); ?></h1>
@@ -73,7 +73,7 @@ $gf_more   = gf_related( $pid );
 	<?php echo do_shortcode( '[site_reviews_summary assigned_posts="post_id" hide="bars,if_empty"]' ) . do_shortcode( '[site_reviews assigned_posts="post_id" display="9" pagination="true" hide="title,author,avatar,assigned_links"]' ); // phpcs:ignore ?>
 </div></section>
 <?php endif; ?>
-<?php get_template_part( 'parts/inner-end', null, array( 'form_id' => 'form2' ) ); ?>
+<?php get_template_part( 'parts/inner-end', null, array( 'late' => true ) ); ?>
 <?php if ( $gf_more ) : ?>
 <section class="sec mist"><div class="wrap"><h2>בתי אבות נוספים באזור שעשויים לעניין אותך</h2><div class="cards three">
 	<?php foreach ( $gf_more as $m ) { get_template_part( 'parts/card', null, array( 'id' => $m->ID, 'tag' => 'h3' ) ); } ?>
