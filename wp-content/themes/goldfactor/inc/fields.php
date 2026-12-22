@@ -197,8 +197,11 @@ add_action( 'save_post', function ( $id, $post ) {
 
 /** Field screens use the simple editor, so all fields are visible on one page. */
 add_filter( 'use_block_editor_for_post', function ( $use, $post ) {
-	return gf_post_where( $post ) ? false : $use;
-}, 20, 2 );
+	if ( in_array( gf_post_where( $post ), array( 'front', 'rating', 'nursing' ), true ) ) {
+		return false; // Everything on these screens is a field.
+	}
+	return $use;
+}, 10, 2 );
 add_action( 'add_meta_boxes_page', function ( $post ) {
 	if ( 'front' === gf_post_where( $post ) ) {
 		remove_post_type_support( 'page', 'editor' );

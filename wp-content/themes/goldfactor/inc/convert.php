@@ -1062,6 +1062,15 @@ class GF_Convert {
 		} elseif ( $quote === $n ) {
 			$kind = 'quotes';
 		}
+		$faces = 0;
+		foreach ( $list as $c ) {
+			$x      = 1 === count( $c ) && 'box' === $c[0]['t'] ? $c[0]['b'] : array();
+			$name   = self::tx( self::text_of( $x ) );
+			$faces += 2 === count( $x ) && 'img' === $x[0]['t'] && preg_match( '~\.(jpe?g|png|webp)$~i', $x[0]['url'] ) && 'p' === $x[1]['t'] && preg_match( '~^\S+ \S+( \S+)?$~u', $name ) && mb_strlen( $name ) < 22 ? 1 : 0;
+		}
+		if ( $n > 2 && $faces === $n ) {
+			$kind = 'people';
+		}
 		foreach ( $list as $c ) {
 			if ( 1 === count( $c ) && in_array( $c[0]['t'], array( 'box', 'vid', 'quote', 'mp4' ), true ) ) {
 				$o .= $this->one( $c[0] );

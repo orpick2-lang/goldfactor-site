@@ -43,6 +43,8 @@
 .gx-card .wp-block-button__link{min-height:44px;padding-inline:20px;font-size:16px}
 .gx-card:has(h3 a) h3 a::after{content:"";position:absolute;inset:0}.gx-card:has(h3 a):hover h3{color:var(--rust-d)}.gx-dark .gx-card:has(h3 a):hover h3{color:var(--gold-l)}
 .gx>.gx-card{max-width:900px}
+.gx-people{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:26px 18px}.gx-people .gx-card{padding:0;text-align:center;background:none;box-shadow:none}.gx-people .gx-card::before{display:none}.gx-people .gx-card>.wp-block-image:first-child img,.gx-people .gx-card>.wp-block-image.gx-fit:first-child:not(.gx-ico) img,.gx-people .gx-card>.wp-block-image:first-child:not(.gx-ico) img[src*=".png"]{width:148px;height:148px;margin:7px auto 4px;aspect-ratio:1;object-fit:cover;object-position:50% 22%;border-radius:50%;box-shadow:0 0 0 6px #fff,0 0 0 7px var(--gold)}
+.gx-media .gx-ico img{height:auto;max-height:300px;width:min(300px,100%)}
 /* films */
 .gx-vid .yt{aspect-ratio:16/9;border-radius:var(--r)}.gx>.gx-vid{max-width:900px}.gx-vids{gap:28px 22px}.wp-block-video video{width:100%;max-height:78vh;border-radius:var(--r);background:#000}.gx>.wp-block-video{max-width:900px}
 .gx>.gx-vid:only-child,.gx>.wp-block-video:only-child,.gx>.wp-block-image:only-child{margin-inline:auto}.gx>.wp-block-image:only-child img{margin-inline:auto}

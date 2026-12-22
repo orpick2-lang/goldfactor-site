@@ -56,3 +56,14 @@ add_filter( 'should_load_block_assets_on_demand', '__return_false' );
 function gf_is_converted( $id ) {
 	return $id && get_post_meta( $id, '_gf_converted', true );
 }
+
+/** A vector picture has one file for every size. */
+add_filter( 'wp_calculate_image_srcset', function ( $s, $size, $src ) {
+	return preg_match( '~\.svg$~i', $src ) ? false : $s;
+}, 10, 3 );
+
+/** The editor shows the page close to how it looks on the site. */
+add_action( 'after_setup_theme', function () {
+	add_theme_support( 'editor-styles' );
+	add_editor_style( 'assets/css/editor.css' );
+} );
