@@ -26,5 +26,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: preview
+      # GitHub sometimes needs a moment before the uploaded copy is visible
+      - run: sleep 10
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 40
+      - if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
