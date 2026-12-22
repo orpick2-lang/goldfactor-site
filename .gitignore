@@ -1,0 +1,9 @@
+wp-config.php
+*.sql
+*.sql.gz
+*.sqlite
+*.log
+.env*
+node_modules/
+.DS_Store
+wp-content/uploads/

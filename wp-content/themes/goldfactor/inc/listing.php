@@ -1,0 +1,92 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+
+/** Filter choices whose category exists on the site. */
+function gf_choices( $key ) {
+	static $c = array();
+	if ( ! isset( $c[ $key ] ) ) {
+		$c[ $key ] = array_values( array_filter( gf_rows( $key ), function ( $r ) {
+			return ! empty( $r['slug'] ) && term_exists( $r['slug'], 'seniorliving' );
+		} ) );
+	}
+	return $c[ $key ];
+}
+
+/** The visitor's current choice, limited to known values. */
+function gf_picked() {
+	$slugs = function ( $k ) { return wp_list_pluck( gf_choices( $k ), 'slug' ); };
+	$care  = isset( $_GET['care'] ) && is_string( $_GET['care'] ) ? sanitize_title( wp_unslash( $_GET['care'] ) ) : ''; // phpcs:ignore
+	$area  = isset( $_GET['area'] ) ? array_map( 'sanitize_title', array_filter( (array) wp_unslash( $_GET['area'] ), 'is_string' ) ) : array(); // phpcs:ignore
+	return array(
+		'care' => in_array( $care, $slugs( 'care' ), true ) ? $care : '',
+		'area' => array_values( array_intersect( $area, $slugs( 'areas' ) ) ),
+	);
+}
+
+function gf_is_filtered() {
+	return isset( $_GET['care'] ) || isset( $_GET['area'] ); // phpcs:ignore
+}
+
+function gf_rating_query() {
+	$p   = gf_picked();
+	$tax = array( 'relation' => 'AND' );
+	if ( $p['care'] ) {
+		$tax[] = array( 'taxonomy' => 'seniorliving', 'field' => 'slug', 'terms' => $p['care'] );
+	}
+	if ( $p['area'] ) {
+		$tax[] = array( 'taxonomy' => 'seniorliving', 'field' => 'slug', 'terms' => $p['area'], 'operator' => 'IN' );
+	}
+	return new WP_Query( array(
+		'post_type'      => 'nursing',
+		'post_status'    => 'publish',
+		'posts_per_page' => 10,
+		'paged'          => max( 1, (int) get_query_var( 'paged' ) ),
+		'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
+		'tax_query'      => count( $tax ) > 1 ? $tax : array(), // phpcs:ignore
+	) );
+}
+
+/** One choice only: go to the category's own page, the address Google already knows. */
+add_action( 'template_redirect', function () {
+	if ( ! is_page_template( 'template-rating.php' ) || ! gf_is_filtered() || get_query_var( 'paged' ) ) {
+		return;
+	}
+	$p    = gf_picked();
+	$only = array_merge( $p['care'] ? array( $p['care'] ) : array(), $p['area'] );
+	if ( 1 === count( $only ) ) {
+		$link = get_term_link( $only[0], 'seniorliving' );
+		if ( ! is_wp_error( $link ) ) {
+			wp_safe_redirect( $link, 302 );
+			exit;
+		}
+	}
+} );
+
+/** Filtered lists stay out of Google, with or without Yoast. */
+add_filter( 'wp_robots', function ( $r ) {
+	if ( gf_is_filtered() ) {
+		unset( $r['index'] );
+		$r['noindex'] = true;
+		$r['follow']  = true;
+	}
+	return $r;
+}, 20 );
+add_filter( 'wpseo_robots', function ( $r ) {
+	return gf_is_filtered() ? 'noindex, follow' : $r;
+} );
+
+/** All homes of a city on one page, as today. */
+add_action( 'pre_get_posts', function ( $q ) {
+	if ( ! is_admin() && $q->is_main_query() && $q->is_tax( 'seniorliving' ) ) {
+		$q->set( 'posts_per_page', 60 );
+		$q->set( 'orderby', array( 'menu_order' => 'ASC', 'date' => 'DESC' ) );
+	}
+} );
+
+function gf_related( $post_id, $n = 3 ) {
+	$terms = wp_get_post_terms( $post_id, 'seniorliving', array( 'fields' => 'ids' ) );
+	if ( ! $terms || is_wp_error( $terms ) ) {
+		return array();
+	}
+	return get_posts( array( 'post_type' => 'nursing', 'numberposts' => $n, 'post__not_in' => array( $post_id ), 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'tax_query' => array( array( 'taxonomy' => 'seniorliving', 'terms' => $terms ) ) ) ); // phpcs:ignore
+}
