@@ -20,6 +20,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'goldfactor', GF_URI . '/assets/css/main.css', array(), (string) filemtime( $css ) );
 	if ( is_front_page() ) {
 		wp_enqueue_style( 'goldfactor-home', GF_URI . '/assets/css/home.css', array( 'goldfactor' ), (string) filemtime( GF_DIR . '/assets/css/home.css' ) );
+		wp_enqueue_script( 'goldfactor-scene', GF_URI . '/assets/js/scene.js', array(), (string) filemtime( GF_DIR . '/assets/js/scene.js' ), array( 'strategy' => 'defer', 'in_footer' => false ) );
 	}
 	wp_enqueue_script( 'goldfactor', GF_URI . '/assets/js/main.js', array(), (string) filemtime( $js ), array( 'strategy' => 'defer', 'in_footer' => false ) );
 } );

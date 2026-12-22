@@ -248,3 +248,4 @@ html{scroll-padding-top:80px}.logo img,.scrolled .logo img{width:78px}.site-head
 }
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}html{scroll-behavior:auto}.push{animation:none}.push video{display:none}.pp,.js .pp{display:none}}
 
+html.lenis{height:auto}html.lenis.lenis-smooth,html.lenis-smooth{scroll-behavior:auto!important}.btn{will-change:translate}.btn{transition:background-position .7s var(--ease),background-color .3s,color .3s,box-shadow .3s,translate .35s var(--ease)}

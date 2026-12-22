@@ -42,3 +42,7 @@ add_filter( 'image_editor_output_format', function ( $f ) {
 add_filter( 'the_content', function ( $html ) {
 	return preg_replace( '~<iframe(?![^>]*\bloading=)([^>]*(?:youtube|youtu\.be)[^>]*)>~i', '<iframe loading="lazy"$1>', $html );
 }, 20 );
+
+add_filter( 'wp_editor_set_quality', function ( $q, $mime ) {
+	return 'image/webp' === $mime ? 86 : $q;
+}, 10, 2 );

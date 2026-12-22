@@ -17,7 +17,7 @@ function gf_form( $set, $args = array() ) {
 	$sent = isset( $_GET['gf_sent'] ) ? sanitize_key( $_GET['gf_sent'] ) : ''; // phpcs:ignore
 	?>
 <section class="lead <?php echo esc_attr( $a['class'] ); ?>" id="<?php echo esc_attr( $a['id'] ); ?>">
-	<?php echo $a['image'] ? '<div class="lead-pic">' . gf_img( $a['image'], 'full', array( 'alt' => '', 'sizes' => '(max-width: 980px) 400px, 1300px' ) ) . '</div>' : ''; // phpcs:ignore ?>
+	<?php echo $a['image'] ? '<div class="lead-pic"' . gf_depth( $a['image'] ) . ' data-dolly=".22">' . gf_img( $a['image'], 'full', array( 'alt' => '', 'sizes' => '(max-width: 980px) 400px, 1300px' ) ) . '</div>' : ''; // phpcs:ignore ?>
 	<div class="wrap cols">
 		<div class="lead-head">
 			<h2><?php echo esc_html( $a['title'] ); ?></h2>
@@ -28,9 +28,9 @@ function gf_form( $set, $args = array() ) {
 			<input type="hidden" name="page" value="<?php echo esc_attr( home_url( add_query_arg( array() ) ) ); ?>">
 			<p class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
 			<div class="lead-row">
-				<p><label for="<?php echo $i; ?>n">שם<?php echo $req; ?></label><input id="<?php echo $i; ?>n" name="name" type="text" autocomplete="name" required maxlength="80"></p>
-				<p><label for="<?php echo $i; ?>t">טלפון<?php echo 'fi' === $set ? ' *' : ':'; ?></label><input id="<?php echo $i; ?>t" name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" pattern="[0-9+*#()\s\-]{7,20}"></p>
-				<p><label for="<?php echo $i; ?>m"><?php echo 'fi' === $set ? 'מייל' : 'אימייל'; ?></label><input id="<?php echo $i; ?>m" name="email" type="email" autocomplete="email" maxlength="120"></p>
+				<p><label for="<?php echo $i; ?>n">שם<?php echo $req; ?></label><input id="<?php echo $i; ?>n" placeholder=" " name="name" type="text" autocomplete="name" required maxlength="80"></p>
+				<p><label for="<?php echo $i; ?>t">טלפון<?php echo 'fi' === $set ? ' *' : ':'; ?></label><input id="<?php echo $i; ?>t" placeholder=" " name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" pattern="[0-9+*#()\s\-]{7,20}"></p>
+				<p><label for="<?php echo $i; ?>m"><?php echo 'fi' === $set ? 'מייל' : 'אימייל'; ?></label><input id="<?php echo $i; ?>m" placeholder=" " name="email" type="email" autocomplete="email" maxlength="120"></p>
 			</div>
 			<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>קראתי ואני מאשר את <a href="<?php echo esc_url( gf_url( gf( 'privacy_url' ) ) ); ?>">מדיניות הפרטיות</a> של האתר</span></label>
 			<label class="chk"><input type="checkbox" name="marketing" value="1"><span><?php echo esc_html( $a['mkt'] ); ?></span></label>

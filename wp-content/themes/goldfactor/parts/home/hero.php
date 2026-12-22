@@ -5,7 +5,8 @@ $file = gf( 'hero_video', $pid ) ? wp_get_attachment_url( (int) gf( 'hero_video'
 $yt   = $file ? '' : gf_yt_id( gf( 'hero_yt', $pid ) );
 ?>
 <section class="hero">
-	<div class="film<?php echo gf( 'hero_flip', $pid ) ? ' flip' : ''; ?>" aria-hidden="true"<?php
+	<div class="film<?php echo gf( 'hero_flip', $pid ) ? ' flip' : ''; ?>" aria-hidden="true" data-air="1" data-move="exit" data-track=".hero" data-dolly=".2"<?php echo gf_depth( gf( 'hero_image', $pid ) ); // phpcs:ignore
+
 	if ( $file ) {
 		echo ' data-video="' . esc_url( $file ) . '"';
 	} elseif ( $yt ) {

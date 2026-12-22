@@ -60,6 +60,13 @@ function gf_img( $id, $size = 'large', $attr = array() ) {
 	return wp_get_attachment_image( $id, $size, false, $attr );
 }
 
+/** data-depth attribute, when the picture has a depth map (stored with the picture itself, so a replaced picture simply has none). */
+function gf_depth( $id ) {
+	$d = $id ? (int) get_post_meta( (int) $id, '_gf_depth', true ) : 0;
+	$u = $d ? wp_get_attachment_url( $d ) : '';
+	return $u ? ' data-depth="' . esc_url( $u ) . '"' : '';
+}
+
 function gf_yt_id( $v ) {
 	$v = trim( (string) $v );
 	if ( preg_match( '~(?:youtu\.be/|v=|embed/|shorts/)([\w-]{11})~', $v, $m ) ) {
@@ -79,7 +86,7 @@ function gf_video( $video, $img_id, $title, $class = '' ) {
 		$img = '<img src="https://i.ytimg.com/vi/' . esc_attr( $id ) . '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">';
 	}
 	return sprintf(
-		'<a class="yt %s" href="https://www.youtube.com/watch?v=%s" data-yt="%s" aria-label="%s">%s<span class="play">%s</span></a>',
+		'<a class="yt %s" href="https://www.youtube.com/watch?v=%s" data-yt="%s" data-pop aria-label="%s">%s<span class="play">%s</span></a>',
 		esc_attr( $class ), esc_attr( $id ), esc_attr( $id ), esc_attr( $title ), $img, gf_icon( 'play' )
 	);
 }

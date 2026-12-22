@@ -48,6 +48,15 @@ function gf_seed_upload( $file, $alt ) {
 	if ( $alt ) {
 		update_post_meta( $id, '_wp_attachment_image_alt', $alt );
 	}
+	$map = GF_DIR . '/seed/depth/' . pathinfo( $file, PATHINFO_FILENAME ) . '.webp';
+	if ( file_exists( $map ) ) {
+		$tmp = wp_tempnam( 'depth' );
+		copy( $map, $tmp );
+		$d = media_handle_sideload( array( 'name' => 'gf-depth-' . basename( $map ), 'tmp_name' => $tmp ), 0 );
+		if ( ! is_wp_error( $d ) ) {
+			update_post_meta( $id, '_gf_depth', $d );
+		}
+	}
 	return $done[ $file ] = $id;
 }
 

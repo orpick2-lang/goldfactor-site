@@ -19,7 +19,7 @@ const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const
  h=h.replace(/(<body[^>]*>)/,'$1\n<p style="margin:0;padding:8px 16px;background:#E0BC78;color:#14161B;text-align:center;font-size:16px;font-weight:600">תצוגה מקדימה, לא האתר הרשמי</p>').replace(/<p>https:\/\/www\.youtube\.com\/watch\?v=mhsvLPhM2o0<\/p>/,'<p><a href="https://www.youtube.com/watch?v=mhsvLPhM2o0">איך תבחרו בית אבות סיעודי מתאים ב 7 שלבים</a></p>').replace(/((?:css|js)\/[\w-]+\.(?:css|js)|preview\.js)(?=")/g,'$1?v='+V);
  if(/127\.0\.0\.1/.test(h))console.log('left',f,h.match(/.{40}127\.0\.0\.1.{60}/g).slice(0,3));
  fs.writeFileSync(O+'/'+f,h)}
-await asset(B+'/wp-content/themes/goldfactor/assets/fonts/assistant-latin-wght-normal.woff2');
+await asset(B+'/wp-content/themes/goldfactor/assets/js/lenis.min.js');await asset(B+'/wp-content/themes/goldfactor/assets/fonts/assistant-latin-wght-normal.woff2');
 fs.writeFileSync(O+'/preview.js',`/* Preview only: what the static copy can't do for real. */
 {
 const say=t=>{let p=document.querySelector('.pv');if(!p){p=document.createElement('p');p.className='pv';p.setAttribute('role','status');p.style.cssText='position:fixed;z-index:99;inset-inline:16px;bottom:90px;margin:auto;max-width:560px;padding:16px 22px;background:#23202B;color:#fff;border:2px solid #E0BC78;border-radius:6px;text-align:center;font-weight:700';document.body.append(p)}p.textContent=t;p.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>p.hidden=true,3500)};
