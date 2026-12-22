@@ -6,7 +6,7 @@ for(const h of JSON.parse(fs.readFileSync('/home/claude/goldfactor-site/tools/de
 for(const c of ['assisted-living','nursing-home','memory-care'])P[R+'?care='+c+'&area[]=center']='center-'+c+'.html';
 P[R+'?care=nursing-home&area[]=north']='empty.html';
 const V=Date.now().toString(36);const files={};let n=0;
-const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const r=await fetch(u);if(!r.ok)throw Error(u);let out;if(p.includes('/themes/')){out=p.split('/assets/')[1]}const buf=Buffer.from(await r.arrayBuffer());if(!out)out='img/'+require('crypto').createHash('sha1').update(buf).digest('hex').slice(0,10)+path.extname(p);fs.mkdirSync(path.dirname(O+'/'+out),{recursive:true});fs.writeFileSync(O+'/'+out,buf);files[p]=out}return files[p]};
+const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const r=await fetch(u);if(!r.ok)throw Error(u);let out;if(p.includes('/themes/')){out='a'+V+'/'+p.split('/assets/')[1]}const buf=Buffer.from(await r.arrayBuffer());if(!out)out='img/'+require('crypto').createHash('sha1').update(buf).digest('hex').slice(0,10)+path.extname(p);fs.mkdirSync(path.dirname(O+'/'+out),{recursive:true});fs.writeFileSync(O+'/'+out,buf);files[p]=out}return files[p]};
 (async()=>{for(const [u,f] of Object.entries(P)){let h=await(await fetch(B+encodeURI(u))).text();
  h=h.replace(/ (srcset|sizes)="[^"]*"/g,'');
  h=h.replace(/<script type="speculationrules">[\s\S]*?<\/script>/g,'').replace(/<link rel="(alternate|https:\/\/api\.w\.org\/|canonical|EditURI)"[^>]*>/g,'').replace(/<link rel="alternate"[^>]*>/g,'').replace(/<style id="(global-styles|wp-img)[\s\S]*?<\/style>/g,'');
@@ -16,7 +16,7 @@ const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const
  h=h.replace(/action="[^"]*"/g,'action="#"').replace(/document\.documentElement\.dataset\.lead="[^"]*"/,'0').replace(/value="http:\/\/127[^"]*"/g,'value=""');
  h=h.replace('<title>','<meta name="claude:search" content="Private preview of the redesigned Gold Factor website, in Hebrew. Click between the home page, nursing home listings with a filter, and pages of single homes. Forms do not send.">\n<title>');
  h=h.replace('</body>','<script src="preview.js"></script></body>');
- h=h.replace(/(<body[^>]*>)/,'$1\n<p style="margin:0;padding:8px 16px;background:#E0BC78;color:#14161B;text-align:center;font-size:16px;font-weight:600">תצוגה מקדימה, לא האתר הרשמי</p>').replace(/<p>https:\/\/www\.youtube\.com\/watch\?v=mhsvLPhM2o0<\/p>/,'<p><a href="https://www.youtube.com/watch?v=mhsvLPhM2o0">איך תבחרו בית אבות סיעודי מתאים ב 7 שלבים</a></p>').replace(/((?:css|js)\/[\w-]+\.(?:css|js)|preview\.js)(?=")/g,'$1?v='+V);
+ h=h.replace(/(<body[^>]*>)/,'$1\n<p style="margin:0;padding:8px 16px;background:#E0BC78;color:#14161B;text-align:center;font-size:16px;font-weight:600">תצוגה מקדימה, לא האתר הרשמי</p>').replace(/<p>https:\/\/www\.youtube\.com\/watch\?v=mhsvLPhM2o0<\/p>/,'<p><a href="https://www.youtube.com/watch?v=mhsvLPhM2o0">איך תבחרו בית אבות סיעודי מתאים ב 7 שלבים</a></p>').replace(/(preview\.js)(?=")/g,'$1?v='+V);
  if(/127\.0\.0\.1/.test(h))console.log('left',f,h.match(/.{40}127\.0\.0\.1.{60}/g).slice(0,3));
  fs.writeFileSync(O+'/'+f,h)}
 await asset(B+'/wp-content/themes/goldfactor/assets/js/lenis.min.js');await asset(B+'/wp-content/themes/goldfactor/assets/fonts/assistant-latin-wght-normal.woff2');

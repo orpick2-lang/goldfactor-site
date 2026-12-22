@@ -67,7 +67,7 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
         var a = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
         tex(0, img); tex(1, depth); gl.uniform1i(U.I, 0); gl.uniform1i(U.D, 1);
-        img.after(cv); size(); new ResizeObserver(size).observe(box);
+        img.after(cv); size(); gl.uniform2f(U.m, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); new ResizeObserver(size).observe(box);
         new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; wake(); }).observe(box);
         document.addEventListener('visibilitychange', wake);
         cv.addEventListener('webglcontextlost', function () { dead = true; run = false; cv.remove(); box.classList.remove('live'); });
@@ -88,7 +88,8 @@
     [].forEach.call(document.querySelectorAll('[data-depth]'), function (box) {
       if (box.closest('.hero')) { setTimeout(function () { if (!box.dataset.video) window.gfScene = Scene(box); }, 200); return; }
       if (small) return;
-      var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); start(box); } }, { rootMargin: '600px' }); io.observe(box);
+      /* prepared while the visitor is still at the top, so scrolling never waits for it */
+      setTimeout(function () { (window.requestIdleCallback || setTimeout)(function () { start(box); }); }, 1800);
     });
   });
 })();
