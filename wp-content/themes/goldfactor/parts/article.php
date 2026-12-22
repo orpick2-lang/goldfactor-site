@@ -23,7 +23,9 @@ get_template_part( 'parts/page-head', null, array(
 	'sub'   => gf( 'sub', $pid ),
 	'lead'  => gf( 'lead', $pid ),
 	'btns'  => gf_rows( 'head_btns', $pid ),
-	'image' => gf( 'head_image', $pid, get_post_thumbnail_id( $pid ) ),
+	'author' => gf( 'author', $pid ),
+	'face'  => gf( 'author_image', $pid ),
+	'image' => gf( 'head_image', $pid ) ? gf( 'head_image', $pid ) : ( gf( 'author', $pid ) ? 0 : get_post_thumbnail_id( $pid ) ),
 	'when'  => $is_post,
 ) );
 ?>

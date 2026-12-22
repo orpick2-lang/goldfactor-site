@@ -12,6 +12,7 @@ class GF_Convert {
 	private $title = '';
 	private $depth = 0;
 	private $read = false;
+	private $dark = false;
 
 	/* ---------- small helpers ---------- */
 	private static function tx( $h ) {
@@ -613,8 +614,8 @@ class GF_Convert {
 				foreach ( (array) ( $g( 'gallery' ) ? $g( 'gallery' ) : ( $g( 'carousel' ) ? $g( 'carousel' ) : $g( 'wp_gallery' ) ) ) as $x ) {
 					$i[] = $this->img( (array) $x );
 				}
-				$i = array_values( array_filter( $i ) );
-				return $i ? array( self::node( 'gal', array( 'items' => $i ) ) ) : array();
+				$i = array_values( array_filter( $i, function ( $x ) { return $x && ! preg_match( '~חוות-דעת|testimonal|המלצ~u', rawurldecode( $x['url'] ) ); } ) );
+				return count( $i ) > 1 || ( $i && 1 === count( (array) $g( 'gallery' ) ) ) ? array( self::node( 'gal', array( 'items' => $i ) ) ) : array();
 			case 'nested-carousel':
 				$c = array();
 				foreach ( isset( $e['elements'] ) ? $e['elements'] : array() as $x ) {
@@ -727,6 +728,14 @@ class GF_Convert {
 		$m = array();
 		foreach ( $out as $s ) {
 			$last = count( $m ) - 1;
+			if ( 1 === count( $s['b'] ) && 'box' === $s['b'][0]['t'] && self::only( $s['b'][0]['b'], array( 'h', 'p' ) ) ) {
+				$s['b'] = $s['b'][0]['b']; // One card alone is simply a title with a few words.
+				$s['b'][0]['l'] = isset( $s['b'][0]['l'] ) ? 2 : 0;
+			}
+			if ( $last >= 0 && self::only( $m[ $last ]['b'], array( 'h', 'p' ) ) && 'h' === $m[ $last ]['b'][0]['t'] && mb_strlen( self::text_of( $m[ $last ]['b'] ) ) < 320 && self::only( $s['b'], array( 'grid', 'cols' ) ) && $this->boxes( $s['b'][0] ) ) {
+				$m[ $last ]['b'] = array_merge( $m[ $last ]['b'], $s['b'] );
+				continue;
+			}
 			if ( $last >= 0 && $this->is_title( $m[ $last ]['b'] ) && ! $this->is_title( $s['b'] ) ) {
 				$m[ $last ]['b'] = array_merge( $m[ $last ]['b'], $s['b'] );
 				$m[ $last ]['id'] = $m[ $last ]['id'] ? $m[ $last ]['id'] : $s['id'];
@@ -796,6 +805,15 @@ class GF_Convert {
 				unset( $secs[ $k ] );
 			}
 			$secs = array_values( $secs );
+			foreach ( $h['lead'] as $x => $l ) {
+				if ( preg_match( '~^נכתב על ידי~u', self::tx( $l ) ) ) {
+					$h['author'] = $l;
+					$h['face']   = $h['img'];
+					$h['img']    = 0;
+					unset( $h['lead'][ $x ] );
+				}
+			}
+			$h['lead'] = array_values( $h['lead'] );
 			return $h;
 		}
 		$h['h1'] = esc_html( $this->title );
@@ -1087,6 +1105,25 @@ class GF_Convert {
 		if ( $n > 2 && $faces === $n ) {
 			$kind = 'people';
 		}
+		$ask = $tick = 0;
+		foreach ( $list as $c ) {
+			$x    = 1 === count( $c ) && 'box' === $c[0]['t'] ? $c[0]['b'] : $c;
+			$say  = self::tx( self::text_of( $x ) );
+			$ask += preg_match( '~\?$~u', $say ) && mb_strlen( $say ) < 240 ? 1 : 0;
+			$tx   = array_values( array_filter( $x, function ( $y ) { return 'img' !== $y['t'] || empty( $y['ico'] ); } ) );
+			$tick += 1 === count( $tx ) && in_array( $tx[0]['t'], array( 'h', 'p' ), true ) && empty( $tx[0]['num'] ) && false === strpos( $tx[0]['h'], '<a ' ) && mb_strlen( $say ) < 170 ? 1 : 0;
+		}
+		if ( 'cards' === $kind && $n > 2 && $ask >= $n * .8 ) {
+			$kind = 'asks';
+		} elseif ( 'cards' === $kind && $n > 2 && $tick === $n ) {
+			$kind = 'ticks';
+		}
+		if ( 'asks' === $kind || 'ticks' === $kind ) {
+			foreach ( $list as $k => $c ) {
+				$x = 1 === count( $c ) && 'box' === $c[0]['t'] ? $c[0]['b'] : $c;
+				$list[ $k ] = array_values( array_filter( $x, function ( $y ) { return 'img' !== $y['t']; } ) );
+			}
+		}
 		foreach ( $list as $c ) {
 			if ( 1 === count( $c ) && in_array( $c[0]['t'], array( 'box', 'vid', 'quote', 'mp4' ), true ) ) {
 				$o .= $this->one( $c[0] );
@@ -1097,6 +1134,9 @@ class GF_Convert {
 		$cols = 'quotes' === $kind || 'vids' === $kind ? 3 : ( 0 === $n % 3 || $n > 4 ? 3 : 2 );
 		if ( 4 === $n && $len < 90 ) {
 			$cols = 4;
+		}
+		if ( 'asks' === $kind || 'ticks' === $kind ) {
+			$cols = 2;
 		}
 		if ( $len > 420 && 'cards' === $kind ) {
 			$cols = 2;
@@ -1253,6 +1293,17 @@ class GF_Convert {
 		}
 		return $w ? array( self::node( 'quote', array( 'b' => $w, 'n' => esc_html( implode( ', ', $n ) ), 's' => (int) round( $b[0]['n'] ) ) ) ) : $b;
 	}
+	private function boxes( $n ) {
+		if ( ! in_array( $n['t'], array( 'grid', 'cols' ), true ) ) {
+			return false;
+		}
+		foreach ( $n['cells'] as $c ) {
+			if ( ! self::only( $c, array( 'box' ) ) || self::only( $c[0]['b'], array( 'img' ) ) ) {
+				return false;
+			}
+		}
+		return true;
+	}
 	private function wall( $g ) {
 		foreach ( $g['cells'] as $c ) {
 			$c = $this->review( $c );
@@ -1285,6 +1336,38 @@ class GF_Convert {
 			}
 			$b = array_merge( array_slice( $b, 0, $num[0] ), array( self::node( 'grid', array( 'cells' => $cells ) ) ), array_slice( $b, $end ) );
 		}
+		// Rows of cards that follow each other are one row; pictures and films stand beside their words.
+		$o = array();
+		foreach ( $b as $n ) {
+			$k = count( $o ) - 1;
+			if ( $this->boxes( $n ) && $k >= 0 && $this->boxes( $o[ $k ] ) ) {
+				$o[ $k ] = self::node( 'grid', array( 'cells' => array_merge( $o[ $k ]['cells'], $n['cells'] ) ) );
+			} else {
+				$o[] = $n;
+			}
+		}
+		$b     = $o;
+		$media = $words = array();
+		$only  = true;
+		foreach ( $b as $n ) {
+			if ( in_array( $n['t'], array( 'vid', 'mp4' ), true ) || ( 'img' === $n['t'] && empty( $n['ico'] ) ) ) {
+				$media[] = $n;
+			} elseif ( 'box' === $n['t'] && self::only( $n['b'], array( 'img', 'h' ) ) ) {
+				foreach ( $n['b'] as $x ) {
+					if ( 'h' === $x['t'] ) {
+						$x['l'] = 2;
+						$words[] = $x;
+					}
+				}
+			} else {
+				$only    = $only && in_array( $n['t'], array( 'h', 'p', 'btn', 'list', 'img' ), true );
+				$words[] = $n;
+			}
+		}
+		if ( $media && $words && $only && count( $b ) > 1 ) {
+			$b = 1 === count( $media ) ? array( self::node( 'cols', array( 'cells' => array( $words, $media ) ) ) )
+				: array_merge( $words, array( self::node( 'grid', array( 'cells' => array_map( function ( $m ) { return array( $m ); }, $media ) ) ) ) );
+		}
 		$o = array();
 		foreach ( $b as $n ) {
 			$k = count( $o ) - 1;
@@ -1312,7 +1395,14 @@ class GF_Convert {
 			}
 			$o[] = $n;
 		}
-		$b = $o;
+		$b = array();
+		foreach ( $o as $i => $n ) { // A title whose pictures are gone.
+			$next = isset( $o[ $i + 1 ] ) ? $o[ $i + 1 ]['t'] : '';
+			if ( 'h' === $n['t'] && preg_match( '~^(חוות דעת|ביקורות)~u', self::tx( $n['h'] ) ) && in_array( $next, array( '', 'btn', 'h' ), true ) ) {
+				continue;
+			}
+			$b[] = $n;
+		}
 		if ( count( $b ) > 2 && 'img' === $b[0]['t'] && empty( $b[0]['ico'] ) && self::only( array_slice( $b, 1 ), array( 'h', 'p', 'btn', 'list' ) ) ) {
 			$b = array( self::node( 'cols', array( 'cells' => array( array_slice( $b, 1 ), array( $b[0] ) ) ) ) );
 		}
@@ -1334,7 +1424,18 @@ class GF_Convert {
 		if ( 'gx-dark' === $tn && ( $txt > 1500 || in_array( 'table', $types, true ) || in_array( 'acc', $types, true ) || in_array( 'gal', $types, true ) || in_array( 'raw', $types, true ) ) ) {
 			$tn = 'gx-mist';
 		}
-		return self::grp( trim( "$c $tn" ), $this->out( $b ), 'section', $id );
+		$html = $this->out( $b );
+		if ( preg_match( '~gx-(asks|vids)~', $html ) && $txt < 1500 ) {
+			$tn = 'gx-dark';
+		} elseif ( false !== strpos( $c, 'gx-say' ) && in_array( 'btn', $types, true ) ) {
+			$tn = 'gx-dark gx-band';
+		}
+		$force = 0 === strpos( $tn, 'gx-dark' ) && ( preg_match( '~gx-(asks|vids)~', $html ) || false !== strpos( $tn, 'band' ) );
+		if ( 0 === strpos( $tn, 'gx-dark' ) && $this->dark && ! $force ) {
+			$tn = '';
+		}
+		$this->dark = 0 === strpos( $tn, 'gx-dark' );
+		return self::grp( trim( "$c $tn" ), $html, 'section', $id );
 	}
 }
 
@@ -1365,6 +1466,8 @@ function gf_convert( $id ) {
 	update_post_meta( $id, 'gf_sub', wp_slash( $h['sub'] ) );
 	update_post_meta( $id, 'gf_lead', wp_slash( implode( "\n\n", $h['lead'] ) ) );
 	update_post_meta( $id, 'gf_head_image', $h['img'] );
+	update_post_meta( $id, 'gf_author', isset( $h['author'] ) ? wp_slash( $h['author'] ) : '' );
+	update_post_meta( $id, 'gf_author_image', isset( $h['face'] ) ? $h['face'] : '' );
 	update_post_meta( $id, 'gf_head_btns', wp_slash( array_map( function ( $b ) { return array( 'label' => $b[0], 'url' => $b[1] ); }, $h['btns'] ) ) );
 	if ( $r['schema'] ) {
 		$j = 1 === count( $r['schema'] ) ? $r['schema'][0] : array( '@context' => 'https://schema.org', '@graph' => $r['schema'] );

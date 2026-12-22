@@ -33,6 +33,8 @@ function gf_url( $u ) {
 	if ( '' === $u ) {
 		return '';
 	}
+	// The questionnaire has its own page now; the sender details (ap, m ...) stay in the address.
+	$u = preg_replace( '~^/pillow/?(?=\?|$)~', '/pillow-booking/', $u );
 	return ( '/' === $u[0] && '/' !== substr( $u, 1, 1 ) ) ? home_url( $u ) : $u;
 }
 
@@ -152,4 +154,33 @@ function gf_seal( $pid, $size = 'medium', $sizes = '88px' ) {
 	$f = array( 'charter' => 'mark-charter', 'quality' => 'mark-seal', 'lux' => 'mark-seal' );
 	$b = gf( 'badge', $pid );
 	return isset( $f[ $b ] ) ? '<span class="hm-seal">' . file_get_contents( GF_DIR . '/assets/img/' . $f[ $b ] . '.svg' ) . '</span>' : ''; // phpcs:ignore
+}
+
+/** The home page's row for this service page, if it is one. */
+function gf_service( $pid ) {
+	$norm = function ( $u ) { return trim( rawurldecode( (string) wp_parse_url( $u, PHP_URL_PATH ) ), '/' ); };
+	$me   = $norm( get_permalink( $pid ) );
+	foreach ( gf_rows( 'services', (int) get_option( 'page_on_front' ) ) as $s ) {
+		if ( $norm( $s['url'] ) === $me ) {
+			return $s;
+		}
+	}
+	return array();
+}
+
+/** Upright film pictures that are set on the home page, by YouTube id. */
+function gf_film_pics() {
+	static $r = null;
+	if ( null === $r ) {
+		$r = array();
+		foreach ( gf_rows( 'fam_videos', (int) get_option( 'page_on_front' ) ) as $v ) {
+			$r[ gf_yt_id( $v['video'] ) ] = (int) $v['image'];
+		}
+	}
+	return $r;
+}
+
+/** A Pillow drawing on a 32 grid. */
+function gf_pillow_mark() {
+	return '<svg class="p-hex" viewBox="0 0 120 136" fill="none" aria-hidden="true"><path class="p-t" d="M60 4 114 35v66L60 132 6 101V35Z"/><path class="p-v" pathLength="100" d="M60 4 114 35v66L60 132 6 101V35Z"/></svg>';
 }

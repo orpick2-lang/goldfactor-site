@@ -16,7 +16,7 @@ function gf_seo_patterns() {
 		'title'   => '%%title%% %%sep%% %%sitename%%',
 		'page'    => 'קבלו פרטים על %%title%%. גולד פקטור היא לא עוד חברת ייעוץ לבתי אבות. אנחנו המקום שבו משפחות מוצאות את הדרך לשמור על הורים מאושרים, בטוחים ועצמאיים',
 		'nursing' => 'הכנסו לפרטים וצפיה בדירוג גולד פקטור של %%title%%. לבחור בית חדש ליקרים לכם, זו משימה לא קלה, יחד, נמצא עבורכם את הפתרון המתאים ביותר!',
-		'post'    => '%%excerpt%%',
+		'post'    => 'הכנסו לקריאת הפוסט %%title%% באתר גולד פקטור המעודד מצויינות בחוויות השירות והטיפול המוענקים בבתי האבות בישראל',
 		'term'    => 'הכנסו למציאת בית אבות בקטגוריית %%title%%. גולד פקטור - ליווי וייעוץ מומחים להתאמת פתרונות דיור מומלצים',
 	) );
 }
@@ -68,7 +68,7 @@ function gf_seo() {
 		$r['og_desc']  = $g( 'opengraph-description' );
 		$r['tw_title'] = $g( 'twitter-title' );
 		$r['tw_desc']  = $g( 'twitter-description' );
-		$r['image']    = isset( $y['wpseo_opengraph-image-id'] ) ? (int) $y['wpseo_opengraph-image-id'] : 0;
+		$r['image']    = isset( $y['wpseo_opengraph-image-id'] ) ? (int) $y['wpseo_opengraph-image-id'] : (int) gf( 'share_term' );
 		$r['url']      = get_term_link( $t );
 	}
 	return $r;
@@ -161,6 +161,17 @@ add_action( 'wp_head', function () {
 	$out( 'name', 'twitter:title', $e( 'tw_title' ) );
 	$out( 'name', 'twitter:description', $e( 'tw_desc' ) );
 	$out( 'name', 'twitter:image', $e( 'tw_image' ) );
+	$lab = array();
+	if ( $e( 'author' ) ) {
+		$lab[] = array( 'נכתב על יד', $e( 'author' ) );
+	}
+	if ( $e( 'read' ) ) {
+		$lab[] = array( 'זמן קריאה מוערך', 1 === $e( 'read' ) ? 'דקה1' : $e( 'read' ) . ' דקות' );
+	}
+	foreach ( $lab as $n => $l ) {
+		$out( 'name', 'twitter:label' . ( $n + 1 ), $l[0] );
+		$out( 'name', 'twitter:data' . ( $n + 1 ), $l[1] );
+	}
 }, 3 );
 
 /** Structured data that used to sit inside a page (questions and answers). */

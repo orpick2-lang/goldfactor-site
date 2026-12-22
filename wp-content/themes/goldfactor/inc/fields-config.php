@@ -126,6 +126,8 @@ function gf_groups() {
 			'h1'         => gf_f( 'text', 'כותרת ראשית', array( 'help' => 'ריק = שם העמוד.' ) ),
 			'sub'        => gf_f( 'text', 'כותרת משנה' ),
 			'lead'       => gf_f( 'rich', 'פתיח' ),
+			'author'       => gf_f( 'text', 'כתיבת המדריך (מופיע בתיבת הכותב)' ),
+			'author_image' => gf_f( 'image', 'תמונת הכותב' ),
 			'head_btns'  => gf_f( 'repeater', 'כפתורים', array( 'row' => 'label', 'sub' => $link ) ),
 			'head_image' => gf_f( 'image', 'תמונה', array( 'help' => 'ריק = התמונה הראשית.' ) ),
 			'layout'     => gf_f( 'select', 'מבנה', array( 'options' => array( 'read' => 'מאמר, עם תוכן עניינים', 'flow' => 'עמוד שירות, אזורים ברוחב מלא', 'praise' => 'עמוד המלצות' ) ) ),
@@ -145,7 +147,9 @@ function gf_groups() {
 			'tagline'     => gf_f( 'text', 'שורה עליונה' ),
 			'cta_label'   => gf_f( 'text', 'כפתור בתפריט' ),
 			'cta_url'     => gf_f( 'text', 'קישור' ),
-			'bar_label'   => gf_f( 'text', 'כפתור בסרגל התחתון במובייל' ),
+			'bar_label'   => gf_f( 'text', 'סרגל תחתון במובייל: כפתור ראשון (פותח את חלון הפנייה)' ),
+			'bar2_label'  => gf_f( 'text', 'סרגל תחתון במובייל: כפתור שני' ),
+			'bar2_url'    => gf_f( 'text', 'סרגל תחתון במובייל: קישור הכפתור השני' ),
 		) ),
 		'o_talk'   => array( 'on' => 'options', 'title' => 'כפתור צד וחלון יצירת קשר', 'fields' => array(
 			'talk_label' => gf_f( 'text', 'כיתוב הכפתור' ),
@@ -156,6 +160,10 @@ function gf_groups() {
 		'o_seo'    => array( 'on' => 'options', 'title' => 'גוגל ושיתוף', 'fields' => array(
 			'verify'      => gf_f( 'textarea', 'קודי אימות של Google (שורה לכל קוד)' ),
 			'fb_page'     => gf_f( 'text', 'עמוד הפייסבוק של העסק' ),
+			'pillow_h1'     => gf_f( 'textarea', 'Pillow: כותרת', array( 'rows' => 3 ) ),
+			'pillow_h2'     => gf_f( 'textarea', 'Pillow: פתיח', array( 'rows' => 4 ) ),
+			'pillow_engine' => gf_f( 'text', 'Pillow: כתובת המערכת', array( 'help' => 'בדרך כלל /pillow/ . ריק = התשובות לא נשלחות.' ) ),
+			'share_term'  => gf_f( 'image', 'תמונת שיתוף לעמודי הערים וסוגי הטיפול' ),
 			'share_image' => gf_f( 'image', 'תמונת שיתוף כללית', array( 'help' => 'מופיעה בשיתוף של עמוד שאין לו תמונה.' ) ),
 		) ),
 		'o_find'   => array( 'on' => 'options', 'title' => 'חיפוש וסינון', 'fields' => array(
@@ -197,7 +205,7 @@ function gf_groups() {
 			'q_image'    => gf_f( 'image', 'דירוג: תמונה' ),
 			'info_title' => gf_f( 'text', 'מידע: כותרת' ),
 			'info_more'  => gf_f( 'text', 'מידע: טקסט הקישור' ),
-			'info'       => gf_f( 'repeater', 'מידע: קישורים', array( 'row' => 'label', 'sub' => $link + array( 'image' => gf_f( 'image', 'תמונה' ) ) ) ),
+			'info'       => gf_f( 'repeater', 'מידע: קישורים', array( 'row' => 'label', 'sub' => $link + array( 'icon' => gf_f( 'select', 'סמל', array( 'options' => array( 'code' => 'מסמך', 'compare' => 'השוואה', 'podcast' => 'פודקאסט' ) ) ) ) ) ),
 		) ),
 		'o_footer' => array( 'on' => 'options', 'title' => 'פוטר', 'fields' => array(
 			'foot_bar'    => gf_f( 'text', 'פס מעל הפוטר' ),

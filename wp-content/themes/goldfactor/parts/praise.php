@@ -51,8 +51,6 @@ foreach ( $all as $k => $r ) {
 		unset( $all[ $k ] );
 	}
 }
-$years = array_values( array_unique( array_filter( wp_list_pluck( $all, 'y' ) ) ) );
-rsort( $years );
 $thumbs = array();
 foreach ( gf_rows( 'fam_videos', (int) get_option( 'page_on_front' ) ) as $v ) {
 	$thumbs[ gf_yt_id( $v['video'] ) ] = $v;
@@ -83,7 +81,6 @@ $lead  = preg_replace( '~(\d{1,3},\d{3})~', '<b class="pr-n" dir="ltr">$1</b>', 
 </div></section>
 <?php endif; ?>
 <section class="sec mist pr-wall"><div class="wrap">
-	<div class="pr-pick" role="group" aria-label="סינון"><button type="button" data-f="" aria-pressed="true">הכול</button><button type="button" data-f="pic" aria-pressed="false">עם תמונה</button><?php foreach ( $years as $y ) { printf( '<button type="button" data-f="%1$s" aria-pressed="false">%1$s</button>', esc_attr( $y ) ); } ?></div>
 	<div class="pr-cards"><?php $k = 0; foreach ( $all as $r ) : $k++; ?>
 		<article class="pr-c<?php echo $r['len'] > 420 ? ' long' : ''; echo ! $r['len'] ? ' only' : ''; ?>" data-y="<?php echo esc_attr( $r['y'] ); ?>"<?php echo $r['pic'] ? ' data-pic-in' : ''; ?>>
 			<?php if ( $r['name'] ) : ?><header><?php echo $face( $r ); // phpcs:ignore ?><span><h3 dir="auto"><?php echo esc_html( $r['name'] ); ?></h3><time><?php echo esc_html( $r['date'] ); ?></time></span></header><?php endif; ?>

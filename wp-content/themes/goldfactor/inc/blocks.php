@@ -37,7 +37,9 @@ add_filter( 'render_block_core/embed', function ( $html, $b ) {
 		return $html;
 	}
 	$cap = preg_match( '~<figcaption[^>]*>(.*?)</figcaption>~s', $b['innerHTML'], $m ) ? $m[1] : '';
-	return '<figure class="gx-vid">' . gf_video( $u, 0, $cap ? wp_strip_all_tags( $cap ) : get_the_title(), 'wide16' ) . ( $cap ? '<figcaption>' . wp_kses_post( $cap ) . '</figcaption>' : '' ) . '</figure>';
+	$pics = gf_film_pics();
+	$pic  = isset( $pics[ gf_yt_id( $u ) ] ) ? $pics[ gf_yt_id( $u ) ] : 0;
+	return '<figure class="gx-vid' . ( $pic ? ' upright' : '' ) . '">' . gf_video( $u, $pic, $cap ? wp_strip_all_tags( $cap ) : get_the_title(), 'wide16' ) . ( $cap ? '<figcaption>' . wp_kses_post( $cap ) . '</figcaption>' : '' ) . '</figure>';
 }, 10, 2 );
 
 /** Wide tables scroll inside their own frame. */

@@ -14,7 +14,7 @@ $terms  = $terms && ! is_wp_error( $terms ) ? $terms : array();
 $gf_more   = gf_related( $pid );
 $revs   = shortcode_exists( 'site_reviews' ) && ! gf( 'no_reviews', $pid );
 ?>
-<section class="ihead home-head"><span class="seal" aria-hidden="true"><?php readfile( GF_DIR . '/assets/img/hexline.svg' ); // phpcs:ignore ?></span><div class="wrap cols mid">
+<section class="ihead home-head"><div class="wrap cols mid">
 	<div class="c-text">
 		<?php gf_crumbs(); ?>
 		<h1><?php the_title(); ?></h1>

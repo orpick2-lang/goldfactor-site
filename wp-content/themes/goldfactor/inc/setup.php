@@ -28,6 +28,11 @@ add_action( 'wp_enqueue_scripts', function () {
 			wp_enqueue_style( 'goldfactor-pages', GF_URI . '/assets/css/pages.css', array( 'goldfactor-inner' ), (string) filemtime( GF_DIR . '/assets/css/pages.css' ) );
 		}
 	}
+	if ( is_page( 'pillow-booking' ) ) {
+		wp_enqueue_style( 'goldfactor-pillow', GF_URI . '/assets/css/pillow.css', array( 'goldfactor' ), (string) filemtime( GF_DIR . '/assets/css/pillow.css' ) );
+		wp_enqueue_script( 'goldfactor-pillow', GF_URI . '/assets/js/pillow.js', array(), (string) filemtime( GF_DIR . '/assets/js/pillow.js' ), array( 'strategy' => 'defer', 'in_footer' => false ) );
+		return;
+	}
 	wp_enqueue_script( 'goldfactor', GF_URI . '/assets/js/main.js', array(), (string) filemtime( $js ), array( 'strategy' => 'defer', 'in_footer' => false ) );
 } );
 

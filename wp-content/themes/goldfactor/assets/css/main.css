@@ -184,7 +184,7 @@ h2,.h2{font-size:clamp(32px,3.7vw,56px);line-height:1.14;font-weight:400;text-wr
 .foot li a{display:block;color:#fff;padding:6px 0;text-decoration:none;color:rgba(255,255,255,.8)}.foot li a:hover{color:var(--gold-l)}.foot .btn{min-height:48px;font-size:18px}
 .copy{margin-top:24px;padding-top:22px;border-top:1px solid rgba(255,255,255,.25);font-size:17px;color:#D5D3DC}
 .wa{position:fixed;bottom:24px;left:24px;z-index:25;width:60px;height:60px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#0F7A41}.wa,.wa:hover{color:#fff}
-.bar{display:none}
+.bar,.quick{display:none}
 dialog.pop{border:0;padding:0;background:none;width:min(1100px,94vw);max-width:none;max-height:none;overflow:visible}dialog.pop::backdrop{background:rgba(20,18,26,.88)}
 .pop iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}.pop img{max-height:80vh;width:auto;margin:auto}
 .pop button{display:block;margin:0 0 10px;min-width:48px;min-height:48px;border:0;border-radius:6px;background:#fff;color:var(--ink);font-weight:700;padding:0 18px}
@@ -228,9 +228,10 @@ html{scroll-padding-top:80px}.logo img,.scrolled .logo img{width:78px}.site-head
 .m-sub{padding:6px 0 18px}.m-sub strong{display:block;padding:16px 0 4px;color:var(--gold-l);font-weight:500}.m-sub a{display:block;padding:11px 0;color:rgba(255,255,255,.84);text-decoration:none;line-height:1.35}
 .mobile-panel details{interpolate-size:allow-keywords}.mobile-panel details::details-content{height:0;overflow:clip;transition:height .5s var(--ease),content-visibility .5s allow-discrete}.mobile-panel details[open]::details-content{height:auto}
 .mobile-panel>.btn{display:flex;margin-top:28px}
-.bar{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:25;gap:10px;padding:10px 14px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
-.bar a{display:flex;align-items:center;justify-content:center;width:56px;min-height:52px;border-radius:6px;color:#fff;text-decoration:none}
-.bar .bar-main{flex:1;background:var(--gold-l);color:var(--ink);font-weight:600}.bar-tel{background:var(--ink)}.bar-wa{background:#0F7A41}
+.bar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;inset-inline:0;bottom:0;z-index:25;box-shadow:0 -14px 34px -10px rgba(20,8,5,.45)}.bar::before{content:"";position:absolute;inset:0 0 auto;height:1px;z-index:1;background:linear-gradient(90deg,#8D6526,#F3DFB0 50%,#8D6526)}
+.bar a{display:flex;align-items:center;justify-content:center;gap:11px;min-height:62px;padding-bottom:env(safe-area-inset-bottom);font-size:18px;font-weight:600;text-decoration:none;transition:filter .2s}.bar a:active{filter:brightness(1.14)}.bar svg{flex:none}
+.bar-main,.bar-main:hover{color:#F6E7C4;background:radial-gradient(120% 190% at 80% 0,#7A2614,#3A120B 66%)}.bar-main svg{color:var(--gold-l)}.bar-fit,.bar-fit:hover{color:var(--ink);background:linear-gradient(100deg,#C49C59,#F0DBAA 46%,#C9A15D)}
+.quick{position:fixed;left:14px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:24;display:grid;gap:12px;transition:translate .5s var(--ease),opacity .3s}.quick a{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 0 3px rgba(255,255,255,.9),0 12px 24px -6px rgba(20,8,5,.6)}.q-tel{color:#F3DFB0!important;background:radial-gradient(circle at 35% 25%,#3B404B,#14161B 75%)}.q-wa{background:radial-gradient(circle at 35% 25%,#2FA463,#0F7A41 75%)}.quick svg{width:23px;height:23px}.home:not(:has(.scrolled)) .quick,body:has(.mobile[open]) .quick{opacity:0;pointer-events:none}
 .cols>*,.cols>.wide,.cols>.facts,.lead .cols>form{flex:1 1 100%}.cols{gap:32px}.cols>.tall{flex:0 1 340px;margin-inline:auto}
 .names{flex:1 1 100%!important;min-width:0;flex-direction:row;overflow-x:auto;scrollbar-width:none}.names button{flex:none;border-radius:4px}
 .svc{gap:12px}.svc>:first-child{grid-column:auto}.svc a{flex-direction:row;align-items:center}.svc img{width:112px;height:112px;flex:none}.svc a>span{padding:10px 16px}

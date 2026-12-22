@@ -77,7 +77,7 @@
     w.after(b); show();
   });
 
-  /* recommendations: one voice at a time, and a wall that can be sorted */
+  /* recommendations: one voice at a time, and a wall of all the others */
   (function () {
     var list = d.getElementById('pr-list'), cards = $('.pr-c'); if (!cards.length) return;
     if (list) {
@@ -91,13 +91,10 @@
       ['pointerenter', 'focusin'].forEach(function (n) { box.addEventListener(n, rest); });
       if (!still.matches) new IntersectionObserver(function (e) { rest(); if (e[0].isIntersecting && !box.matches(':hover')) timer = setInterval(function () { go(at + 1); }, 7000); }, { threshold: .5 }).observe(list);
     }
-    var n = 12, pick = '', more = d.querySelector('.pr-more'), chips = $('.pr-pick button');
+    var n = 12, more = d.querySelector('.pr-more');
     function show() {
-      var ok = cards.filter(function (c) { return !pick || (pick === 'pic' ? c.hasAttribute('data-pic-in') : c.dataset.y === pick); });
-      cards.forEach(function (c) { c.hidden = true; }); ok.slice(0, n).forEach(function (c) { c.hidden = false; }); more.hidden = ok.length <= n;
+      cards.forEach(function (c, i) { c.hidden = i >= n; }); more.hidden = cards.length <= n;
     }
-    function swap(fn) { if (d.startViewTransition && !still.matches) d.startViewTransition(fn).ready.catch(function () {}); else fn(); }
-    chips.forEach(function (b) { b.addEventListener('click', function () { chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); pick = b.dataset.f; n = 12; swap(show); }); });
     more.addEventListener('click', function () { n += 12; show(); });
     cards.forEach(function (c) {
       if (!c.classList.contains('long')) return;
@@ -107,6 +104,20 @@
     show();
   })();
 
+  /* a row that slides: arrows, marks */
+  document.querySelectorAll('[data-slide]').forEach(function (b) {
+    var r = b.querySelector('ul'), go = b.querySelectorAll('.s-go'), d = b.querySelector('.s-dots'), n = 0;
+    var step = function () { return r.children.length > 1 ? Math.abs(r.children[1].offsetLeft - r.children[0].offsetLeft) : r.clientWidth; };
+    var mark = function () {
+      var max = r.scrollWidth - r.clientWidth, x = Math.abs(r.scrollLeft), c = Math.round(max / step()) + 1;
+      if (c !== n) { n = c; d.innerHTML = c > 1 ? new Array(c + 1).join('<i></i>') : ''; }
+      var at = Math.min(n - 1, x >= max - 4 ? n - 1 : Math.round(x / step()));
+      [].forEach.call(d.children, function (i, k) { i.className = k === at ? 'on' : ''; });
+      go[0].disabled = x < 4; go[1].disabled = x >= max - 4;
+    };
+    [].forEach.call(go, function (g) { g.onclick = function () { r.scrollBy({ left: -g.dataset.go * step(), behavior: 'smooth' }); }; });
+    r.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
+  });
   /* filter is folded on phones */
   if (small.matches) $('[data-mobile-closed]').forEach(function (x) { x.open = false; });
 
