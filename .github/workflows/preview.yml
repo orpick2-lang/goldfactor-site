@@ -1,0 +1,30 @@
+name: Client preview (GitHub Pages)
+on:
+  push:
+    branches: [main]
+    paths: ['preview/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every page must stay closed to search engines
+        run: |
+          missing=$(grep -L 'noindex' preview/*.html || true)
+          test -z "$missing" || { echo "No noindex in: $missing"; exit 1; }
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: preview
+      - id: deployment
+        uses: actions/deploy-pages@v4
