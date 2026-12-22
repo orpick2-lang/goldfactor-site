@@ -114,6 +114,29 @@
     b.addEventListener('click', function () { var r = d.getElementById(b.getAttribute('aria-controls')), c = r.firstElementChild; r.scrollBy({ left: -b.dataset.rail * (c.offsetWidth + 24) * 2, behavior: still.matches ? 'auto' : 'smooth' }); });
   });
 
+  /* services: the frame shows the service you point at; until you do, it follows the scroll */
+  (function () {
+    var box = d.querySelector('.svx'); if (!box || !matchMedia('(min-width: 981px)').matches) return;
+    var all = [].slice.call(box.children), cur = 0, hand = false, due = 0;
+    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); all.forEach(function (a) { a.querySelector('img').loading = 'eager'; }); } }, { rootMargin: '1200px' }).observe(box);
+    function show(i) {
+      if (i === cur) return;
+      all.forEach(function (a, k) { a.classList.toggle('was', k === cur); a.classList.toggle('on', k === i); });
+      cur = i;
+    }
+    box.addEventListener('pointerover', function (e) { var a = e.target.closest('a'); if (a && e.pointerType === 'mouse') { hand = true; if (!e.target.closest('.ph')) show(all.indexOf(a)); } });
+    box.addEventListener('pointermove', function (e) { var r = box.getBoundingClientRect(); box.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(2)); box.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(2)); });
+    box.addEventListener('pointerleave', function () { hand = false; });
+    all.forEach(function (a, i) { a.addEventListener('focus', function () { hand = true; show(i); }); a.addEventListener('blur', function () { hand = false; }); });
+    addEventListener('scroll', function () {
+      if (due || hand) return;
+      due = requestAnimationFrame(function () {
+        due = 0; var r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+        show(Math.max(0, Math.min(all.length - 1, Math.floor((innerHeight * .5 - r.top) / r.height * all.length))));
+      });
+    }, { passive: true });
+  })();
+
   /* where each card stands in its rail */
   $('.rail').forEach(function (r) {
     var due = 0;
@@ -130,7 +153,7 @@
   });
 
   /* rails can be dragged with the mouse */
-  $('.rail').forEach(function (r) {
+  $('.rail:not(.svx)').forEach(function (r) {
     var x = null, moved = 0, from = 0;
     r.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && !e.button) { x = e.clientX; from = r.scrollLeft; moved = 0; } });
     addEventListener('pointermove', function (e) { if (x === null) return; moved = e.clientX - x; if (Math.abs(moved) > 5) { r.classList.add('drag'); r.scrollLeft = from - moved; } });
@@ -155,7 +178,7 @@
     });
     /* a drag cursor over the rails */
     var cur = d.createElement('i'); cur.className = 'dragger'; cur.setAttribute('aria-hidden', 'true'); d.body.append(cur);
-    $('.rail').forEach(function (r) {
+    $('.rail:not(.svx)').forEach(function (r) {
       r.addEventListener('pointermove', function (e) { cur.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; cur.classList.toggle('on', !e.target.closest('button')); });
       r.addEventListener('pointerleave', function () { cur.classList.remove('on'); });
     });
@@ -203,6 +226,14 @@
         else if (film.dataset.film) ctl = tubeFilm(film.dataset.film, +film.dataset.from, +film.dataset.to);
       }, 600);
     });
+    /* the two portraits: they change by themselves until stopped, or by choice */
+    var sl = [].slice.call(hero.querySelectorAll('.sl')), now = 0;
+    function turnTo(i) {
+      now = i; film.classList.toggle('two', !!i);
+      sl.forEach(function (x, k) { x.classList.toggle('on', k === i); x.setAttribute('aria-pressed', k === i); });
+      if (window.gfScene && window.gfScene.show) window.gfScene.show(i);
+    }
+    sl.forEach(function (x, i) { x.addEventListener('click', function () { turnTo(i); }); x.addEventListener('animationend', function () { if (scrollY < hero.offsetHeight) turnTo((now + 1) % sl.length); else { x.classList.remove('on'); void x.offsetWidth; x.classList.add('on'); } }); });
     var b = d.querySelector('.pp');
     b.addEventListener('click', function () {
       var x = hero.classList.toggle('stopped'); b.setAttribute('aria-label', x ? b.dataset.play : b.dataset.pause);
