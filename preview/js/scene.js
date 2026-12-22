@@ -19,8 +19,11 @@
     'o=vec4(c,1.);}';
 
   function Scene(box) {
-    var img = box.querySelector('img'), cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    var img = box.querySelector('img'), cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: false, antialias: false, failIfMajorPerformanceCaveat: !dbg, powerPreference: 'high-performance' });
     if (!gl) return null;
+    /* drawn by the processor instead of a graphics card: the still photo is the better experience */
+    var info = gl.getExtension('WEBGL_debug_renderer_info');
+    if (!dbg && /llvmpipe|swiftshader|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)))) return null;
     var air = +(box.dataset.air || 0), depth = new Image(), run = false, held = false, seen = false, dead = false, m = [0, 0], g = [0, 0], idle = 1, dz = 0, t0 = performance.now(), last = 0, cost = 0, count = 0;
     var P = gl.createProgram(), U = {};
     [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (s) { var x = gl.createShader(s[0]); gl.shaderSource(x, s[1]); gl.compileShader(x); gl.attachShader(P, x); });
@@ -47,7 +50,7 @@
       if (!run) return;
       var t = (now - t0) / 1000, amp = +(box.dataset.amp || .016), dt = now - last; last = now;
       /* a slow machine keeps the still photo */
-      if (!dbg && count < 50 && count++ > 5) { cost += dt; if (count === 50 && cost / 44 > 40) { dead = true; run = false; cv.remove(); box.classList.remove('live'); return; } }
+      if (!dbg && count < 30 && count++ > 5) { cost += dt; if (count === 30 && cost / 24 > 40) { dead = true; run = false; cv.remove(); box.classList.remove('live'); return; } }
       idle += ((g[2] ? 0 : 1) - idle) * .02;
       m[0] += (g[0] + idle * Math.sin(t * .28) * .75 - m[0]) * .045; m[1] += (g[1] + idle * Math.cos(t * .21) * .5 - m[1]) * .045;
       dz += (progress() * +(box.dataset.dolly || .12) - dz) * .12;

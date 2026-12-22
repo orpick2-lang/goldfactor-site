@@ -78,8 +78,9 @@
   function morph(from, open) {
     if (!d.startViewTransition || still.matches) return open();
     var to; from.style.viewTransitionName = 'grow';
-    d.startViewTransition(function () { from.style.viewTransitionName = ''; to = open(); to.style.viewTransitionName = 'grow'; })
-      .finished.then(function () { to.style.viewTransitionName = ''; });
+    var vt = d.startViewTransition(function () { from.style.viewTransitionName = ''; to = open(); to.style.viewTransitionName = 'grow'; });
+    vt.ready.catch(function () {});
+    vt.finished.catch(function () {}).then(function () { to.style.viewTransitionName = ''; });
   }
   function gallery(p) {
     var all = $('a[data-pic]'), n = all.indexOf(p), box = d.createElement('div'), i = new Image(), t = d.createElement('p');
