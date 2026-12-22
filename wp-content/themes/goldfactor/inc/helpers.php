@@ -125,6 +125,8 @@ function gf_crumbs() {
 	if ( is_singular( 'nursing' ) ) {
 		$terms = get_the_terms( get_the_ID(), 'seniorliving' );
 		if ( $terms && ! is_wp_error( $terms ) ) {
+			$main = (int) apply_filters( 'gf_convert_term', (int) get_post_meta( get_the_ID(), '_yoast_wpseo_primary_seniorliving', true ) );
+			usort( $terms, function ( $a, $b ) use ( $main ) { return ( $b->term_id === $main ) - ( $a->term_id === $main ); } );
 			$t[] = '<a href="' . esc_url( get_term_link( $terms[0] ) ) . '">' . esc_html( $terms[0]->name ) . '</a>';
 		}
 	}
@@ -140,3 +142,14 @@ function gf_bare_videos( $html ) {
 }
 add_filter( 'the_content', function ( $c ) { return preg_replace( '~^\s*(https?://\S*(?:youtube\.com|youtu\.be)/\S+)\s*$~mi', '<p>$1</p>', $c ); }, 7 );
 add_filter( 'the_content', 'gf_bare_videos', 12 );
+
+/** Quality seal or service charter of a home. */
+function gf_seal( $pid, $size = 'medium', $sizes = '88px' ) {
+	$id = (int) gf( 'seal', $pid );
+	if ( $id ) {
+		return wp_get_attachment_image( $id, $size, false, array( 'class' => 'hm-seal', 'alt' => 'תו איכות Gold Factor', 'sizes' => $sizes ) );
+	}
+	$f = array( 'charter' => 'mark-charter', 'quality' => 'mark-seal', 'lux' => 'mark-seal' );
+	$b = gf( 'badge', $pid );
+	return isset( $f[ $b ] ) ? '<span class="hm-seal">' . file_get_contents( GF_DIR . '/assets/img/' . $f[ $b ] . '.svg' ) . '</span>' : ''; // phpcs:ignore
+}

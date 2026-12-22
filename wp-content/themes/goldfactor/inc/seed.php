@@ -14,6 +14,10 @@ function gf_seed_originals() {
 		'trophy.jpg' => 'gold-factor-trophy-2027-617x1024.png',
 		'gilboa.jpg' => 'גולד-פקטור-בית-גלבוע-גבעתיים-2024-8-1024x576.jpg',
 		'sarid.jpg'  => 'בית-אבות-בית-הבריאות-קיבוץ-שריד-גולד-פקטור-2024-2-1024x575.jpg',
+		'info-code.png'    => 'גולד-פקטור-מיצוי-זכויות-קוד.png',
+		'info-compare.jpg' => 'שאלון-השוואת-בתי-אבות-סיעודיים-גולד-פקטור-e1638313271682.jpg',
+		'info-podcast.jpg' => 'resized_image_1000x563.jpg',
+		'share.png'        => 'sdfgsadgdsadgfsd-removebg-preview.png',
 		'meon.jpg'   => 'בית-אבות-מעון-הרופא-בחיפה-14-2.jpg',
 	);
 }
@@ -77,7 +81,7 @@ function gf_seed_images( $v, $demo, &$log ) {
 	if ( $id ) {
 		return $id;
 	}
-	if ( $demo || preg_match( '~^(s|svc|hero)-~', $file ) ) {
+	if ( file_exists( GF_DIR . '/seed/images/' . $file ) && $demo || preg_match( '~^(s|svc|hero)-~', $file ) ) {
 		$log[] = "תמונה זמנית, כדאי להחליף: $file";
 		return gf_seed_upload( $file, $alt );
 	}

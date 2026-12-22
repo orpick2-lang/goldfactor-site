@@ -8,21 +8,13 @@ function gf_phone_text( $text ) {
 	return preg_replace( '~\{phone\}|0549919944|054-9919944~', $link, esc_html( $text ) );
 }
 
-function gf_form( $set, $args = array() ) {
+function gf_form_fields( $set, $a ) {
 	static $n = 0;
 	$n++;
-	$a = wp_parse_args( $args, array( 'id' => 'form', 'title' => gf( "{$set}_title" ), 'class' => '', 'image' => 0, 'mkt' => gf( "{$set}_mkt" ), 'lead' => gf( "{$set}_lead" ), 'btn' => gf( "{$set}_btn" ) ) );
-	$i = "f$n";
-	$req = 'fi' === $set ? ' *' : '';
+	$i    = "f$n";
+	$req  = 'fi' === $set ? ' *' : '';
 	$sent = isset( $_GET['gf_sent'] ) ? sanitize_key( $_GET['gf_sent'] ) : ''; // phpcs:ignore
 	?>
-<section class="lead <?php echo esc_attr( $a['class'] ); ?>" id="<?php echo esc_attr( $a['id'] ); ?>">
-	<?php echo $a['image'] ? '<div class="lead-pic"' . gf_depth( $a['image'] ) . ' data-dolly=".22">' . gf_img( $a['image'], 'full', array( 'alt' => '', 'sizes' => '(max-width: 980px) 400px, 1300px' ) ) . '</div>' : ''; // phpcs:ignore ?>
-	<div class="wrap cols">
-		<div class="lead-head">
-			<h2><?php echo esc_html( $a['title'] ); ?></h2>
-			<p><?php echo gf_phone_text( $a['lead'] ); // phpcs:ignore ?></p>
-		</div>
 		<form class="lead-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="gf_lead">
 			<input type="hidden" name="page" value="<?php echo esc_attr( home_url( add_query_arg( array() ) ) ); ?>">
@@ -43,6 +35,19 @@ function gf_form( $set, $args = array() ) {
 			}
 			?></p>
 		</form>
+	<?php
+}
+
+function gf_form( $set, $args = array() ) {
+	$a = wp_parse_args( $args, array( 'id' => 'form', 'title' => gf( "{$set}_title" ), 'class' => '', 'mkt' => gf( "{$set}_mkt" ), 'lead' => gf( "{$set}_lead" ), 'btn' => gf( "{$set}_btn" ) ) );
+	?>
+<section class="lead <?php echo esc_attr( $a['class'] ); ?>" id="<?php echo esc_attr( $a['id'] ); ?>">
+	<div class="wrap cols">
+		<div class="lead-head">
+			<h2><?php echo esc_html( $a['title'] ); ?></h2>
+			<p><?php echo gf_phone_text( $a['lead'] ); // phpcs:ignore ?></p>
+		</div>
+		<?php gf_form_fields( $set, $a ); ?>
 	</div>
 </section>
 	<?php

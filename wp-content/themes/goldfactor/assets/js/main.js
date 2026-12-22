@@ -57,7 +57,7 @@
   if (small.matches) $('[data-clamp-phone]').forEach(function (el) { if (el.textContent.length > 150) more(el, 'clamp3'); });
 
   /* pictures inside pages open large */
-  $('.gx-gal img, .gx-quotes img, .prose .wp-block-image:not(.gx-ico) img').forEach(function (i) {
+  $('.gx-gal img, .gx-quotes img, .pr-c > img, .prose .wp-block-image:not(.gx-ico) img').forEach(function (i) {
     if (i.closest('a')) return;
     var a = d.createElement('a'), set = (i.getAttribute('srcset') || '').split(/,\s+/).map(function (x) { return x.trim().split(' '); }).sort(function (x, y) { return parseInt(y[1]) - parseInt(x[1]); });
     a.href = set[0] && set[0][0] ? set[0][0] : i.src; a.dataset.pic = ''; a.setAttribute('aria-label', i.alt || 'תמונה, הגדלה'); i.replaceWith(a); a.append(i);
@@ -76,6 +76,36 @@
     b.type = 'button'; b.className = 'btn btn-line wall-more'; b.textContent = 'להצגת ביקורות נוספות'; b.onclick = function () { n += 12; show(); };
     w.after(b); show();
   });
+
+  /* recommendations: one voice at a time, and a wall that can be sorted */
+  (function () {
+    var list = d.getElementById('pr-list'), cards = $('.pr-c'); if (!cards.length) return;
+    if (list) {
+      var f = Array.from(list.children), dots = $('.pr-nav .dot'), at = 0, x0, timer, box = list.closest('.pr-big');
+      var go = function (i) { at = (i + f.length) % f.length; f.forEach(function (x, k) { x.classList.toggle('on', k === at); }); dots.forEach(function (x, k) { x.classList.toggle('on', k === at); }); };
+      var rest = function () { clearInterval(timer); timer = 0; };
+      $('.pr-nav button').forEach(function (b) { b.addEventListener('click', function () { rest(); go(b.dataset.go ? at + +b.dataset.go : +b.dataset.at); }); });
+      list.addEventListener('pointerdown', function (e) { x0 = e.clientX; });
+      list.addEventListener('pointerup', function (e) { var m = e.clientX - x0; if (Math.abs(m) > 50) { rest(); go(at + (m > 0 ? 1 : -1)); } });
+      list.style.touchAction = 'pan-y';
+      ['pointerenter', 'focusin'].forEach(function (n) { box.addEventListener(n, rest); });
+      if (!still.matches) new IntersectionObserver(function (e) { rest(); if (e[0].isIntersecting && !box.matches(':hover')) timer = setInterval(function () { go(at + 1); }, 7000); }, { threshold: .5 }).observe(list);
+    }
+    var n = 12, pick = '', more = d.querySelector('.pr-more'), chips = $('.pr-pick button');
+    function show() {
+      var ok = cards.filter(function (c) { return !pick || (pick === 'pic' ? c.hasAttribute('data-pic-in') : c.dataset.y === pick); });
+      cards.forEach(function (c) { c.hidden = true; }); ok.slice(0, n).forEach(function (c) { c.hidden = false; }); more.hidden = ok.length <= n;
+    }
+    function swap(fn) { if (d.startViewTransition && !still.matches) d.startViewTransition(fn).ready.catch(function () {}); else fn(); }
+    chips.forEach(function (b) { b.addEventListener('click', function () { chips.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); pick = b.dataset.f; n = 12; swap(show); }); });
+    more.addEventListener('click', function () { n += 12; show(); });
+    cards.forEach(function (c) {
+      if (!c.classList.contains('long')) return;
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'readmore'; b.textContent = 'לקריאת הביקורת המלאה';
+      b.onclick = function () { c.classList.add('full'); b.remove(); }; c.querySelector('blockquote').after(b);
+    });
+    show();
+  })();
 
   /* filter is folded on phones */
   if (small.matches) $('[data-mobile-closed]').forEach(function (x) { x.open = false; });
@@ -124,6 +154,42 @@
       gallery(p);
     }
   });
+
+  /* contact window: opens from the side button, keeps what was typed, answers in place */
+  (function () {
+    var t = d.getElementById('talk'), tab = d.querySelector('.side-tab'); if (!t || !t.showModal) return;
+    var f = t.querySelector('form'), from, KEY = 'gf-talk', y0 = null;
+    try { var saved = JSON.parse(sessionStorage.getItem(KEY) || '{}'); ['name', 'phone', 'email'].forEach(function (k) { if (saved[k]) f.elements[k].value = saved[k]; }); } catch (e) {}
+    f.addEventListener('input', function () { try { sessionStorage.setItem(KEY, JSON.stringify({ name: f.elements.name.value, phone: f.elements.phone.value, email: f.elements.email.value })); } catch (e) {} });
+    function open(e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); from = e.currentTarget; t.classList.remove('done', 'bye'); t.style.translate = '';
+      t.showModal(); d.documentElement.classList.add('talking');
+      var first = ['name', 'phone'].map(function (k) { return f.elements[k]; }).filter(function (x) { return !x.value; })[0];
+      if (first && !small.matches) first.focus({ preventScroll: true }); else t.querySelector('.talk-x').focus({ preventScroll: true });
+    }
+    function shut() {
+      if (!t.open || t.classList.contains('bye')) return;
+      var end = function () { t.classList.remove('bye'); t.close(); };
+      if (still.matches) return end();
+      t.classList.add('bye'); setTimeout(end, 320);
+    }
+    $('[data-talk]').forEach(function (b) { b.addEventListener('click', open); });
+    t.querySelector('.talk-x').addEventListener('click', shut);
+    t.addEventListener('cancel', function (e) { e.preventDefault(); shut(); });
+    t.addEventListener('click', function (e) { if (e.target === t) shut(); });
+    t.addEventListener('close', function () { d.documentElement.classList.remove('talking'); if (from) from.focus({ preventScroll: true }); });
+    f.addEventListener('sent', function () { t.classList.add('done'); try { sessionStorage.removeItem(KEY); } catch (e) {} });
+    /* on a phone the sheet can be pulled down */
+    t.addEventListener('touchstart', function (e) { y0 = small.matches && t.scrollTop < 1 && !e.target.closest('input') ? e.touches[0].clientY : null; }, { passive: true });
+    t.addEventListener('touchmove', function (e) { if (y0 === null) return; var m = Math.max(0, e.touches[0].clientY - y0); t.style.transition = 'none'; t.style.translate = '0 ' + m + 'px'; }, { passive: true });
+    t.addEventListener('touchend', function (e) { if (y0 === null) return; var m = e.changedTouches[0].clientY - y0; t.style.transition = ''; if (m > 110) shut(); else t.style.translate = ''; y0 = null; });
+    /* the button steps aside while a form is already on the screen */
+    if (tab && window.IntersectionObserver) {
+      var seen = new Set(), ob = new IntersectionObserver(function (es) { es.forEach(function (x) { seen[x.isIntersecting ? 'add' : 'delete'](x.target); }); tab.classList.toggle('away', seen.size > 0); }, { rootMargin: '-25% 0px' });
+      $('section.lead').forEach(function (x) { ob.observe(x); });
+    }
+  })();
 
   /* header: condenses once the page moves */
   var top = d.querySelector('.site-top'), mark = d.createElement('i');
@@ -274,7 +340,7 @@
       btn.disabled = true; msg.textContent = '';
       fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(f)) })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, t: j.message }; }); })
-        .then(function (r) { msg.textContent = r.t; if (r.ok) { f.reset(); d.dispatchEvent(new CustomEvent('gf:lead')); (window.dataLayer = window.dataLayer || []).push({ event: 'gf_lead' }); } })
+        .then(function (r) { msg.textContent = r.t; if (r.ok) { f.reset(); f.dispatchEvent(new CustomEvent('sent', { bubbles: true })); d.dispatchEvent(new CustomEvent('gf:lead')); (window.dataLayer = window.dataLayer || []).push({ event: 'gf_lead' }); } })
         .catch(function () { msg.textContent = 'הפרטים לא נשלחו. בדקו את החיבור לאינטרנט ונסו שוב, או התקשרו אלינו.'; })
         .then(function () { btn.disabled = false; });
     });

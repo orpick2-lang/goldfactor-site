@@ -20,9 +20,9 @@ if ( $vids ) :
 	<div class="q-img"><?php echo gf_img( gf( 'q_image' ), 'medium_large', array( 'sizes' => '260px' ) ); // phpcs:ignore ?></div>
 	<div class="q-text"><p><?php echo esc_html( gf( 'q_text' ) ); ?></p><?php echo gf_btn( gf( 'q_btn' ), gf( 'q_url' ), 'light' ); // phpcs:ignore ?></div>
 </div></section>
-<section class="sec notop"><div class="wrap"><h2 class="h2-s"><?php echo esc_html( gf( 'info_title' ) ); ?></h2><div class="info">
+<section class="sec guides"><div class="wrap"><h2><?php echo esc_html( gf( 'info_title' ) ); ?></h2><div class="guide-row">
 	<?php foreach ( gf_rows( 'info' ) as $i ) : ?>
-		<a href="<?php echo esc_url( gf_url( $i['url'] ) ); ?>"><h3><?php echo esc_html( $i['label'] ); ?></h3><span class="more"><?php echo esc_html( gf( 'info_more' ) ); ?></span></a>
+		<a class="guide" href="<?php echo esc_url( gf_url( $i['url'] ) ); ?>"><span class="guide-p"><?php echo gf_img( isset( $i['image'] ) ? $i['image'] : 0, 'large', array( 'sizes' => '(max-width: 760px) 92vw, 420px' ) ); // phpcs:ignore ?></span><h3><?php echo esc_html( $i['label'] ); ?></h3><span class="guide-m"><?php echo esc_html( gf( 'info_more' ) ) . gf_icon( 'prev' ); // phpcs:ignore ?></span></a>
 	<?php endforeach; ?>
 </div></div></section>
 <?php if ( $late ) { gf_form( 'fi', array( 'id' => 'form2', 'class' => 'mist' ) ); }

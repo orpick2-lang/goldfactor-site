@@ -8,6 +8,7 @@ defined( 'ABSPATH' ) || exit;
 
 class GF_Convert {
 	public $log = array();
+	public $schema = array();
 	private $title = '';
 	private $depth = 0;
 	private $read = false;
@@ -116,6 +117,14 @@ class GF_Convert {
 	public function html( $h, $text = false ) {
 		if ( preg_match( '~const html\s*=\s*`([\s\S]*?)`;~', $h, $m ) ) {
 			$h = $m[1]; // A page drawn by a script: its markup is a plain template.
+		}
+		if ( preg_match_all( '~<script[^>]*ld\+json[^>]*>([\s\S]*?)</script>~i', $h, $m ) ) {
+			foreach ( $m[1] as $x ) {
+				$j = json_decode( trim( $x ), true );
+				if ( $j ) {
+					$this->schema[] = $j;
+				}
+			}
 		}
 		$pics = array();
 		if ( preg_match_all( '~<script[^>]*octet-stream[^>]*id="([^"]+)"[^>]*>([\s\S]*?)</script>~', $h, $m, PREG_SET_ORDER ) ) {
@@ -545,6 +554,13 @@ class GF_Convert {
 				$a = array();
 				foreach ( (array) $g( 'eael_adv_accordion_tab' ) as $x ) {
 					$a[] = array( self::inline( $x['eael_adv_accordion_tab_title'] ), $this->html( $x['eael_adv_accordion_tab_content'], true ) );
+				}
+				if ( 'yes' === $g( 'eael_adv_accordion_faq_schema_show' ) ) {
+					$q = array();
+					foreach ( (array) $g( 'eael_adv_accordion_tab' ) as $x ) {
+						$q[] = array( '@type' => 'Question', 'name' => self::tx( $x['eael_adv_accordion_tab_title'] ), 'acceptedAnswer' => array( '@type' => 'Answer', 'text' => trim( $x['eael_adv_accordion_tab_content'] ) ) );
+					}
+					$this->schema[] = array( '@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $q );
 				}
 				return array( self::node( 'acc', array( 'items' => $a ) ) );
 			case 'toggle': case 'accordion':
@@ -1211,7 +1227,8 @@ class GF_Convert {
 				}
 			}
 		}
-		return array( 'head' => $head, 'body' => trim( $body ), 'layout' => $this->read ? 'read' : 'flow', 'log' => $this->log );
+		$many = substr_count( $body, '<!-- wp:quote' ) > 40 && substr_count( $body, '<section' ) < 5;
+		return array( 'head' => $head, 'body' => trim( $body ), 'layout' => $many ? 'praise' : ( $this->read ? 'read' : 'flow' ), 'log' => $this->log, 'schema' => $this->schema );
 	}
 	/** stars, words, a picture and a name written one under the other: a review. */
 	private function starred( $b ) {
@@ -1321,6 +1338,19 @@ class GF_Convert {
 	}
 }
 
+/** Saves the text and leaves the "last changed" date as it was: the words did not change. */
+function gf_convert_save( $id, $body ) {
+	$p    = get_post( $id );
+	$keep = function ( $d ) use ( $p ) {
+		$d['post_modified']     = $p->post_modified;
+		$d['post_modified_gmt'] = $p->post_modified_gmt;
+		return $d;
+	};
+	add_filter( 'wp_insert_post_data', $keep, 99 );
+	wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $body ) ) );
+	remove_filter( 'wp_insert_post_data', $keep, 99 );
+}
+
 /** Converts one entry and saves it. @return array|null */
 function gf_convert( $id ) {
 	$c = new GF_Convert();
@@ -1328,7 +1358,7 @@ function gf_convert( $id ) {
 	if ( ! $r ) {
 		return null;
 	}
-	wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $r['body'] ) ) );
+	gf_convert_save( $id, $r['body'] );
 	$h = $r['head'];
 	update_post_meta( $id, 'gf_layout', $r['layout'] );
 	update_post_meta( $id, 'gf_h1', wp_slash( $h['h1'] ) );
@@ -1336,6 +1366,10 @@ function gf_convert( $id ) {
 	update_post_meta( $id, 'gf_lead', wp_slash( implode( "\n\n", $h['lead'] ) ) );
 	update_post_meta( $id, 'gf_head_image', $h['img'] );
 	update_post_meta( $id, 'gf_head_btns', wp_slash( array_map( function ( $b ) { return array( 'label' => $b[0], 'url' => $b[1] ); }, $h['btns'] ) ) );
+	if ( $r['schema'] ) {
+		$j = 1 === count( $r['schema'] ) ? $r['schema'][0] : array( '@context' => 'https://schema.org', '@graph' => $r['schema'] );
+		update_post_meta( $id, 'gf_schema', wp_slash( wp_json_encode( $j, JSON_UNESCAPED_UNICODE ) ) );
+	}
 	update_post_meta( $id, '_gf_converted', time() );
 	return $r;
 }
@@ -1358,6 +1392,7 @@ function gf_convert_home( $id ) {
 	$cert = $txt( 'subtitle_cert' );
 	$lux  = false !== strpos( rawurldecode( $img ), 'לוגו-דירוג' ) || preg_match( '~lux care~i', $cert );
 	$put( 'badge', $lux ? 'lux' : ( $cert ? 'charter' : '' ) );
+	$put( 'seal', (int) apply_filters( 'gf_convert_id', (int) $m( 'image_cert' ) ) );
 	$put( 'badge_text', $cert );
 	$years = array();
 	if ( 'Gold Factor' === $m( 'gold_factor_or_certificate' ) ) {
@@ -1400,7 +1435,7 @@ function gf_convert_home( $id ) {
 		$c    = new GF_Convert();
 		$body = $c->markup( $m( 'text_2' ) . "\n\n" . $m( 'text_about' ) );
 		if ( $body ) {
-			wp_update_post( wp_slash( array( 'ID' => $id, 'post_content' => $body ) ) );
+			gf_convert_save( $id, $body );
 		}
 	}
 	update_post_meta( $id, '_gf_converted', time() );

@@ -22,8 +22,9 @@ $form  = is_front_page() || is_tax( 'seniorliving' ) || is_singular( 'nursing' )
 	</div>
 </footer>
 <?php if ( $wa ) : ?><a class="wa" href="<?php echo esc_url( $wa ); ?>" aria-label="WhatsApp"><?php echo gf_icon( 'wa' ); // phpcs:ignore ?></a><?php endif; ?>
+<?php get_template_part( 'parts/talk', null, array( 'wa' => $wa ) ); ?>
 <div class="bar">
-	<a class="bar-main" href="<?php echo esc_url( $form ); ?>"><?php echo esc_html( gf( 'bar_label' ) ); ?></a>
+	<a class="bar-main" data-talk href="<?php echo esc_url( $form ); ?>"><?php echo esc_html( gf( 'bar_label' ) ); ?></a>
 	<a class="bar-tel" href="<?php echo esc_url( gf_tel( $phone ) ); ?>" aria-label="<?php echo esc_attr( $phone ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?></a>
 	<?php if ( $wa ) : ?><a class="bar-wa" href="<?php echo esc_url( $wa ); ?>" aria-label="WhatsApp"><?php echo gf_icon( 'wa' ); // phpcs:ignore ?></a><?php endif; ?>
 </div>

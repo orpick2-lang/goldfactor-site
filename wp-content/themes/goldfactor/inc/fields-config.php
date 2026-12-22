@@ -49,7 +49,6 @@ function gf_groups() {
 			'about_image2' => gf_f( 'image', 'תמונה גדולה' ),
 		) ),
 		'questions' => array( 'on' => 'front', 'title' => '5. שאלות', 'fields' => array(
-			'q_bg' => gf_f( 'image', 'תמונת רקע' ),
 			'questions' => gf_f( 'repeater', '', array( 'row' => 'text', 'sub' => array( 'text' => gf_f( 'textarea', 'שאלה' ) ) ) ),
 		) ),
 		'reviews'  => array( 'on' => 'front', 'title' => '6. המלצות מגוגל', 'fields' => array(
@@ -95,14 +94,11 @@ function gf_groups() {
 			'maria_text'  => gf_f( 'rich', 'טקסט' ),
 			'maria_image' => gf_f( 'image', 'תמונה' ),
 		) ),
-		'formpics' => array( 'on' => 'front', 'title' => '12. תמונות ליד הטפסים', 'fields' => array(
-			'form_image'  => gf_f( 'image', 'טופס ראשון' ),
-			'form_image2' => gf_f( 'image', 'טופס שני' ),
-		) ),
 		/* ---------- one nursing home ---------- */
 		'home'     => array( 'on' => 'nursing', 'title' => 'פרטי בית האבות', 'fields' => array(
 			'short_name' => gf_f( 'text', 'שם קצר', array( 'help' => 'מופיע בכותרות המשנה. לדוגמה: בית אבות ליצ\'ק אזור' ) ),
 			'badge'      => gf_f( 'select', 'חותמת', array( 'options' => array( '' => 'ללא', 'charter' => 'אמנת השירות', 'quality' => 'תו איכות', 'lux' => 'Lux care' ) ) ),
+			'seal'       => gf_f( 'image', 'תו האיכות / אמנת השירות', array( 'help' => 'מופיע בכרטיס ובראש העמוד. ריק = לפי סוג החותמת.' ) ),
 			'badge_text' => gf_f( 'text', 'משפט החותמת' ),
 			'years'      => gf_f( 'textarea', 'דירוגים (שורה לכל דירוג)' ),
 			'city_label' => gf_f( 'text', 'מיקום, כפי שמופיע בכרטיס', array( 'help' => 'לדוגמה: בית אבות באזור' ) ),
@@ -132,7 +128,7 @@ function gf_groups() {
 			'lead'       => gf_f( 'rich', 'פתיח' ),
 			'head_btns'  => gf_f( 'repeater', 'כפתורים', array( 'row' => 'label', 'sub' => $link ) ),
 			'head_image' => gf_f( 'image', 'תמונה', array( 'help' => 'ריק = התמונה הראשית.' ) ),
-			'layout'     => gf_f( 'select', 'מבנה', array( 'options' => array( 'read' => 'מאמר, עם תוכן עניינים', 'flow' => 'עמוד שירות, אזורים ברוחב מלא' ) ) ),
+			'layout'     => gf_f( 'select', 'מבנה', array( 'options' => array( 'read' => 'מאמר, עם תוכן עניינים', 'flow' => 'עמוד שירות, אזורים ברוחב מלא', 'praise' => 'עמוד המלצות' ) ) ),
 			'no_form'    => gf_f( 'checkbox', 'בלי טופס בסוף העמוד' ),
 		) ),
 		/* ---------- rating page template ---------- */
@@ -150,6 +146,17 @@ function gf_groups() {
 			'cta_label'   => gf_f( 'text', 'כפתור בתפריט' ),
 			'cta_url'     => gf_f( 'text', 'קישור' ),
 			'bar_label'   => gf_f( 'text', 'כפתור בסרגל התחתון במובייל' ),
+		) ),
+		'o_talk'   => array( 'on' => 'options', 'title' => 'כפתור צד וחלון יצירת קשר', 'fields' => array(
+			'talk_label' => gf_f( 'text', 'כיתוב הכפתור' ),
+			'talk_title' => gf_f( 'text', 'כותרת החלון' ),
+			'talk_text'  => gf_f( 'textarea', 'טקסט' ),
+			'talk_url'   => gf_f( 'text', 'עמוד יצירת קשר', array( 'help' => 'לשם מוביל הכפתור אם החלון לא נפתח.' ) ),
+		) ),
+		'o_seo'    => array( 'on' => 'options', 'title' => 'גוגל ושיתוף', 'fields' => array(
+			'verify'      => gf_f( 'textarea', 'קודי אימות של Google (שורה לכל קוד)' ),
+			'fb_page'     => gf_f( 'text', 'עמוד הפייסבוק של העסק' ),
+			'share_image' => gf_f( 'image', 'תמונת שיתוף כללית', array( 'help' => 'מופיעה בשיתוף של עמוד שאין לו תמונה.' ) ),
 		) ),
 		'o_find'   => array( 'on' => 'options', 'title' => 'חיפוש וסינון', 'fields' => array(
 			'rating_url' => gf_f( 'text', 'כתובת עמוד הדירוג' ),
@@ -190,7 +197,7 @@ function gf_groups() {
 			'q_image'    => gf_f( 'image', 'דירוג: תמונה' ),
 			'info_title' => gf_f( 'text', 'מידע: כותרת' ),
 			'info_more'  => gf_f( 'text', 'מידע: טקסט הקישור' ),
-			'info'       => gf_f( 'repeater', 'מידע: קישורים', array( 'row' => 'label', 'sub' => $link ) ),
+			'info'       => gf_f( 'repeater', 'מידע: קישורים', array( 'row' => 'label', 'sub' => $link + array( 'image' => gf_f( 'image', 'תמונה' ) ) ) ),
 		) ),
 		'o_footer' => array( 'on' => 'options', 'title' => 'פוטר', 'fields' => array(
 			'foot_bar'    => gf_f( 'text', 'פס מעל הפוטר' ),

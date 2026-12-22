@@ -284,9 +284,6 @@
   "hero_from": "0",
   "hero_to": "17",
   "about_image2": "@s-women.jpg",
-  "q_bg": "@s-court.jpg",
-  "form_image": "@s-dining.jpg",
-  "form_image2": "@s-care.jpg",
   "rev_score": "5.0",
   "rev_count": "144",
   "rev_url": "https://www.google.com/maps/search/?api=1&query=%D7%92%D7%95%D7%9C%D7%93%20%D7%A4%D7%A7%D7%98%D7%95%D7%A8%20%D7%91%D7%AA%D7%99%20%D7%90%D7%91%D7%95%D7%AA%20%D7%94%D7%A8%D7%A6%D7%9C%D7%99%D7%94",
@@ -410,15 +407,18 @@
   "info": [
    {
     "label": "קוד משרד הבריאות לאשפוז סיעודי",
-    "url": "/funding-nh"
+    "url": "/funding-nh",
+    "image": "@info-code.png|קוד משרד הבריאות - אשפוז סיעודי"
    },
    {
     "label": "מדדי השוואה לבית אבות סיעודי",
-    "url": "/nursing-homes-comparison"
+    "url": "/nursing-homes-comparison",
+    "image": "@info-compare.jpg|שאלון השוואת בתי אבות סיעודיים גולד פקטור"
    },
    {
     "label": "פודקאסט סוגיות דיור מותאם לגיל הזקנה",
-    "url": "/פודקאסט/"
+    "url": "/פודקאסט/",
+    "image": "@info-podcast.jpg|פודקאסט קוראים דרור"
    }
   ],
   "foot_bar": "מרכזי המידע שלנו זמינים עבורכם",
@@ -443,7 +443,14 @@
    }
   ],
   "copyright": "כל הזכויות שמורות לגולד פקטור 2021 ©",
-  "fh_mkt1": "אני מאשר דיוור"
+  "fh_mkt1": "אני מאשר דיוור",
+  "verify": "5reFaocL8Zq3yJ-XgPfKRU_G7wmCx6yG3_TzG_WfFP4\nOTVVxbJqLeB8q_GvFlvLoedz0gmH1kp9j5dEoH9EAl8\nh7Z6BkLw_O18n3VsksgjiqhxbP0nMRJ48yJRN8Huo8o",
+  "fb_page": "https://www.facebook.com/GoldFactorIL",
+  "share_image": "@share.png|",
+  "talk_label": "צרו עימנו קשר",
+  "talk_title": "אנחנו מקשיבים לכם",
+  "talk_text": "בכל התלבטות, שאלה ובירור, אנחנו פה. אם אתם צריכים סיוע, הכוונה, כתף, עצה, תמיכה לקראת החלטה - אנחנו כאן.  בשבילכם. בשבילם.",
+  "talk_url": "/צור-קשר/"
  },
  "menus": {
   "primary": [
