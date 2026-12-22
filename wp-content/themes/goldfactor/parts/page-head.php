@@ -1,8 +1,13 @@
 <?php
-/** Dark head of an ordinary page or article. $args: h1 (html), sub, lead, btns, image, when */
+/** Dark head of an ordinary page or article. $args: h1 (html), sub, lead, btns, image, when, icon (drawn emblem), scene + scene_m (picture that melts into the head) */
 defined( 'ABSPATH' ) || exit;
-$a   = wp_parse_args( $args, array( 'h1' => '', 'sub' => '', 'lead' => '', 'btns' => array(), 'image' => 0, 'when' => false, 'tag' => 'h1', 'author' => '', 'face' => 0 ) );
-$pic = '';
+$a   = wp_parse_args( $args, array( 'h1' => '', 'sub' => '', 'lead' => '', 'btns' => array(), 'image' => 0, 'when' => false, 'tag' => 'h1', 'author' => '', 'face' => 0, 'icon' => '', 'scene' => 0, 'scene_m' => 0 ) );
+$pic   = '';
+$scene = $a['scene'] ? wp_get_attachment_image_src( (int) $a['scene'], 'full' ) : false;
+if ( $scene ) {
+	$small = $a['scene_m'] ? wp_get_attachment_image_src( (int) $a['scene_m'], 'full' ) : false;
+	$a['image'] = 0;
+}
 if ( $a['image'] ) {
 	$at  = array( 'class' => 'h-pic', 'alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 980px) 100vw, 560px' );
 	$pic = is_numeric( $a['image'] ) ? wp_get_attachment_image( (int) $a['image'], 'large', false, $at ) : '<img class="h-pic" src="' . esc_url( $a['image'] ) . '" alt="">';
@@ -12,7 +17,7 @@ if ( $a['image'] ) {
 	}
 }
 ?>
-<section class="ihead<?php echo $pic ? ' with-pic' : ''; ?>"><?php if ( ! $pic ) : ?><span class="seal" aria-hidden="true"><?php readfile( GF_DIR . '/assets/img/hexline.svg' ); // phpcs:ignore ?></span><?php endif; ?><div class="wrap">
+<section class="ihead<?php echo $scene ? ' scene' . ( $small ? '' : ' one' ) . ( preg_match( '~/77(-|\.)~', $scene[0] ) ? ' green' : '' ) : ( $pic ? ' with-pic' : ( $a['icon'] ? ' with-emb' : '' ) ); ?>"><?php if ( $scene ) : ?><picture class="sc"><?php if ( $small ) : ?><source media="(max-width: 680px)" srcset="<?php echo esc_url( $small[0] ); ?>"><?php endif; ?><img src="<?php echo esc_url( $scene[0] ); ?>" alt="" width="<?php echo (int) $scene[1]; ?>" height="<?php echo (int) $scene[2]; ?>" fetchpriority="high"></picture><?php elseif ( ! $pic && $a['icon'] ) : ?><div class="h-emb" aria-hidden="true"><img class="r" src="<?php echo esc_url( GF_URI . '/assets/img/rosette.svg' ); ?>" alt="" width="500" height="500"><img src="<?php echo esc_url( GF_URI . '/assets/img/ic/' . $a['icon'] . '-l.svg' ); ?>" alt="" width="260" height="260"></div><?php elseif ( ! $pic ) : ?><span class="seal" aria-hidden="true"><?php readfile( GF_DIR . '/assets/img/hexline.svg' ); // phpcs:ignore ?></span><?php endif; ?><div class="wrap">
 	<div class="h-tx"><?php gf_crumbs(); ?>
 	<?php printf( 'h1' === $a['tag'] ? '<h1>%s</h1>' : '<p class="h1">%s</p>', wp_kses_post( $a['h1'] ) ); ?>
 	<?php if ( $a['sub'] ) : ?><p class="h-sub"><?php echo wp_kses_post( $a['sub'] ); ?></p><?php endif; ?>

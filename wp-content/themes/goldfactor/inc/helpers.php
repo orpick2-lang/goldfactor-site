@@ -184,3 +184,38 @@ function gf_film_pics() {
 function gf_pillow_mark() {
 	return '<svg class="p-hex" viewBox="0 0 120 136" fill="none" aria-hidden="true"><path class="p-t" d="M60 4 114 35v66L60 132 6 101V35Z"/><path class="p-v" pathLength="100" d="M60 4 114 35v66L60 132 6 101V35Z"/></svg>';
 }
+
+/** Drawn emblem that suits a title. Used where an old cartoon or a plain logo card stood. */
+function gf_topic( $t ) {
+	$map = array(
+		'ask'    => 'שאלות ותשובות', 'phone' => 'Pillow|מותאמים בצורה אישית',
+		'gem'    => 'מלונא|פרימיום|יוקר|מדד הזהב|חווי|תרבות|הסטנדרט הגבוה',
+		'mind'   => 'דמנציה|תשוש|אלצהיימר|שעמום', 'paper' => 'מגישים|מסמכ|תיק |נוהל|פיקוח|אפוטרופ|הצהרה|סל שירות|הגופים',
+		'month'  => 'כמה זמן|תקופת|יום הקבלה|בבוקר', 'coins' => 'קוד|מימון|פיננס|מחיר|עלות|עלויות|קצבת|תשלום|השתתפות|תמורה|כלכל|משלמים',
+		'guide'  => 'המדריך|מדריך',
+		'people' => 'יחס צוות|זוג|הורים|הורה|משפח', 'medical' => 'מורכב|רפוא|פליאט|פצעי|נפילות|גריאטר|טיפול|מטפל',
+		'bell' => 'שירות', 'scales' => 'השווא|ההבדל|דילמ|או בית',
+		'shield' => 'מלחמה|מגן|להגן|בטחון|לעשן', 'pin' => 'ביקור|סיור|אזור', 'cup' => 'אוכל|מתכונ', 'move' => 'הסתגל|קליט|מעבר|נחיתה|פרידה|לעבור',
+		'screen' => 'טכנולוג', 'talk' => 'פודקאסט|ראיון|שיחה|מארח|פרק|פורום|קוראים דרור', 'heart' => 'מתנות', 'city' => 'דיור מוגן|פתרונות', 'map' => 'מידע',
+	);
+	foreach ( $map as $k => $r ) {
+		if ( preg_match( "~$r~u", $t ) ) {
+			return $k;
+		}
+	}
+	return 'house';
+}
+
+/** Old cartoons and plain logo cards: they are not shown as the picture of a page. */
+function gf_dull_pic( $file ) {
+	return (bool) preg_match( '~PillowBookingIcon|PillowQuestions|PillowWhatsapp|PillowSocial|GF-Icon|GF-drawer|GF-service|icon[34]\.png|Icon[12]\.png|Old-woman\.svg|GFicons_|מרכז-רב-דורי-לייעוץ|מרכז-מידע|מיצוי-זכויות-קוד|שאלון-השוואת|Grandma-and|Favicon~u', rawurldecode( basename( (string) $file ) ) );
+}
+
+/** The picture of an entry, or 0 when it is a cartoon or a logo card. */
+function gf_pic_id( $pid ) {
+	$t = (int) get_post_thumbnail_id( $pid );
+	return $t && ! gf_dull_pic( (string) get_post_meta( $t, '_wp_attached_file', true ) . ' ' . wp_get_attachment_url( $t ) ) ? $t : 0;
+}
+function gf_topic_of( $pid ) {
+	return gf( 'icon', $pid ) ? sanitize_key( gf( 'icon', $pid ) ) : gf_topic( get_the_title( $pid ) );
+}

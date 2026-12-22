@@ -25,11 +25,12 @@ get_template_part( 'parts/page-head', null, array(
 	'btns'  => gf_rows( 'head_btns', $pid ),
 	'author' => gf( 'author', $pid ),
 	'face'  => gf( 'author_image', $pid ),
-	'image' => gf( 'head_image', $pid ) ? gf( 'head_image', $pid ) : ( gf( 'author', $pid ) ? 0 : get_post_thumbnail_id( $pid ) ),
+	'image' => gf( 'head_image', $pid ) ? gf( 'head_image', $pid ) : ( gf( 'author', $pid ) ? 0 : gf_pic_id( $pid ) ),
+	'icon'  => gf_topic_of( $pid ),
 	'when'  => $is_post,
 ) );
 ?>
-<section class="read<?php echo count( $toc ) > 2 ? ' has-toc' : ''; ?>"><div class="wrap">
+<section class="read sheet<?php echo count( $toc ) > 2 ? ' has-toc' : ''; ?>"><div class="wrap">
 	<?php if ( count( $toc ) > 2 ) : ?><nav class="toc" aria-label="תוכן עניינים"><details open data-mobile-closed><summary>תוכן עניינים<?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ol><?php foreach ( $toc as $t ) { printf( '<li><a href="#%s">%s</a></li>', esc_attr( $t[0] ), esc_html( $t[1] ) ); } ?></ol></details></nav><?php endif; ?>
 	<div class="prose"><?php echo $body; // phpcs:ignore ?><?php wp_link_pages(); ?></div>
 </div></section>

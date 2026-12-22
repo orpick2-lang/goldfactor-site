@@ -1452,6 +1452,88 @@ function gf_convert_save( $id, $body ) {
 	remove_filter( 'wp_insert_post_data', $keep, 99 );
 }
 
+/** Old cartoons => drawn emblems, by the words that stand next to them. */
+function gf_convert_emblems( $html ) {
+	$html = preg_replace( '~<!-- wp:image [^>]*-->\s*<figure[^>]*><img[^>]*(?:decor-left|decor-2|decor)\.svg[^>]*>.*?<!-- /wp:image -->\s*~su', '', $html );
+	return preg_replace_callback( '~<!-- wp:image (?:(?!-->).)*-->\s*<figure[^>]*>(?:<a [^>]*>)?<img src="([^"]+)" alt="([^"]*)"[^>]*>(?:(?!<!-- /wp:image).)*<!-- /wp:image -->~su', function ( $m ) use ( $html ) {
+		if ( ! gf_dull_pic( $m[1][0] ) || preg_match( '~Favicon~', $m[1][0] ) ) {
+			return $m[0][0];
+		}
+		if ( preg_match( '~מיצוי-זכויות~u', rawurldecode( $m[1][0] ) ) ) {
+			return ''; // The page's own head carries the emblem now.
+		}
+		$next = substr( $html, $m[0][1] + strlen( $m[0][0] ), 2600 );
+		$near = preg_match( '~<h[2-4][^>]*>(.*?)</h[2-4]>~su', $next, $x ) ? wp_strip_all_tags( $x[1] ) : '';
+		$ic   = gf_topic( $near ? $near : $m[2][0] );
+		return '<!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"gx-emb"} -->' . "\n" . '<figure class="wp-block-image size-full gx-emb"><img src="' . esc_url( GF_URI . "/assets/img/ic/$ic.svg" ) . '" alt="' . $m[2][0] . '"/></figure>' . "\n<!-- /wp:image -->";
+	}, $html, -1, $n, PREG_OFFSET_CAPTURE );
+}
+
+/** The price charts were pictures. The same numbers, as tables that draw themselves (class gx-chart). */
+function gf_convert_charts( $html ) {
+	$sets = array(
+		'פילוח-מחירים-בחדר-עם-שותפה' => array(
+			'ארצי'       => array( '18,000-16,000' => 12, '20,000-18,000' => 41, '22,000-21,000' => 22, '25,000-23,000' => 20, '27,000-25,000' => 5 ),
+			'אזור השפלה' => array( '18,000-16,000' => 13, '20,500-18,500' => 38, '22,500-21,000' => 38, '25,000-23,000' => 13, '27,000-25,000' => 0 ),
+		),
+		'פילוח-מחירים-בחדר-פרטי'     => array(
+			'ארצי' => array( '19,000-21,500' => 3, '22,000-23,500' => 14, '24,500-18,500' => 24, '26,000-27,500' => 5, '28,000-29,500' => 10, '30,000 ומעלה' => 26 ),
+		),
+	);
+	foreach ( $sets as $file => $charts ) {
+		$html = preg_replace_callback( '~<!-- wp:image (?:(?!-->).)*-->\s*<figure[^>]*><img src="[^"]*' . $file . '[^>]*>(?:<figcaption[^>]*>(.*?)</figcaption>)?</figure>\s*<!-- /wp:image -->(\s*<!-- wp:paragraph -->\s*<p><a[^>]*>[^<]*</a></p>\s*<!-- /wp:paragraph -->)?~su', function ( $m ) use ( $charts ) {
+			$o = "<!-- wp:heading {\"level\":3} -->\n<h3 class=\"wp-block-heading\">" . $m[1] . "</h3>\n<!-- /wp:heading -->";
+			foreach ( $charts as $t => $rows ) {
+				$o .= "\n\n<!-- wp:table {\"hasFixedLayout\":false,\"className\":\"gx-chart\"} -->\n<figure class=\"wp-block-table gx-chart\"><table><tbody>";
+				foreach ( $rows as $k => $v ) {
+					$o .= "<tr><td>$k</td><td>$v%</td></tr>";
+				}
+				$o .= "</tbody></table><figcaption class=\"wp-element-caption\">$t</figcaption></figure>\n<!-- /wp:table -->";
+			}
+			return $o;
+		}, $html );
+	}
+	return $html;
+}
+
+/** The wide picture at the top of the old page. Pages of the service catalogue borrow the one of the matching service. */
+function gf_convert_scene( $id ) {
+	$own = function ( $id ) {
+		$e = get_post_meta( $id, '_elementor_data', true );
+		$e = is_array( $e ) ? $e : json_decode( (string) $e, true );
+		foreach ( array_slice( (array) $e, 0, 1 ) as $s ) {
+			$g = function ( $k ) use ( $s ) {
+				$i = isset( $s['settings'][ $k ]['id'] ) ? (int) apply_filters( 'gf_convert_id', (int) $s['settings'][ $k ]['id'] ) : 0;
+				$m = $i ? wp_get_attachment_metadata( $i ) : array();
+				return $i && ! empty( $m['width'] ) ? array( $i, $m['width'], $m['height'] ) : array( 0, 0, 1 );
+			};
+			$w = $g( 'background_image' );
+			$n = $g( 'background_image_mobile' );
+			if ( $w[1] >= 1400 && $w[1] > $w[2] * 1.5 && ! preg_match( '~לאתר-01|bg\.~u', rawurldecode( (string) wp_get_attachment_url( $w[0] ) ) ) ) {
+				$face = $n[2] > $n[1] && ! preg_match( '~/90\.jpg~', (string) wp_get_attachment_url( $n[0] ) );
+				return array( $w[0], $face ? $n[0] : 0 );
+			}
+		}
+		return array( 0, 0 );
+	};
+	$r = $own( $id );
+	if ( $r[0] ) {
+		return $r;
+	}
+	$t   = get_the_title( $id );
+	$map = array( 'תוכנית מגירה' => 'תכנית-מגירה-לשינוי-סביבת-דיור', 'ביקור בית|הערכה סוציאלית|אופטימיזציה של סביבת' => 'אופטימיזציה-לסביבת-דיור-מומלצת', 'נחיתה רכה' => 'הכנה-לקליטה-בבית-אבות', 'רשת ב' => 'רשת-בטחון', 'הפרימיום|חתימת הסכם|מסלול תשלום' => 'premium', 'היתכנות|קבלת החלטה|בהתאמה אישית' => 'חווית-המעבר-המושלמת-royl-care', 'קטלוג שירותי' => 'רשת-בטחון' );
+	foreach ( $map as $k => $path ) {
+		if ( preg_match( "~$k~u", $t ) && preg_match( '~קטלוג|נחיתה רכה|הפרימיום~u', $t ) ) {
+			foreach ( get_posts( array( 'post_type' => 'page', 'numberposts' => -1, 'fields' => 'ids' ) ) as $p ) {
+				if ( trim( rawurldecode( (string) wp_parse_url( get_permalink( $p ), PHP_URL_PATH ) ), '/' ) === $path ) {
+					return $own( $p );
+				}
+			}
+		}
+	}
+	return $r;
+}
+
 /** Converts one entry and saves it. @return array|null */
 function gf_convert( $id ) {
 	$c = new GF_Convert();
@@ -1459,8 +1541,14 @@ function gf_convert( $id ) {
 	if ( ! $r ) {
 		return null;
 	}
-	gf_convert_save( $id, $r['body'] );
+	gf_convert_save( $id, gf_convert_charts( gf_convert_emblems( $r['body'] ) ) );
 	$h = $r['head'];
+	if ( $h['img'] && gf_dull_pic( is_numeric( $h['img'] ) ? wp_get_attachment_url( $h['img'] ) : $h['img'] ) ) {
+		$h['img'] = 0;
+	}
+	list( $scene, $scene_m ) = gf_convert_scene( $id );
+	update_post_meta( $id, 'gf_scene', $scene );
+	update_post_meta( $id, 'gf_scene_m', $scene_m );
 	update_post_meta( $id, 'gf_layout', $r['layout'] );
 	update_post_meta( $id, 'gf_h1', wp_slash( $h['h1'] ) );
 	update_post_meta( $id, 'gf_sub', wp_slash( $h['sub'] ) );

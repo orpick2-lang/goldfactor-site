@@ -12,7 +12,7 @@ $city = $home ? gf( 'city_label', $pid ) : '';
 $seal = $home ? gf_seal( $pid ) : '';
 ?>
 <article class="card<?php echo $home ? ' hm' : ''; ?>"><a href="<?php echo esc_url( get_permalink( $pid ) ); ?>">
-	<span class="card-p"><?php echo has_post_thumbnail( $pid ) ? get_the_post_thumbnail( $pid, 'large', $img ) : '<span class="noimg"></span>'; // phpcs:ignore ?></span>
+	<span class="card-p"><?php echo ( $home ? has_post_thumbnail( $pid ) : gf_pic_id( $pid ) ) ? get_the_post_thumbnail( $pid, 'large', $img ) : ( $home ? '<span class="noimg"></span>' : '<span class="cover"><img src="' . esc_url( GF_URI . '/assets/img/ic/' . gf_topic_of( $pid ) . '-l.svg' ) . '" alt="" width="260" height="260" loading="lazy"></span>' ); // phpcs:ignore ?></span>
 	<span class="card-b"><<?php echo tag_escape( $tag ); ?> class="card-t"><?php echo esc_html( str_replace( 'Lux care', "Lux\u{a0}care", get_the_title( $pid ) ) ); ?></<?php echo tag_escape( $tag ); ?>><?php
 	if ( $seal || $city ) {
 		echo '<span class="hm-f">' . ( $seal ? '<span class="hm-s">' . $seal . '</span>' : '' ) . '<span class="hm-c">' . esc_html( $city ) . '</span></span>'; // phpcs:ignore

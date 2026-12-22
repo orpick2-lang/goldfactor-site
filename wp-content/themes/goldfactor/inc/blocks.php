@@ -42,8 +42,26 @@ add_filter( 'render_block_core/embed', function ( $html, $b ) {
 	return '<figure class="gx-vid' . ( $pic ? ' upright' : '' ) . '">' . gf_video( $u, $pic, $cap ? wp_strip_all_tags( $cap ) : get_the_title(), 'wide16' ) . ( $cap ? '<figcaption>' . wp_kses_post( $cap ) . '</figcaption>' : '' ) . '</figure>';
 }, 10, 2 );
 
+/** A table with the class gx-chart (name | percent) is drawn as bars. The numbers are edited in the table itself. */
+function gf_chart( $html ) {
+	preg_match_all( '~<tr>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>~s', $html, $m, PREG_SET_ORDER );
+	$cap = preg_match( '~<figcaption[^>]*>(.*?)</figcaption>~s', $html, $c ) ? $c[1] : '';
+	$v   = array_map( function ( $r ) { return (float) preg_replace( '~[^\d.]~', '', wp_strip_all_tags( $r[2] ) ); }, $m );
+	$top = $v ? max( max( $v ), 1 ) : 1;
+	$o   = '<figure class="chart"><table>' . ( $cap ? '<caption>' . wp_kses_post( $cap ) . '</caption>' : '' ) . '<tbody>';
+	foreach ( $m as $i => $r ) {
+		$name = wp_strip_all_tags( $r[1] );
+		$name = preg_replace( '~^[\d,-]+~', '<bdi dir="ltr">$0</bdi>', esc_html( $name ) );
+		$o   .= sprintf( '<tr%s style="--v:%s;--i:%d"><th scope="row">%s</th><td><i></i><b>%s</b></td></tr>', $v[ $i ] === (float) $top ? ' class="top"' : '', round( $v[ $i ] / $top, 4 ), $i, $name, esc_html( wp_strip_all_tags( $r[2] ) ) );
+	}
+	return $o . '</tbody></table></figure>';
+}
+
 /** Wide tables scroll inside their own frame. */
 add_filter( 'render_block_core/table', function ( $html ) {
+	if ( false !== strpos( $html, 'gx-chart' ) ) {
+		return gf_chart( $html );
+	}
 	return str_replace( '<figure class="wp-block-table', '<figure tabindex="0" class="tbl wp-block-table', $html );
 } );
 
