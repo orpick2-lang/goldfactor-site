@@ -200,7 +200,7 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 /* panels open like shutters, one after the other */
 .h-doors a{animation:shutter linear both;animation-timeline:view();animation-range:entry 0 entry 85%}.h-doors a:nth-child(2){animation-range:entry 14% entry 99%}.h-doors a:nth-child(3){animation-range:entry 28% cover 34%}
 @keyframes shutter{from{clip-path:inset(38% 0 0 round 4px);translate:0 60px}to{clip-path:inset(-60px);translate:0 0}}
-.h-maria .ph img,.lead-b .lead-pic img{animation:slide linear both;animation-timeline:view()}@keyframes slide{from{object-position:var(--ox,50%) 20%;scale:1.14}to{object-position:var(--ox,50%) 80%;scale:1.02}}
+.h-maria .ph img,.lead .lead-pic img{animation:slide linear both;animation-timeline:view()}@keyframes slide{from{object-position:var(--ox,50%) 20%;scale:1.14}to{object-position:var(--ox,50%) 80%;scale:1.02}}
 .lead-b .lead-pic img{--ox:55%}.h-maria .ph img{--ox:12%}
 /* the seals come alive: the ring turns, the bird spreads its wings, the pennant unrolls */
 .medal .ring{transform-origin:200px 200px;animation:ring linear both;animation-timeline:view();animation-range:entry 0 cover 48%}@keyframes ring{from{transform:rotate(-70deg)}to{transform:none}}
