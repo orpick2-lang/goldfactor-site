@@ -1,0 +1,58 @@
+<?php
+/** What ordinary block content needs from the theme: light videos, forms, article lists, clean output. */
+defined( 'ABSPATH' ) || exit;
+
+add_shortcode( 'gf_form', function ( $a ) {
+	static $n = 0;
+	$n++;
+	$a = shortcode_atts( array( 'title' => '', 'lead' => '', 'button' => '' ), $a );
+	$b = array( 'id' => 1 === $n ? 'form' : "form-$n", 'class' => 'mist' );
+	foreach ( array( 'title' => 'title', 'lead' => 'lead', 'button' => 'btn' ) as $k => $v ) {
+		if ( $a[ $k ] ) {
+			$b[ $v ] = html_entity_decode( $a[ $k ], ENT_QUOTES, 'UTF-8' );
+		}
+	}
+	ob_start();
+	gf_form( 'fi', $b );
+	return preg_replace( '~\s*\n\s*~', ' ', ob_get_clean() );
+} );
+
+/** [gf_posts cat="133,1"]: articles, newest first. */
+add_shortcode( 'gf_posts', function ( $a ) {
+	$a = shortcode_atts( array( 'cat' => '', 'n' => 60 ), $a );
+	$q = get_posts( array( 'post_type' => 'post', 'numberposts' => (int) $a['n'], 'category' => $a['cat'] ) );
+	ob_start();
+	echo '<div class="cards three">';
+	foreach ( $q as $p ) {
+		get_template_part( 'parts/card', null, array( 'id' => $p->ID, 'tag' => 'h3' ) );
+	}
+	echo '</div>';
+	return preg_replace( '~\s*\n\s*~', ' ', ob_get_clean() );
+} );
+
+/** A YouTube block draws our own light player, with its caption. */
+add_filter( 'render_block_core/embed', function ( $html, $b ) {
+	$u = isset( $b['attrs']['url'] ) ? $b['attrs']['url'] : '';
+	if ( ! gf_yt_id( $u ) ) {
+		return $html;
+	}
+	$cap = preg_match( '~<figcaption[^>]*>(.*?)</figcaption>~s', $b['innerHTML'], $m ) ? $m[1] : '';
+	return '<figure class="gx-vid">' . gf_video( $u, 0, $cap ? wp_strip_all_tags( $cap ) : get_the_title(), 'wide16' ) . ( $cap ? '<figcaption>' . wp_kses_post( $cap ) . '</figcaption>' : '' ) . '</figure>';
+}, 10, 2 );
+
+/** Wide tables scroll inside their own frame. */
+add_filter( 'render_block_core/table', function ( $html ) {
+	return str_replace( '<figure class="wp-block-table', '<figure tabindex="0" class="tbl wp-block-table', $html );
+} );
+
+/* No generated layout classes and styles: the theme's stylesheet does it all. */
+remove_filter( 'render_block', 'wp_render_layout_support_flag', 10 );
+remove_filter( 'render_block', 'wp_restore_group_inner_container', 10 );
+remove_filter( 'render_block_core/group', 'wp_restore_group_inner_container', 10 );
+add_filter( 'should_load_separate_core_block_assets', '__return_false' );
+add_filter( 'should_load_block_assets_on_demand', '__return_false' );
+
+/** Pages made of our own blocks need none of WordPress's block styles. */
+function gf_is_converted( $id ) {
+	return $id && get_post_meta( $id, '_gf_converted', true );
+}

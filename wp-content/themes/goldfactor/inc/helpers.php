@@ -128,7 +128,7 @@ function gf_crumbs() {
 			$t[] = '<a href="' . esc_url( get_term_link( $terms[0] ) ) . '">' . esc_html( $terms[0]->name ) . '</a>';
 		}
 	}
-	$t[] = '<span aria-current="page">' . esc_html( is_tax() ? single_term_title( '', false ) : ( is_singular() ? get_the_title( get_queried_object_id() ) : '' ) ) . '</span>';
+	$t[] = '<span aria-current="page">' . esc_html( is_tax() || is_category() || is_tag() ? single_term_title( '', false ) : ( is_singular() || is_home() ? get_the_title( get_queried_object_id() ) : '' ) ) . '</span>';
 	echo '<nav class="crumbs" aria-label="מיקום באתר">' . implode( ' / ', $t ) . '</nav>'; // phpcs:ignore
 }
 

@@ -21,6 +21,9 @@ function gf_post_where( $post ) {
 	if ( 'page' === $post->post_type && 'template-rating.php' === get_page_template_slug( $post ) ) {
 		return 'rating';
 	}
+	if ( in_array( $post->post_type, array( 'page', 'post' ), true ) ) {
+		return 'page';
+	}
 	return '';
 }
 

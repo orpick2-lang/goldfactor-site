@@ -56,6 +56,27 @@
   $('[data-clamp-box]').forEach(function (el) { if (el.dataset.clampBox === 'phone' && !small.matches) return; if (el.scrollHeight > 480) more(el, 'lock'); });
   if (small.matches) $('[data-clamp-phone]').forEach(function (el) { if (el.textContent.length > 150) more(el, 'clamp3'); });
 
+  /* pictures inside pages open large */
+  $('.gx-gal img, .gx-quotes img, .prose .wp-block-image:not(.gx-ico) img').forEach(function (i) {
+    if (i.closest('a')) return;
+    var a = d.createElement('a'), set = (i.getAttribute('srcset') || '').split(/,\s+/).map(function (x) { return x.trim().split(' '); }).sort(function (x, y) { return parseInt(y[1]) - parseInt(x[1]); });
+    a.href = set[0] && set[0][0] ? set[0][0] : i.src; a.dataset.pic = ''; a.setAttribute('aria-label', i.alt || 'תמונה, הגדלה'); i.replaceWith(a); a.append(i);
+  });
+  /* a wall of reviews: long ones are folded, twelve at a time */
+  $('.gx-quotes').forEach(function (w) {
+    var all = Array.from(w.children), n = 12, b = d.createElement('button');
+    if (all.length < 7) return;
+    all.forEach(function (q) {
+      if (q.textContent.length < 520) return;
+      var x = d.createElement('button'); x.type = 'button'; x.className = 'readmore'; x.textContent = 'לקריאת הביקורת המלאה';
+      q.classList.add('fold'); x.onclick = function () { q.classList.remove('fold'); x.remove(); }; q.append(x);
+    });
+    if (all.length <= n) return;
+    function show() { all.forEach(function (q, k) { q.hidden = k >= n; }); if (n >= all.length) b.remove(); }
+    b.type = 'button'; b.className = 'btn btn-line wall-more'; b.textContent = 'להצגת ביקורות נוספות'; b.onclick = function () { n += 12; show(); };
+    w.after(b); show();
+  });
+
   /* filter is folded on phones */
   if (small.matches) $('[data-mobile-closed]').forEach(function (x) { x.open = false; });
 

@@ -84,6 +84,11 @@ add_action( 'pre_get_posts', function ( $q ) {
 } );
 
 function gf_related( $post_id, $n = 3 ) {
+	$own = array_filter( array_map( 'intval', explode( ',', (string) gf( 'also', $post_id ) ) ) );
+	$own = $own ? get_posts( array( 'post_type' => 'nursing', 'post__in' => $own, 'orderby' => 'post__in', 'numberposts' => $n ) ) : array();
+	if ( $own ) {
+		return $own;
+	}
 	$terms = wp_get_post_terms( $post_id, 'seniorliving', array( 'fields' => 'ids' ) );
 	if ( ! $terms || is_wp_error( $terms ) ) {
 		return array();

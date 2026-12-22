@@ -4,7 +4,7 @@ get_header();
 $term = get_queried_object();
 $ctx  = 'term:' . $term->term_id;
 $gf_more = gf( 'more', $ctx, term_description( $term ) );
-get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $ctx, $term->name ), 'intro' => gf( 'intro', $ctx ) ) );
+get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $ctx, $term->name ), 'intro' => gf( 'intro', $ctx ), 'ctx' => $ctx ) );
 ?>
 <section class="list"><div class="wrap">
 	<?php get_template_part( 'parts/filter', null, array( 'care' => $term->slug, 'area' => array( $term->slug ) ) ); ?>
@@ -22,6 +22,6 @@ get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $ctx, $ter
 get_template_part( 'parts/join' );
 get_template_part( 'parts/inner-end' );
 if ( $gf_more ) {
-	echo '<section class="sec mist"><div class="wrap art">' . gf_rich( $gf_more ) . '</div></section>'; // phpcs:ignore
+	echo '<section class="read"><div class="wrap"><div class="prose">' . gf_bare_videos( gf_rich( $gf_more ) ) . '</div></div></section>'; // phpcs:ignore
 }
 get_footer();

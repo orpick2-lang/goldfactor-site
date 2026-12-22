@@ -111,12 +111,29 @@ function gf_groups() {
 			'funding'    => gf_f( 'textarea', 'אמצעי מימון (שורה לכל אמצעי)' ),
 			'suits'      => gf_f( 'textarea', 'למי זה מתאים (שורה לכל סוג)' ),
 			'gallery'    => gf_f( 'gallery', 'גלריה' ),
+			'rate_title' => gf_f( 'text', 'כותרת הדירוג', array( 'help' => 'ריק = "דירוג גולד פקטור" והשם הקצר.' ) ),
+			'gal_title'  => gf_f( 'text', 'כותרת הגלריה', array( 'help' => 'ריק = קצת מהאווירה של הבית.' ) ),
+			'rev_title'  => gf_f( 'text', 'כותרת חוות הדעת' ),
+			'no_reviews' => gf_f( 'checkbox', 'להסתיר את חוות הדעת' ),
+			'also'       => gf_f( 'text', 'בתי אבות נוספים', array( 'help' => 'מספרי מזהה, מופרדים בפסיק. ריק = בתים מאותו אזור.' ) ),
 		) ),
 		/* ---------- city / care type ---------- */
 		'term'     => array( 'on' => 'term', 'title' => 'תוכן העמוד', 'fields' => array(
 			'h1'    => gf_f( 'text', 'כותרת ראשית', array( 'help' => 'ריק = שם הקטגוריה.' ) ),
 			'intro' => gf_f( 'textarea', 'פתיח', array( 'rows' => 5 ) ),
+			'v_label' => gf_f( 'text', 'כפתור סרטון', array( 'help' => 'ריק = כמו בשאר העמודים.' ) ),
+			'v_url' => gf_f( 'text', 'קישור יוטיוב' ),
 			'more'  => gf_f( 'rich', 'טקסט תחתון', array( 'help' => 'ריק = שדה התיאור של הקטגוריה.' ) ),
+		) ),
+		/* ---------- any other page or article ---------- */
+		'page'     => array( 'on' => 'page', 'title' => 'ראש העמוד', 'fields' => array(
+			'h1'         => gf_f( 'text', 'כותרת ראשית', array( 'help' => 'ריק = שם העמוד.' ) ),
+			'sub'        => gf_f( 'text', 'כותרת משנה' ),
+			'lead'       => gf_f( 'rich', 'פתיח' ),
+			'head_btns'  => gf_f( 'repeater', 'כפתורים', array( 'row' => 'label', 'sub' => $link ) ),
+			'head_image' => gf_f( 'image', 'תמונה', array( 'help' => 'ריק = התמונה הראשית.' ) ),
+			'layout'     => gf_f( 'select', 'מבנה', array( 'options' => array( 'read' => 'מאמר, עם תוכן עניינים', 'flow' => 'עמוד שירות, אזורים ברוחב מלא' ) ) ),
+			'no_form'    => gf_f( 'checkbox', 'בלי טופס בסוף העמוד' ),
 		) ),
 		/* ---------- rating page template ---------- */
 		'rating'   => array( 'on' => 'rating', 'title' => 'עמוד הדירוג', 'fields' => array(

@@ -12,12 +12,9 @@ add_action( 'init', function () {
 	remove_action( 'wp_head', 'wp_shortlink_wp_head' );
 } );
 
-/** Pages drawn only from our fields. */
+/** Everything is drawn by the theme's own styles, except a page that still runs on Elementor. */
 function gf_is_lean() {
-	if ( is_front_page() || is_page_template( 'template-rating.php' ) || is_tax( 'seniorliving' ) ) {
-		return true;
-	}
-	return is_singular( 'nursing' ) && ! gf_is_elementor( get_queried_object_id() ) && ! has_blocks( get_queried_object_id() );
+	return ! ( is_singular() && gf_is_elementor( get_queried_object_id() ) );
 }
 
 add_action( 'wp_enqueue_scripts', function () {

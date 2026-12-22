@@ -2,23 +2,27 @@
 const fs=require('fs'),path=require('path'),B='http://127.0.0.1:8088',O='/home/claude/preview';
 fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O+'/img',{recursive:true});
 const R='/דירוג-בתי-אבות/',P={'/':'index.html',[R]:'rating.html','/seniorliving/holon/':'holon.html','/seniorliving/center/':'center.html','/seniorliving/assisted-living/':'assisted-living.html','/seniorliving/nursing-home/':'nursing-home.html','/seniorliving/memory-care/':'memory-care.html'};
-for(const h of JSON.parse(fs.readFileSync('/home/claude/goldfactor-site/tools/demo-homes.json')))P['/nursing/'+h.slug+'/']='home-'+h.slug+'.html';
-for(const c of ['assisted-living','nursing-home','memory-care'])P[R+'?care='+c+'&area[]=center']='center-'+c+'.html';
-P[R+'?care=nursing-home&area[]=north']='empty.html';
-const V=Date.now().toString(36);const files={};let n=0;
+const U=JSON.parse(fs.readFileSync('/home/claude/wp/urls.json'));
+for(const u of U){let k=decodeURI(u);if(!k.endsWith('/'))k+='/';if(P[k])continue;let f=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/^nursing\/(?=.)/,'home-').replace(/\//g,'-').replace(/[^\w\u0590-\u05ff.-]/g,'');if(Object.values(P).includes(f+'.html'))f+='-2';P[k]=f+'.html'}
+const CARE=['assisted-living','nursing-home','memory-care'],AREA=JSON.parse(fs.readFileSync('/home/claude/wp/areas.json'));
+for(const c of CARE)for(const a of AREA)P[R+'?care='+c+'&area[]='+a]='f-'+c+'-'+a+'.html';
+const V=Date.now().toString(36);const RD={},QK=y=>{const c=y.searchParams.get('care')||'',a=[...y.searchParams].filter(e=>/^area/.test(e[0])).map(e=>e[1]);return c||a.length?'?care='+c+(a.length?'&area[]='+a.join('&area[]='):''):''},off={},files={};let n=0;
 const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const r=await fetch(u);if(!r.ok)throw Error(u);let out;if(p.includes('/themes/')){out='a'+V+'/'+p.split('/assets/')[1]}const buf=Buffer.from(await r.arrayBuffer());if(!out)out='img/'+require('crypto').createHash('sha1').update(buf).digest('hex').slice(0,10)+path.extname(p);fs.mkdirSync(path.dirname(O+'/'+out),{recursive:true});fs.writeFileSync(O+'/'+out,buf);files[p]=out}return files[p]};
-(async()=>{for(const [u,f] of Object.entries(P)){let h=await(await fetch(B+encodeURI(u))).text();
- h=h.replace(/ (srcset|sizes)="[^"]*"/g,'');
+const done=new Set();(async()=>{for(;;){const todo=Object.entries(P).filter(([u])=>!done.has(u));if(!todo.length)break;for(const [u,f] of todo){done.add(u);let h=await(async()=>{const r=await fetch(B+encodeURI(u));if(!r.ok){console.log('HTTP',r.status,u);delete P[u];return ''}return r.text()})();if(!h)continue;
+ for(const m of h.match(/http:\/\/127\.0\.0\.1:8088\/[^"'\s?#]*\/page\/\d+\//g)||[]){const k=decodeURI(new URL(m).pathname);if(!P[k])P[k]=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/\//g,'-')+'.html'}
+ h=h.replace(/<img\b[^>]*>/g,t=>/src="http:\/\/127/.test(t)?t.replace(/ (srcset|sizes)="[^"]*"/g,''):t);
  h=h.replace(/<script type="speculationrules">[\s\S]*?<\/script>/g,'').replace(/<link rel="(alternate|https:\/\/api\.w\.org\/|canonical|EditURI)"[^>]*>/g,'').replace(/<link rel="alternate"[^>]*>/g,'').replace(/<style id="(global-styles|wp-img)[\s\S]*?<\/style>/g,'');
  for(const m of new Set(h.match(/http:\/\/127\.0\.0\.1:8088\/wp-content\/[^"'\s)&?]+/g)||[]))h=h.split(m).join(await asset(m));
  h=h.replace(/(\.css|\.js)\?ver=\d+/g,'$1');
- h=h.replace(/href="(http:\/\/127\.0\.0\.1:8088[^"]*)"/g,(_,x)=>{const y=new URL(x.replace(/&#038;|&amp;/g,'&'));let k=decodeURI(y.pathname);if(!k.endsWith('/'))k+='/';return P[k]&&!y.search?`href="${P[k]}${y.hash}"`:'href="#" data-off'});
+ for(const x of new Set(h.match(/href="http:\/\/127\.0\.0\.1:8088[^"]*"/g)||[])){const y=new URL(x.slice(6,-1).replace(/&#038;|&amp;/g,'&'));let k=decodeURI(y.pathname);if(!k.endsWith('/'))k+='/';if(P[k]||y.search||/^\/(wp-|pillow|feed)|\/feed\/$/.test(k)||RD[k]!==undefined)continue;const r=await fetch(y);let z=decodeURI(new URL(r.url).pathname);if(!z.endsWith('/'))z+='/';RD[k]=r.ok&&P[z]?z:'';if(RD[k])P[k]=P[z],done.add(k)}
+ h=h.replace(/href="(http:\/\/127\.0\.0\.1:8088[^"]*)"/g,(_,x)=>{const y=new URL(x.replace(/&#038;|&amp;/g,'&'));let k=decodeURI(y.pathname);if(/^\/pillow\/?$/.test(k))return `href="https://goldfactor.co.il/pillow${y.search}" target="_blank" rel="noopener"`;if(!y.pathname.startsWith('/wp-')&&k==='/'+f)return _;if(!k.endsWith('/'))k+='/';if(y.search&&/^\/(דירוג)/.test(k)){k+=QK(y);if(!P[k]&&/\/page\/\d+\/\?care=.+area/.test(k))P[k]='f-'+k.match(/page\/(\d+)/)[1]+'-'+k.split('?')[1].replace(/care=|area\[\]=/g,'').replace(/&/g,'-')+'.html';return P[k]?`href="${P[k]}"`:'href="#" data-off'}return P[k]&&!y.search?`href="${P[k]}${y.hash}"`:'href="#" data-off'});
  h=h.replace(/action="[^"]*"/g,'action="#"').replace(/document\.documentElement\.dataset\.lead="[^"]*"/,'0').replace(/value="http:\/\/127[^"]*"/g,'value=""');
  h=h.replace('<title>','<meta name="claude:search" content="Private preview of the redesigned Gold Factor website, in Hebrew. Click between the home page, nursing home listings with a filter, and pages of single homes. Forms do not send.">\n<title>');
  h=h.replace('</body>','<script src="preview.js"></script></body>');
  h=h.replace(/(<body[^>]*>)/,'$1\n<p style="margin:0;padding:8px 16px;background:#E0BC78;color:#14161B;text-align:center;font-size:16px;font-weight:600">תצוגה מקדימה, לא האתר הרשמי</p>').replace(/<p>https:\/\/www\.youtube\.com\/watch\?v=mhsvLPhM2o0<\/p>/,'<p><a href="https://www.youtube.com/watch?v=mhsvLPhM2o0">איך תבחרו בית אבות סיעודי מתאים ב 7 שלבים</a></p>').replace(/(preview\.js)(?=")/g,'$1?v='+V);
- if(/127\.0\.0\.1/.test(h))console.log('left',f,h.match(/.{40}127\.0\.0\.1.{60}/g).slice(0,3));
- fs.writeFileSync(O+'/'+f,h)}
+ if(/127\.0\.0\.1/.test(h)){console.log('left',f,(h.match(/.{40}127\.0\.0\.1.{60}/g)||[]).slice(0,2));h=h.replace(/http:\/\/127\.0\.0\.1:8088/g,'')}
+ for(const m of h.matchAll(/data-off[^>]*>([^<]{0,40})/g))off[m[1]]=(off[m[1]]||0)+1;
+ fs.writeFileSync(O+'/'+f,h)}}
 await asset(B+'/wp-content/themes/goldfactor/assets/js/lenis.min.js');await asset(B+'/wp-content/themes/goldfactor/assets/fonts/assistant-latin-wght-normal.woff2');
 fs.writeFileSync(O+'/preview.js',`/* Preview only: what the static copy can't do for real. */
 {
@@ -28,7 +32,7 @@ addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;
 addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();const f=e.target;
  if(f.matches('.lead-form'))return say('בתצוגה המקדימה הטופס לא שולח פרטים');
  const d=new FormData(f),c=d.get('care')||'',a=[...d.getAll('area'),...d.getAll('area[]')].filter(Boolean);
- location.href=!c&&!a.length?'rating.html':!a.length?c+'.html':!a.includes('center')?'empty.html':c?'center-'+c+'.html':'center.html'},true);
+ location.href=!c&&!a.length?'rating.html':!a.length?c+'.html':c?'f-'+c+'-'+a[0]+'.html':a[0]+'.html'},true);
 }
 `);
-console.log(Object.keys(P).length,'pages',Object.keys(files).length,'files');})();
+console.log('links with no page',off);console.log(Object.keys(P).length,'pages',Object.keys(files).length,'files');})();

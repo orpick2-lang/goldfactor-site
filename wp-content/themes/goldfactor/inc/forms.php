@@ -5,13 +5,13 @@ defined( 'ABSPATH' ) || exit;
 function gf_phone_text( $text ) {
 	$p    = gf( 'phone' );
 	$link = '<a href="' . esc_url( gf_tel( $p ) ) . '"><span dir="ltr">' . esc_html( preg_replace( '/[^0-9+]/', '', $p ) ) . '</span></a>';
-	return str_replace( '{phone}', $link, esc_html( $text ) );
+	return preg_replace( '~\{phone\}|0549919944|054-9919944~', $link, esc_html( $text ) );
 }
 
 function gf_form( $set, $args = array() ) {
 	static $n = 0;
 	$n++;
-	$a = wp_parse_args( $args, array( 'id' => 'form', 'title' => gf( "{$set}_title" ), 'class' => '', 'image' => 0, 'mkt' => gf( "{$set}_mkt" ) ) );
+	$a = wp_parse_args( $args, array( 'id' => 'form', 'title' => gf( "{$set}_title" ), 'class' => '', 'image' => 0, 'mkt' => gf( "{$set}_mkt" ), 'lead' => gf( "{$set}_lead" ), 'btn' => gf( "{$set}_btn" ) ) );
 	$i = "f$n";
 	$req = 'fi' === $set ? ' *' : '';
 	$sent = isset( $_GET['gf_sent'] ) ? sanitize_key( $_GET['gf_sent'] ) : ''; // phpcs:ignore
@@ -21,7 +21,7 @@ function gf_form( $set, $args = array() ) {
 	<div class="wrap cols">
 		<div class="lead-head">
 			<h2><?php echo esc_html( $a['title'] ); ?></h2>
-			<p><?php echo gf_phone_text( gf( "{$set}_lead" ) ); // phpcs:ignore ?></p>
+			<p><?php echo gf_phone_text( $a['lead'] ); // phpcs:ignore ?></p>
 		</div>
 		<form class="lead-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="gf_lead">
@@ -34,7 +34,7 @@ function gf_form( $set, $args = array() ) {
 			</div>
 			<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>קראתי ואני מאשר את <a href="<?php echo esc_url( gf_url( gf( 'privacy_url' ) ) ); ?>">מדיניות הפרטיות</a> של האתר</span></label>
 			<label class="chk"><input type="checkbox" name="marketing" value="1"><span><?php echo esc_html( $a['mkt'] ); ?></span></label>
-			<button class="btn btn-main" type="submit"><?php echo esc_html( gf( "{$set}_btn" ) ); ?></button>
+			<button class="btn btn-main" type="submit"><?php echo esc_html( $a['btn'] ); ?></button>
 			<p class="lead-msg" role="status"><?php
 			if ( '1' === $sent ) {
 				echo esc_html( gf( 'f_ok' ) );

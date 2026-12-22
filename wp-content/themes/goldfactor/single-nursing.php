@@ -12,6 +12,7 @@ $pics   = gf_rows( 'gallery', $pid );
 $terms  = get_the_terms( $pid, 'seniorliving' );
 $terms  = $terms && ! is_wp_error( $terms ) ? $terms : array();
 $gf_more   = gf_related( $pid );
+$revs   = shortcode_exists( 'site_reviews' ) && ! gf( 'no_reviews', $pid );
 ?>
 <section class="ihead home-head"><span class="seal" aria-hidden="true"><?php readfile( GF_DIR . '/assets/img/hexline.svg' ); // phpcs:ignore ?></span><div class="wrap cols mid">
 	<div class="c-text">
@@ -26,12 +27,12 @@ $gf_more   = gf_related( $pid );
 <nav class="jump" aria-label="בעמוד הזה"><div class="wrap">
 	<a href="#about">אודות</a>
 	<?php if ( $pics ) : ?><a href="#gallery">תמונות</a><?php endif; ?>
-	<?php if ( shortcode_exists( 'site_reviews' ) ) : ?><a href="#reviews">חוות דעת</a><?php endif; ?>
+	<?php if ( $revs ) : ?><a href="#reviews">חוות דעת</a><?php endif; ?>
 	<a href="#form"><?php echo esc_html( gf( 'fi_btn' ) ); ?></a>
 </div></nav>
 <section class="sec" id="about"><div class="wrap cols home-main">
 	<div class="wide">
-		<h2 class="h2-s">דירוג גולד פקטור - <?php echo esc_html( $short ); ?></h2>
+		<h2 class="h2-s"><?php echo esc_html( gf( 'rate_title', $pid, 'דירוג גולד פקטור - ' . $short ) ); ?></h2>
 		<?php if ( $years ) : ?><ul class="years"><?php foreach ( $years as $y ) { echo '<li>' . gf_icon( 'hex' ) . esc_html( $y ) . '</li>'; } // phpcs:ignore ?></ul><?php endif; ?>
 		<div class="rich" data-clamp-box><?php the_content(); ?></div>
 	</div>
@@ -61,15 +62,15 @@ $gf_more   = gf_related( $pid );
 	</aside>
 </div></section>
 <?php if ( $pics ) : ?>
-<section class="sec notop" id="gallery"><div class="wrap"><h2>קצת מהאווירה של הבית</h2><div class="gal">
+<section class="sec notop" id="gallery"><div class="wrap"><h2><?php echo esc_html( gf( 'gal_title', $pid, 'קצת מהאווירה של הבית' ) ); ?></h2><div class="gal">
 	<?php foreach ( $pics as $p ) : ?>
 		<a href="<?php echo esc_url( wp_get_attachment_image_url( $p, 'full' ) ); ?>" data-pic><?php echo gf_img( $p, 'medium_large', array( 'alt' => get_the_title(), 'sizes' => '(max-width: 980px) 78vw, 420px' ) ); // phpcs:ignore ?></a>
 	<?php endforeach; ?>
 </div></div></section>
 <?php endif; ?>
 <?php gf_form( 'fi', array( 'id' => 'form', 'class' => 'sand', 'title' => 'האם ' . get_the_title() . ' מתאים עבורכם אישית?' ) ); ?>
-<?php if ( shortcode_exists( 'site_reviews' ) ) : ?>
-<section class="sec mist" id="reviews"><div class="wrap"><h2>חוות דעת דיירים ובני משפחה של <?php echo esc_html( $short ); ?></h2>
+<?php if ( $revs ) : ?>
+<section class="sec mist" id="reviews"><div class="wrap"><h2><?php echo esc_html( gf( 'rev_title', $pid, 'חוות דעת דיירים ובני משפחה של ' . $short ) ); ?></h2>
 	<?php echo do_shortcode( '[site_reviews_summary assigned_posts="post_id" hide="bars,if_empty"]' ) . do_shortcode( '[site_reviews assigned_posts="post_id" display="9" pagination="true" hide="title,author,avatar,assigned_links"]' ); // phpcs:ignore ?>
 </div></section>
 <?php endif; ?>
