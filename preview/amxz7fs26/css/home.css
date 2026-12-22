@@ -26,10 +26,9 @@
 .js .hero h1 span,.js .hero h1,.js .hero .btns{animation:rise 1.2s var(--ease) both}.js .hero .btns{animation-delay:.18s}
 @keyframes rise{from{opacity:0;translate:0 18px}}
 .hero-nav{display:none;position:absolute;left:calc(50% + 10px);bottom:166px;align-items:center;gap:12px}.js .hero-nav{display:flex}
-.pp{width:44px;height:44px;padding:0;border:0;border-radius:50%;color:#fff;background:rgba(20,12,14,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center}
 .sl{width:64px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center}.sl i{position:relative;display:block;width:100%;height:2px;background:rgba(255,255,255,.4);transition:background .3s}.sl:hover i{background:rgba(255,255,255,.8)}
-.sl i::after{content:"";position:absolute;inset:0;background:var(--gold-l);transform:scaleX(0);transform-origin:right}.sl.on i::after{animation:tick 9s linear forwards}.stopped .sl i::after{animation-play-state:paused}@keyframes tick{to{transform:none}}
-.pp svg{width:14px}.i-play{display:none}.stopped .i-play{display:block}.stopped .i-pause{display:none}
+.sl i::after{content:"";position:absolute;inset:0;background:var(--gold-l);transform:scaleX(0);transform-origin:right}.sl.on i::after{animation:tick 9s linear forwards}.stopped .sl.on i::after{animation:none;transform:none}@keyframes tick{to{transform:none}}
+
 
 .finder form{display:grid;grid-template-columns:auto minmax(240px,1fr) auto;align-items:end;gap:16px 40px;padding:16px 22px 20px;border-radius:var(--r);background:rgba(20,22,27,.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
 .finder legend,.finder p label{display:block;font-size:15px;color:rgba(255,255,255,.86);padding-bottom:8px}
@@ -247,7 +246,7 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 .lines p{animation:ask linear both;animation-timeline:--ask;animation-range:contain var(--a) contain var(--b)}@keyframes ask{0%{opacity:.42;color:#fff}18%,82%{opacity:1;color:#F6E6C2}100%{opacity:.8;color:#fff}}
 .lines:has(p:hover) p:not(:hover){opacity:1}
 }}
-@media (prefers-reduced-motion:reduce){.film>img,.js .hero h1,.js .hero h1 span,.js .hero .btns{animation:none!important}.film iframe,.film video{display:none!important}.pp{display:none}.sl.on i::after{animation:none;transform:none}.h-mark p{animation:none;background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.film>img,.js .hero h1,.js .hero h1 span,.js .hero .btns{animation:none!important}.film iframe,.film video{display:none!important}.sl.on i::after{animation:none;transform:none}.h-mark p{animation:none;background-position:100% 0}}
 
 @media (max-width:1180px){.finder form{gap:14px 22px;grid-template-columns:auto minmax(180px,1fr) auto}.chips span{padding-inline:14px}.finder .btn{padding-inline:28px}.vids.four{grid-template-columns:1fr 1fr}}
 @media (max-width:980px){
