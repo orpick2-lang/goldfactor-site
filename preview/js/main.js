@@ -4,14 +4,17 @@
 
   /* mega menu */
   var opens = $('.nav button[aria-controls]');
+  function mark_() { d.querySelector('.site-top').classList.toggle('open', opens.some(function (b) { return b.getAttribute('aria-expanded') === 'true'; })); }
   function shut(except) {
     opens.forEach(function (b) { if (b !== except) { b.setAttribute('aria-expanded', 'false'); d.getElementById(b.getAttribute('aria-controls')).hidden = true; } });
+    mark_();
   }
   opens.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-expanded') !== 'true';
-      shut(b); b.setAttribute('aria-expanded', on); d.getElementById(b.getAttribute('aria-controls')).hidden = !on;
-    });
+    var panel = d.getElementById(b.getAttribute('aria-controls')), li = b.parentNode, t, at = 0;
+    function set(on) { shut(b); b.setAttribute('aria-expanded', on); panel.hidden = !on; at = Date.now(); mark_(); }
+    b.addEventListener('click', function () { if (Date.now() - at > 350) set(b.getAttribute('aria-expanded') !== 'true'); });
+    li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(function () { if (panel.hidden) set(true); }, 130); } });
+    li.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { clearTimeout(t); t = setTimeout(function () { set(false); }, 260); } });
   });
   d.addEventListener('click', function (e) { if (!e.target.closest('.nav')) shut(); });
   d.addEventListener('focusin', function (e) { if (!e.target.closest('.nav')) shut(); });
@@ -27,7 +30,8 @@
     var bs = $('.names button', box);
     bs.forEach(function (b) {
       b.addEventListener('click', function () {
-        bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b); d.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', x === b); });
+        function swap() { bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b); d.getElementById(x.getAttribute('aria-controls')).classList.toggle('on', x === b); }); }
+        if (d.startViewTransition && !still.matches) d.startViewTransition(swap); else swap();
       });
     });
   });
@@ -88,23 +92,56 @@
     }
   });
 
-  /* hero: the video joins after the page is ready, on large screens only */
-  var hero = d.querySelector('.hero'), push = d.querySelector('.push'), v;
+  /* header: condenses once the page moves */
+  var top = d.querySelector('.site-top'), mark = d.createElement('i');
+  mark.style.cssText = 'position:absolute;top:0;height:90px;width:1px;pointer-events:none'; d.body.prepend(mark);
+  new IntersectionObserver(function (e) { top.classList.toggle('scrolled', !e[0].isIntersecting); }).observe(mark);
+
+  /* services rail */
+  $('[data-rail]').forEach(function (b) {
+    b.addEventListener('click', function () { var r = d.getElementById(b.getAttribute('aria-controls')), c = r.firstElementChild; r.scrollBy({ left: -b.dataset.rail * (c.offsetWidth + 24) * 2, behavior: still.matches ? 'auto' : 'smooth' }); });
+  });
+
+  /* hero film: joins after the page is ready, plays one clean segment in a loop */
+  var hero = d.querySelector('.hero'), film = d.querySelector('.film'), ctl = null;
+  function fileFilm(src) {
+    var v = d.createElement('video'); v.muted = v.loop = v.playsInline = true; v.src = src;
+    v.addEventListener('playing', function () { film.classList.add('on'); }, { once: true });
+    film.append(v); v.play().catch(function () {});
+    return { play: function () { v.play(); }, pause: function () { v.pause(); } };
+  }
+  function tubeFilm(id, from, to) {
+    var f = d.createElement('iframe'), warm = Math.max(0, from - 4), alive = 0;
+    f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&playsinline=1&disablekb=1&fs=0&rel=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&start=' + warm + '&origin=' + encodeURIComponent(location.origin);
+    f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.title = ''; f.referrerPolicy = 'strict-origin-when-cross-origin';
+    function say(m) { if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify(m), '*'); }
+    function cmd(n, a) { say({ event: 'command', func: n, args: a || [] }); }
+    addEventListener('message', function (e) {
+      if (e.source !== f.contentWindow || typeof e.data !== 'string') return;
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      var t = m.info && m.info.currentTime; if (typeof t !== 'number') return;
+      alive = 1;
+      if (to && t > to - 1.3) film.classList.remove('on');
+      if (to && t > to) cmd('seekTo', [from - .4, true]);
+      else if (t >= from && (!to || t < to - 1.3)) film.classList.add('on');
+    });
+    var hi = setInterval(function () { if (alive) return clearInterval(hi); say({ event: 'listening', id: 1, channel: 'widget' }); }, 400);
+    setTimeout(function () { clearInterval(hi); }, 15000);
+    film.append(f);
+    return { play: function () { cmd('playVideo'); }, pause: function () { cmd('pauseVideo'); } };
+  }
   if (hero) {
-    var c = navigator.connection || {};
-    if (push.dataset.video && !small.matches && !still.matches && !c.saveData) {
-      addEventListener('load', function () {
-        setTimeout(function () {
-          v = d.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = push.dataset.video;
-          v.addEventListener('playing', function () { v.classList.add('on'); push.style.animation = 'none'; }, { once: true });
-          push.append(v); if (!hero.classList.contains('stopped')) v.play().catch(function () {});
-        }, 800);
-      });
-    }
+    var net = navigator.connection || {};
+    if (!still.matches && !net.saveData) addEventListener('load', function () {
+      setTimeout(function () {
+        if (film.dataset.video) ctl = fileFilm(film.dataset.video);
+        else if (film.dataset.film) ctl = tubeFilm(film.dataset.film, +film.dataset.from, +film.dataset.to);
+      }, 600);
+    });
     var b = d.querySelector('.pp');
     b.addEventListener('click', function () {
-      var s = hero.classList.toggle('stopped'); b.setAttribute('aria-label', s ? b.dataset.play : b.dataset.pause);
-      if (v) { if (s) v.pause(); else v.play(); }
+      var x = hero.classList.toggle('stopped'); b.setAttribute('aria-label', x ? b.dataset.play : b.dataset.pause);
+      if (ctl) ctl[x ? 'pause' : 'play']();
     });
   }
 
