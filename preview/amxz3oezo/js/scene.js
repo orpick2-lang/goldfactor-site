@@ -10,15 +10,16 @@
     /* walk toward the point this pixel would show from the moved camera */
     'vec2 walk(sampler2D S,vec2 u){vec2 q=u;for(int i=0;i<5;i++){float d=texture(S,q).r;vec2 k=(u-vec2(.5,.42))/(1.+dolly*(.36+d))+vec2(.5,.42);q=mix(q,k-m*(d-.45),.75);}return q;}' +
     'vec2 slope(sampler2D S,vec2 q){vec2 e=vec2(.007,.0125);return vec2(texture(S,q+vec2(e.x,0.)).r-texture(S,q-vec2(e.x,0.)).r,texture(S,q-vec2(0.,e.y)).r-texture(S,q+vec2(0.,e.y)).r);}' +
-    'void main(){vec2 u=vec2(v.x,1.-v.y);u=(u-.5)*fit*.95+.5+(1.-fit)*(pos-.5);vec2 q=walk(D,u);vec3 c=texture(I,q).rgb;' +
-    /* portraits: a warm lamp that follows the pointer, gold dust, and a change of light between the two */
-    '\n#ifdef DUO\n{float d=texture(D,q).r,dim=1.;vec2 s=slope(D,q);' +
-    /* the light goes down on one, from right to left, and comes up on the other */
-    'if(turn>0.){float w=clamp(turn*1.25-(1.-v.x)*.25,0.,1.),k=smoothstep(.45,.55,w);dim=1.-exp(-pow((w-.5)*4.6,2.));vec2 r=walk(E,u);c=mix(c,texture(J,r).rgb,k);d=mix(d,texture(E,r).r,k);s=mix(s,slope(E,r),k);}' +
+    'void main(){vec2 u=vec2(v.x,1.-v.y);u=(u-.5)*fit*.95+.5+(1.-fit)*(pos-.5);' +
+    '\n#ifndef DUO\nvec2 q=walk(D,u);vec3 c=texture(I,q).rgb;\n#endif\n' +
+    /* portraits: a warm lamp that follows the pointer, gold dust, and a curtain between the two */
+    '\n#ifdef DUO\nvec3 c;{float d,w=fit.x*.95;vec2 s,q;bool nw=v.x<turn;' +
+    /* a clean curtain: the new picture slides in behind a straight edge, the old one moves along at a third of the speed */
+    'if(nw){q=walk(E,u+vec2((1.-turn)*.3*w,0.));c=texture(J,q).rgb;d=texture(E,q).r;s=slope(E,q);}else{q=walk(D,u-vec2(turn*.3*w,0.));c=texture(I,q).rgb;d=texture(D,q).r;s=slope(D,q);}' +
     'vec2 asp=vec2(px.x/px.y,1.);vec3 L=vec3((lamp-v)*asp,.5-d*.2),N=normalize(vec3(-s*7.,1.));float f=1./(1.+3.2*dot(L,L)),lit=max(dot(N,normalize(L)),0.);' +
-    'c*=.8+lit*f*vec3(1.42,1.2,.92);c+=vec3(.16,.06,.03)*f*f*(1.-d)*.55;c*=dim;' +
+    'c*=.8+lit*f*vec3(1.42,1.2,.92);c+=vec3(.16,.06,.03)*f*f*(1.-d)*.55;float e=v.x-turn,on=smoothstep(0.,.03,turn)*smoothstep(1.,.97,turn);if(!nw)c*=1.-.6*on*exp(-e*14.);' +
     'for(int l=0;l<3;l++){float z=4.+float(l)*4.;vec2 a=v*asp*z+vec2(t*.04*float(l+1),-t*.03*float(l+1))+m*float(3-l)*9.;vec2 i=floor(a);float r=h(i+float(l)*17.);vec2 g=fract(a)-.5-.32*vec2(sin(t*.4+r*40.),cos(t*.3+r*20.));' +
-    'c+=vec3(1.,.8,.46)*step(.78,r)*smoothstep(.022+.02*r,0.,length(g))*(.3+.3*sin(t*(.6+r)+r*30.))*(.25+f*1.3+(1.-dim)*.5);}}\n#endif\n' +
+    'c+=vec3(1.,.8,.46)*step(.78,r)*smoothstep(.022+.02*r,0.,length(g))*(.3+.3*sin(t*(.6+r)+r*30.))*(.25+f*1.3); }c+=vec3(.93,.76,.48)*on*smoothstep(1.6,.3,abs(e)*px.x);}\n#endif\n' +
     /* fine grain hides banding in the dark wall */
     'o=vec4(c+(h(v*px+fract(t))-.5)*.012,1.);}';
 
@@ -60,8 +61,8 @@
       dz += (progress() * +(box.dataset.dolly || .12) - dz) * .12;
       gl.uniform2f(U.m, m[0] * amp, m[1] * amp * .7); gl.uniform1f(U.t, t); gl.uniform1f(U.dolly, dz); 
       if (duo) {
-        turn = want > turn ? Math.min(want, turn + Math.min(dt, 50) / 2400) : Math.max(want, turn - Math.min(dt, 50) / 2400);
-        gl.uniform1f(U.turn, turn * turn * (3 - 2 * turn));
+        turn = want > turn ? Math.min(want, turn + Math.min(dt, 50) / 1500) : Math.max(want, turn - Math.min(dt, 50) / 1500);
+        gl.uniform1f(U.turn, turn < .5 ? 8 * Math.pow(turn, 4) : 1 - Math.pow(-2 * turn + 2, 4) / 2);
         gl.uniform2f(U.lamp, .34 + m[0] * .5, .62 - m[1] * .42);
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
