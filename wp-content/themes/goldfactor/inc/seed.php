@@ -77,7 +77,7 @@ function gf_seed_images( $v, $demo, &$log ) {
 	if ( $id ) {
 		return $id;
 	}
-	if ( $demo || 0 === strpos( $file, 's-' ) ) {
+	if ( $demo || preg_match( '~^(s|svc|hero)-~', $file ) ) {
 		$log[] = "תמונה זמנית, כדאי להחליף: $file";
 		return gf_seed_upload( $file, $alt );
 	}
