@@ -31,6 +31,13 @@
       });
     });
   });
+  $('[data-step]').forEach(function (s) {
+    s.addEventListener('click', function () {
+      var bs = $('.names button', s.closest('[data-tabs]')), i = bs.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+      var b = bs[(i + +s.dataset.step + bs.length) % bs.length]; b.click();
+      b.parentNode.scrollTo({ left: b.offsetLeft - b.parentNode.offsetLeft - 20, behavior: 'smooth' });
+    });
+  });
   function more(el, cls) {
     el.classList.add(cls);
     var b = d.createElement('button'); b.type = 'button'; b.className = 'readmore'; b.textContent = 'קרא עוד';
@@ -38,7 +45,8 @@
     el.after(b);
   }
   $('[data-clamp]').forEach(function (el) { more(el, 'clamp'); });
-  $('[data-clamp-box]').forEach(function (el) { if (el.scrollHeight > 480) more(el, 'lock'); });
+  $('[data-clamp-box]').forEach(function (el) { if (el.dataset.clampBox === 'phone' && !small.matches) return; if (el.scrollHeight > 480) more(el, 'lock'); });
+  if (small.matches) $('[data-clamp-phone]').forEach(function (el) { if (el.textContent.length > 150) more(el, 'clamp3'); });
 
   /* filter is folded on phones */
   if (small.matches) $('[data-mobile-closed]').forEach(function (x) { x.open = false; });
@@ -58,6 +66,14 @@
     g.addEventListener('click', function (e) { if (e.target === g) g.close(); });
     d.body.append(g); g.showModal();
   }
+  function gallery(p) {
+    var all = $('a[data-pic]'), n = all.indexOf(p), box = d.createElement('div'), i = new Image(), t = d.createElement('p');
+    function show(k) { n = (k + all.length) % all.length; i.src = all[n].href; i.alt = all[n].querySelector('img').alt; t.textContent = (n + 1) + ' מתוך ' + all.length; }
+    function btn(txt, by) { var b = d.createElement('button'); b.type = 'button'; b.textContent = txt; b.onclick = function () { show(n + by); }; return b; }
+    var row = d.createElement('div'); row.className = 'pop-row'; row.append(btn('הקודמת', -1), t, btn('הבאה', 1));
+    box.append(i, row); show(n); pop(box);
+    box.closest('dialog').addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') show(n + 1); if (e.key === 'ArrowRight') show(n - 1); });
+  }
   d.addEventListener('click', function (e) {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     var a = e.target.closest('a[data-yt]'), p = e.target.closest('a[data-pic]');
@@ -68,7 +84,7 @@
       var w = d.createElement('div'); w.className = a.className; w.append(f); a.replaceWith(w); f.focus();
     } else if (p) {
       e.preventDefault();
-      var i = new Image(); i.src = p.href; i.alt = p.querySelector('img').alt; pop(i);
+      gallery(p);
     }
   });
 
@@ -90,6 +106,14 @@
       var s = hero.classList.toggle('stopped'); b.setAttribute('aria-label', s ? b.dataset.play : b.dataset.pause);
       if (v) { if (s) v.pause(); else v.play(); }
     });
+  }
+
+  var js = $('.jump a');
+  if (js.length && window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { if (x.isIntersecting) js.forEach(function (a) { a.classList.toggle('on', a.hash === '#' + x.target.id); }); });
+    }, { rootMargin: '-30% 0px -60%' });
+    js.forEach(function (a) { var t = d.querySelector(a.hash); if (t) io.observe(t); });
   }
 
   /* lead form */

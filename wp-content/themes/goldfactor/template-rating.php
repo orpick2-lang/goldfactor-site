@@ -12,6 +12,7 @@ get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $pid, get_
 	<?php get_template_part( 'parts/filter', null, gf_picked() ); ?>
 	<div class="list-m">
 	<?php if ( $q->have_posts() ) : ?>
+		<?php gf_count( $q->found_posts ); ?>
 		<div class="cards">
 		<?php
 		$n = 0;
@@ -43,6 +44,7 @@ get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $pid, get_
 	</div>
 </div></section>
 <?php
+get_template_part( 'parts/join' );
 get_template_part( 'parts/inner-end' );
 if ( gf( 'more', $pid ) ) {
 	echo '<section class="sec mist"><div class="wrap art">' . apply_filters( 'the_content', gf( 'more', $pid ) ) . '</div></section>'; // phpcs:ignore

@@ -22,5 +22,6 @@ if ( ! $rows ) {
 				<blockquote<?php echo $len > 420 ? ' data-clamp' : ''; ?>><?php echo esc_html( $r['text'] ); ?></blockquote>
 			</figure>
 		<?php endforeach; ?>
+		<div class="step"><button type="button" data-step="-1" aria-label="ההמלצה הקודמת"><?php echo gf_icon( 'next' ); // phpcs:ignore ?></button><button type="button" data-step="1" aria-label="ההמלצה הבאה"><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></button></div>
 	</div>
 </div></section>

@@ -14,7 +14,7 @@ foreach ( json_decode( file_get_contents( __DIR__ . '/demo-homes.json' ), true )
 	$id = wp_insert_post( array( 'post_type' => 'nursing', 'post_status' => 'publish', 'post_title' => $h['title'], 'post_name' => $h['slug'], 'menu_order' => $n ) );
 	set_post_thumbnail( $id, $img( $h['img'] . '.jpg' ) );
 	update_post_meta( $id, 'gf_city_label', $h['city'] );
-	wp_set_object_terms( $id, array( 'holon', 'center', $n % 2 ? 'nursing-home' : 'assisted-living' ), 'seniorliving' );
+	wp_set_object_terms( $id, array( 'holon', 'center', false !== strpos( $h['title'], 'דמנציה' ) ? 'memory-care' : ( 0 === strpos( $h['title'], 'דיור תומך' ) ? 'assisted-living' : 'nursing-home' ) ), 'seniorliving' );
 	if ( 'lichak-azor' === $h['slug'] ) {
 		$d = json_decode( file_get_contents( __DIR__ . '/demo-azor.json' ), true );
 		wp_update_post( array( 'ID' => $id, 'post_content' => wp_slash( $d['content'] ) ) );

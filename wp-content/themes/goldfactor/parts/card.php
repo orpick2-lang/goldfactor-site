@@ -11,7 +11,11 @@ $city = gf( 'city_label', $pid );
 ?>
 <article class="card"><a href="<?php echo esc_url( get_permalink( $pid ) ); ?>">
 	<?php echo has_post_thumbnail( $pid ) ? get_the_post_thumbnail( $pid, 'gf-card', $img ) : '<span class="noimg"></span>'; // phpcs:ignore ?>
-	<span class="card-b"><<?php echo tag_escape( $tag ); ?> class="card-t"><?php echo esc_html( get_the_title( $pid ) ); ?></<?php echo tag_escape( $tag ); ?>><?php
+	<span class="card-b"><<?php echo tag_escape( $tag ); ?> class="card-t"><?php echo esc_html( str_replace( 'Lux care', "Lux\u{a0}care", get_the_title( $pid ) ) ); ?></<?php echo tag_escape( $tag ); ?>><?php
+	$care = 'nursing' === get_post_type( $pid ) ? gf_care_of( $pid ) : array();
+	if ( $care ) {
+		echo '<span class="card-k">' . esc_html( implode( ', ', $care ) ) . '</span>';
+	}
 	if ( $city || gf( 'badge', $pid ) ) {
 		echo '<span class="card-c">' . gf_icon( 'hex' ) . esc_html( $city ) . '</span>'; // phpcs:ignore
 	}

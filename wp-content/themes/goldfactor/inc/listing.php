@@ -90,3 +90,25 @@ function gf_related( $post_id, $n = 3 ) {
 	}
 	return get_posts( array( 'post_type' => 'nursing', 'numberposts' => $n, 'post__not_in' => array( $post_id ), 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'tax_query' => array( array( 'taxonomy' => 'seniorliving', 'terms' => $terms ) ) ) ); // phpcs:ignore
 }
+
+function gf_count( $n ) {
+	$n = (int) $n;
+	echo '<p class="count" role="status">' . ( 1 === $n ? 'בית אבות אחד' : esc_html( number_format_i18n( $n ) ) . ' בתי אבות' ) . '</p>';
+}
+
+/** Care types of one home: its own list, otherwise the care categories it belongs to. */
+function gf_care_of( $post_id ) {
+	$own = gf_lines( gf( 'suits', $post_id ) );
+	if ( $own ) {
+		return $own;
+	}
+	$terms = get_the_terms( $post_id, 'seniorliving' );
+	$have  = $terms && ! is_wp_error( $terms ) ? wp_list_pluck( $terms, 'slug' ) : array();
+	$out   = array();
+	foreach ( gf_choices( 'care' ) as $c ) {
+		if ( in_array( $c['slug'], $have, true ) ) {
+			$out[] = $c['label'];
+		}
+	}
+	return $out;
+}

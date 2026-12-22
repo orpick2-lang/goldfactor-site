@@ -8,7 +8,7 @@ get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $ctx, $ter
 ?>
 <section class="list"><div class="wrap">
 	<?php get_template_part( 'parts/filter', null, array( 'care' => $term->slug, 'area' => array( $term->slug ) ) ); ?>
-	<div class="list-m"><div class="cards">
+	<div class="list-m"><?php gf_count( $GLOBALS['wp_query']->found_posts ); ?><div class="cards">
 	<?php
 	$n = 0;
 	while ( have_posts() ) {
@@ -19,6 +19,7 @@ get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $ctx, $ter
 	</div><?php the_posts_pagination( array( 'prev_text' => 'הקודם', 'next_text' => 'הבא' ) ); ?></div>
 </div></section>
 <?php
+get_template_part( 'parts/join' );
 get_template_part( 'parts/inner-end' );
 if ( $gf_more ) {
 	echo '<section class="sec mist"><div class="wrap art">' . gf_rich( $gf_more ) . '</div></section>'; // phpcs:ignore

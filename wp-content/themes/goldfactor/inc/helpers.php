@@ -88,6 +88,8 @@ function gf_icon( $n ) {
 	$i = array(
 		'play'  => '<svg width="22" height="22" viewBox="0 0 22 22" fill="currentColor" aria-hidden="true"><path d="M6 3l13 8-13 8z"/></svg>',
 		'pause' => '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M4 2h3.5v14H4zM10.500 2H14v14h-3.500z"/><path class="i-play" d="M4 2l12 7-12 7z"/></svg>',
+		'next'  => '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l8 8-8 8"/></svg>',
+		'prev'  => '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l-8 8 8 8"/></svg>',
 		'chev'  => '<svg class="chev" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg>',
 		'menu'  => '<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M4 8h22M4 15h22M4 22h22"/></svg>',
 		'phone' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h4l2 5-2.500 1.800a12 12 0 0 0 5.700 5.700L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
