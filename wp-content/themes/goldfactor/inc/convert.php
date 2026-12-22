@@ -39,7 +39,9 @@ class GF_Convert {
 		$alt = ! empty( $i['alt'] ) ? $i['alt'] : ( $id ? (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) : '' );
 		$meta = $id ? wp_get_attachment_metadata( $id ) : array();
 		$ico  = preg_match( '~\.svg($|\?)~i', $url ) || ( ! empty( $meta['width'] ) && $meta['width'] <= 200 && $meta['height'] <= 200 ) || preg_match( '~/(G|google-icon[\w-]*|whatsapp|facebook)\.(png|jpg)$~', $url );
-		return self::node( 'img', array( 'ico' => $ico, 'id' => $id, 'url' => $id ? wp_get_attachment_image_url( $id, 'large' ) : $url, 'alt' => $alt, 'cap' => $cap, 'href' => self::link( $href ) ) );
+		// Seals, logos and cut-outs are shown whole; photographs fill their frame.
+		$fit = ! $ico && preg_match( '~\.(png|webp)$~i', $url ) && ! empty( $meta['height'] ) && $meta['width'] / $meta['height'] < 1.2;
+		return self::node( 'img', array( 'fit' => $fit, 'ico' => $ico, 'id' => $id, 'url' => $id ? wp_get_attachment_image_url( $id, 'large' ) : $url, 'alt' => $alt, 'cap' => $cap, 'href' => self::link( $href ) ) );
 	}
 	private function find( $url ) {
 		static $map = null;
@@ -879,14 +881,15 @@ class GF_Convert {
 				if ( ! $n['id'] ) {
 					unset( $a['id'] );
 				}
-				if ( $ico ) {
-					$a['className'] = 'gx-ico';
+				$fit = ! $ico && ! empty( $n['fit'] );
+				if ( $ico || $fit ) {
+					$a['className'] = $ico ? 'gx-ico' : 'gx-fit';
 				}
 				$i = '<img src="' . ( 0 === strpos( $n['url'], 'data:' ) ? $n['url'] : esc_url( $n['url'] ) ) . '" alt="' . esc_attr( $n['alt'] ) . '"' . ( $n['id'] ? ' class="wp-image-' . $n['id'] . '"' : '' ) . '/>';
 				if ( $n['href'] ) {
 					$i = '<a href="' . esc_url( $n['href'] ) . '">' . $i . '</a>';
 				}
-				return self::b( 'image', $a, '<figure class="wp-block-image size-large' . ( $ico ? ' gx-ico' : '' ) . "\">$i" . ( $n['cap'] ? '<figcaption class="wp-element-caption">' . $n['cap'] . '</figcaption>' : '' ) . '</figure>' );
+				return self::b( 'image', $a, '<figure class="wp-block-image size-large' . ( $ico ? ' gx-ico' : ( $fit ? ' gx-fit' : '' ) ) . "\">$i" . ( $n['cap'] ? '<figcaption class="wp-element-caption">' . $n['cap'] . '</figcaption>' : '' ) . '</figure>' );
 			case 'vid':
 				return self::b( 'embed', array( 'url' => $n['url'], 'type' => 'video', 'providerNameSlug' => 'youtube', 'responsive' => true ), "<figure class=\"wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube\"><div class=\"wp-block-embed__wrapper\">\n{$n['url']}\n</div>" . ( $n['cap'] ? '<figcaption class="wp-element-caption">' . $n['cap'] . '</figcaption>' : '' ) . '</figure>' );
 			case 'mp4':

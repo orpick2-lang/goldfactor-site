@@ -6,7 +6,8 @@ $pic = '';
 if ( $a['image'] ) {
 	$at  = array( 'class' => 'h-pic', 'alt' => '', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 980px) 100vw, 560px' );
 	$pic = is_numeric( $a['image'] ) ? wp_get_attachment_image( (int) $a['image'], 'large', false, $at ) : '<img class="h-pic" src="' . esc_url( $a['image'] ) . '" alt="">';
-	if ( preg_match( '~\.png~i', $pic ) ) {
+	$m = is_numeric( $a['image'] ) ? wp_get_attachment_metadata( (int) $a['image'] ) : array();
+	if ( preg_match( '~src="[^"]*\.png~i', $pic ) && ( empty( $m['height'] ) || $m['width'] / $m['height'] < 1.3 ) ) {
 		$pic = str_replace( 'class="h-pic', 'class="h-pic cut', $pic );
 	}
 }
