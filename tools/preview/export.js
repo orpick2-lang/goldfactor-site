@@ -6,7 +6,7 @@ for(const h of JSON.parse(fs.readFileSync('/home/claude/goldfactor-site/tools/de
 for(const c of ['assisted-living','nursing-home','memory-care'])P[R+'?care='+c+'&area[]=center']='center-'+c+'.html';
 P[R+'?care=nursing-home&area[]=north']='empty.html';
 const V=Date.now().toString(36);const files={};let n=0;
-const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const r=await fetch(u);if(!r.ok)throw Error(u);let out;if(p.includes('/themes/')){out=p.split('/assets/')[1]}else out='img/'+(++n)+path.extname(p);fs.mkdirSync(path.dirname(O+'/'+out),{recursive:true});fs.writeFileSync(O+'/'+out,Buffer.from(await r.arrayBuffer()));files[p]=out}return files[p]};
+const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const r=await fetch(u);if(!r.ok)throw Error(u);let out;if(p.includes('/themes/')){out=p.split('/assets/')[1]}const buf=Buffer.from(await r.arrayBuffer());if(!out)out='img/'+require('crypto').createHash('sha1').update(buf).digest('hex').slice(0,10)+path.extname(p);fs.mkdirSync(path.dirname(O+'/'+out),{recursive:true});fs.writeFileSync(O+'/'+out,buf);files[p]=out}return files[p]};
 (async()=>{for(const [u,f] of Object.entries(P)){let h=await(await fetch(B+encodeURI(u))).text();
  h=h.replace(/ (srcset|sizes)="[^"]*"/g,'');
  h=h.replace(/<script type="speculationrules">[\s\S]*?<\/script>/g,'').replace(/<link rel="(alternate|https:\/\/api\.w\.org\/|canonical|EditURI)"[^>]*>/g,'').replace(/<link rel="alternate"[^>]*>/g,'').replace(/<style id="(global-styles|wp-img)[\s\S]*?<\/style>/g,'');
