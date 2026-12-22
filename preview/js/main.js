@@ -111,7 +111,7 @@
     return { play: function () { v.play(); }, pause: function () { v.pause(); } };
   }
   function tubeFilm(id, from, to) {
-    var f = d.createElement('iframe'), warm = Math.max(0, from - 4), alive = 0;
+    var f = d.createElement('iframe'), warm = Math.max(0, from - 4), alive = 0, state = -1;
     f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&playsinline=1&disablekb=1&fs=0&rel=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&start=' + warm + '&origin=' + encodeURIComponent(location.origin);
     f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1; f.title = ''; f.referrerPolicy = 'strict-origin-when-cross-origin';
     function say(m) { if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify(m), '*'); }
@@ -119,11 +119,13 @@
     addEventListener('message', function (e) {
       if (e.source !== f.contentWindow || typeof e.data !== 'string') return;
       var m; try { m = JSON.parse(e.data); } catch (x) { return; }
-      var t = m.info && m.info.currentTime; if (typeof t !== 'number') return;
+      var n = m.info || {}, t = n.currentTime;
+      if (typeof n.playerState === 'number') { state = n.playerState; if (state !== 1) film.classList.remove('on'); }
+      if (typeof t !== 'number') return;
       alive = 1;
       if (to && t > to - 1.3) film.classList.remove('on');
       if (to && t > to) cmd('seekTo', [from - .4, true]);
-      else if (t >= from && (!to || t < to - 1.3)) film.classList.add('on');
+      else if (state === 1 && t >= from && (!to || t < to - 1.3)) film.classList.add('on');
     });
     var hi = setInterval(function () { if (alive) return clearInterval(hi); say({ event: 'listening', id: 1, channel: 'widget' }); }, 400);
     setTimeout(function () { clearInterval(hi); }, 15000);
