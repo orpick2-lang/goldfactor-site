@@ -226,7 +226,7 @@ html{scroll-padding-top:110px}
 @media (max-width:1560px){.head-tel span{display:none}.head-tel svg{width:24px}.nav-a{font-size:17px}}
 @media (max-width:1320px){.nav .mega .one ul{grid-template-columns:repeat(2,minmax(0,1fr))}.mega-in{grid-template-columns:minmax(0,1fr) 260px}.mega-main{gap:0 24px;padding:26px 24px}}
 @media (min-width:981px) and (max-width:1230px){.head-cta{display:none}.head-tel span{display:inline}.nav>ul{gap:0 14px}.nav-a{gap:5px}}
-@media (min-width:981px) and (max-width:1090px){.head-tel span{display:none}}
+@media (min-width:981px) and (max-width:1130px){.head-tel span{display:none}}
 @media (max-width:980px){
 html{scroll-padding-top:80px}.logo img,.scrolled .logo img{width:78px}.site-head,.scrolled .site-head{padding:6px 0}body{padding-bottom:73px}
 .nav,.head-side,.tagline,.wa{display:none}

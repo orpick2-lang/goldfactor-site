@@ -117,3 +117,25 @@ function gf_care_of( $post_id ) {
 	}
 	return $out;
 }
+
+/** Where a home is: its own label, otherwise the area it is listed under. */
+function gf_place_of( $post_id ) {
+	$own = trim( (string) gf( 'city_label', $post_id ) );
+	if ( '' !== $own ) {
+		return $own;
+	}
+	$terms = get_the_terms( $post_id, 'seniorliving' );
+	$have  = $terms && ! is_wp_error( $terms ) ? wp_list_pluck( $terms, 'slug' ) : array();
+	foreach ( gf_choices( 'areas' ) as $a ) {
+		if ( in_array( $a['slug'], $have, true ) ) {
+			return $a['label'];
+		}
+	}
+	$city = array(); // Listed under one city only.
+	foreach ( $have ? $terms : array() as $t ) {
+		if ( preg_match( '/^(בית|בתי) אבות ב/u', $t->name ) && ! in_array( $t->slug, wp_list_pluck( gf_choices( 'care' ), 'slug' ), true ) ) {
+			$city[] = $t->name;
+		}
+	}
+	return 1 === count( $city ) && false === stripos( $city[0], 'lux' ) ? $city[0] : '';
+}
