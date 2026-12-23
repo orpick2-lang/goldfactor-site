@@ -10,7 +10,7 @@ while ( have_posts() ) {
 		echo '</div>';
 	} else {
 		$gf_kind = gf( 'layout', get_the_ID() );
-		get_template_part( in_array( $gf_kind, array( 'flow', 'praise' ), true ) ? "parts/$gf_kind" : 'parts/article' );
+		get_template_part( in_array( $gf_kind, array( 'flow', 'praise', 'contact' ), true ) ? "parts/$gf_kind" : 'parts/article' );
 	}
 }
 get_footer();

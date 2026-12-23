@@ -98,3 +98,20 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'editor-styles' );
 	add_editor_style( 'assets/css/editor.css' );
 } );
+
+/** The brand's mark was uploaded as small, coarse pictures. Wherever one of them stands in a text, the drawn mark is shown. */
+add_filter( 'render_block_core/image', function ( $html ) {
+	if ( ! preg_match( '~src="[^"]*(?:cropped-Favicon-NEW|/435)(?:-\d+x\d+)?\.png"~', $html ) ) {
+		return $html;
+	}
+	$alt = preg_match( '~ alt="([^"]*)"~', $html, $m ) ? $m[1] : '';
+	return '<figure class="wp-block-image gx-emb gx-mark"><img src="' . esc_url( GF_URI . '/assets/img/logo-mark.svg' ) . '" alt="' . $alt . '" width="240" height="272" loading="lazy" decoding="async"></figure>';
+} );
+
+/** A line that holds nothing but a link to a FlippingBook catalogue (cld.bz) becomes the catalogue itself, to leaf through on the page. */
+add_filter( 'render_block_core/paragraph', function ( $html ) {
+	if ( ! preg_match( '~^\s*<p[^>]*>\s*<a [^>]*href="(https://[\w.-]*cld\.bz/[\w/-]+)"[^>]*>([^<]+)</a>\s*</p>\s*$~u', $html, $m ) ) {
+		return $html;
+	}
+	return '<figure class="gx-book"><div><iframe src="' . esc_url( $m[1] ) . '" title="' . esc_attr( wp_strip_all_tags( $m[2] ) ) . '" loading="lazy" allow="fullscreen; clipboard-write" allowfullscreen></iframe></div><figcaption><a href="' . esc_url( $m[1] ) . '" target="_blank" rel="noopener">' . $m[2] . '</a></figcaption></figure>';
+} );

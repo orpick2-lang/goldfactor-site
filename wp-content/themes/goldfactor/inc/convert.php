@@ -1585,7 +1585,9 @@ function gf_convert( $id ) {
 	}
 	update_post_meta( $id, 'gf_scene', $scene );
 	update_post_meta( $id, 'gf_scene_m', $scene_m );
-	update_post_meta( $id, 'gf_layout', $r['layout'] );
+	if ( 'contact' !== get_post_meta( $id, 'gf_layout', true ) ) {
+		update_post_meta( $id, 'gf_layout', $r['layout'] );
+	}
 	update_post_meta( $id, 'gf_h1', wp_slash( $h['h1'] ) );
 	update_post_meta( $id, 'gf_sub', wp_slash( $h['sub'] ) );
 	update_post_meta( $id, 'gf_lead', wp_slash( implode( "\n\n", $h['lead'] ) ) );
