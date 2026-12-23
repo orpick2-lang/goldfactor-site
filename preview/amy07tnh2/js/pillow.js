@@ -21,7 +21,7 @@
   /* ---- the questions: t title, o options [value, label, drawing], m many, w ask about a single choice, e value when skipped ---- */
   var Q = {
     1: function () { return { t: 'אני מתעניין עבור', o: [['relative', 'עבור אדם קרוב', '@relative'], ['myself', 'עבורי', '@myself']], bare: 1 }; },
-    3: function () { return { t: 'אני מתעניין עבור', o: Object.keys(REL).map(function (k, i) { return [k, REL[k][0], k === 'other' ? 'heart' : '~' + i]; }), faces: 1 }; },
+    3: function () { return { t: 'אני מתעניין עבור', o: Object.keys(REL).map(function (k) { return [k, REL[k][0]]; }), words: 1, kin: 1 }; },
     4: function () { return { t: 'נעים להכיר, את.ה', s: '(בחר.י אחת מהאפשרויות)', o: self() ? [['male', 'גבר', 'man'], ['female', 'אישה', 'woman']] : [['male', 'אני גבר', 'man'], ['female', 'אני אישה', 'woman']] }; },
     5: function () {
       var a = self();
@@ -96,7 +96,6 @@
   function art(n) {
     if (!n) return '';
     if (n[0] === '@') return '<span class="p-ph ph-' + n.slice(1) + '"></span>';
-    if (n[0] === '~') return '<span class="p-face" style="--x:' + n.slice(1) % 6 + ';--y:' + (n.slice(1) / 6 | 0) + '"></span>';
     if (n[0] === '=') return '<b class="p-num" dir="auto">' + n.slice(1) + '</b>';
     if (n[0] === '#') { for (var s = '', i = 0; i < 4; i++) s += '<rect x="' + (3 + i * 7) + '" y="' + (22 - i * 5) + '" width="5" height="' + (6 + i * 5) + '"' + (i < +n[1] ? ' fill="currentColor"' : '') + '/>'; return svg(s); }
     return svg(I[n]);
@@ -153,7 +152,7 @@
 
   function draw() {
     var n = at, q = Q[n](), a = A[n], w = way(); side(); box.textContent = '';
-    var f = el('form', 'p-form' + (q.words ? ' words' : '') + (q.faces ? ' faces' : '') + (q.o && q.o[0][2] && q.o[0][2][0] === '@' ? ' pics' : '') + (q.m ? ' many' : '')); f.noValidate = true; f.autocomplete = 'on';
+    var f = el('form', 'p-form' + (q.words ? ' words' : '') + (q.kin ? ' kin' : '') + (q.o && q.o[0][2] && q.o[0][2][0] === '@' ? ' pics' : '') + (q.m ? ' many' : '')); f.noValidate = true; f.autocomplete = 'on';
     if (q.done) { var g = el('p', 'p-done', TICK); g.append(el('strong')); g.lastChild.textContent = q.done; f.append(g); if (q.more) { var mo = el('p', 'p-more'); mo.textContent = q.more; f.append(mo); } }
     var h = el('h2', 'p-t1'); h.id = 'p-t1'; h.tabIndex = -1; h.textContent = q.t; f.append(h);
     if (q.o && hint(q)) { var s = el('p', 'p-hint'); s.textContent = q.bare ? '' : hint(q); if (s.textContent) f.append(s); }
