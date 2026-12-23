@@ -31,6 +31,7 @@ $form  = is_front_page() || is_tax( 'seniorliving' ) || is_singular( 'nursing' )
 	<a class="q-tel" href="<?php echo esc_url( gf_tel( $phone ) ); ?>" aria-label="<?php echo esc_attr( $phone ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?></a>
 	<?php if ( $wa ) : ?><a class="q-wa" href="<?php echo esc_url( $wa ); ?>" aria-label="WhatsApp"><?php echo gf_icon( 'wa' ); // phpcs:ignore ?></a><?php endif; ?>
 </div>
+<?php get_template_part( 'parts/find' ); ?>
 <?php wp_footer(); ?>
 </body>
 </html>

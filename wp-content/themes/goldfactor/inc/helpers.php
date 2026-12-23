@@ -93,6 +93,23 @@ function gf_video( $video, $img_id, $title, $class = '' ) {
 	);
 }
 
+/** The YouTube id of the film on one of our own pages (a podcast episode), from its text. */
+function gf_page_yt( $url ) {
+	$id = url_to_postid( gf_url( $url ) );
+	if ( ! $id ) { // An address of the page's own (inc/permalinks.php).
+		$u  = trim( (string) wp_parse_url( gf_url( $url ), PHP_URL_PATH ), '/' );
+		$at = $u ? get_posts( array( 'post_type' => array( 'post', 'page' ), 'numberposts' => 1, 'fields' => 'ids', 'meta_query' => array( array( 'key' => 'custom_permalink', 'value' => array( $u, "$u/", rawurldecode( $u ), rawurldecode( $u ) . '/' ), 'compare' => 'IN' ) ) ) ) : array();
+		$id = $at ? $at[0] : 0;
+	}
+	$p  = $id ? get_post( $id ) : null;
+	return $p && preg_match( '~(?:youtu\.be/|v=|embed/)([\w-]{11})~', $p->post_content, $m ) ? $m[1] : '';
+}
+
+function gf_yt_pic( $id, $sizes ) {
+	$b = 'https://i.ytimg.com/vi/' . $id;
+	return sprintf( '<img src="%1$s/maxresdefault.jpg" srcset="%1$s/mqdefault.jpg 320w, %1$s/maxresdefault.jpg 1280w" sizes="%2$s" onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=\'%1$s/hqdefault.jpg\'" alt="" width="1280" height="720" loading="lazy" decoding="async">', esc_attr( $b ), esc_attr( $sizes ) );
+}
+
 function gf_icon( $n ) {
 	$i = array(
 		'play'  => '<svg width="18" height="20" viewBox="0 0 18 20" fill="currentColor" aria-hidden="true"><path d="M3 1.500l13.500 8.500L3 18.500z"/></svg>',

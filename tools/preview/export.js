@@ -13,6 +13,7 @@ const CSSIMG=async()=>{const T='/home/claude/goldfactor-site/wp-content/themes/g
 const done=new Set(Object.keys(P).filter(k=>Object.keys(P).some(j=>j!==k&&P[j]===P[k]&&(P[k]==='luxcare.html'||P[k]==='memory-care.html')&&!/^\/(luxcare|seniorliving\/memory-care)\/$/.test(k))));(async()=>{for(;;){const todo=Object.entries(P).filter(([u])=>!done.has(u));if(!todo.length)break;for(const [u,f] of todo){done.add(u);let h=await(async()=>{const r=await fetch(B+encodeURI(u));if(!r.ok){console.log('HTTP',r.status,u);delete P[u];return ''}return r.text()})();if(!h)continue;
  for(const m of h.match(/http:\/\/127\.0\.0\.1:8088\/[^"'\s?#]*\/page\/\d+\//g)||[]){const k=decodeURI(new URL(m).pathname);if(!P[k])P[k]=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/\//g,'-')+'.html'}
  h=h.replace(/<(?:meta (?:property|name)="(?:og:|twitter:)|link rel="(?:canonical|icon|apple-touch-icon))[^>]*>/g,t=>t.replace(/http:\/\/127\.0\.0\.1:8088/g,'https://goldfactor.co.il'));
+ h=h.replace(/data-src="[^"]*gf-find=1"/,'data-src="find.json"');
  h=h.replace(/<img\b[^>]*>/g,t=>/src="http:\/\/127/.test(t)?t.replace(/ (srcset|sizes)="[^"]*"/g,''):t);
  h=h.replace(/<script type="speculationrules">[\s\S]*?<\/script>/g,'').replace(/<link rel="(alternate|https:\/\/api\.w\.org\/|EditURI)"[^>]*>/g,'').replace(/<link rel="alternate"[^>]*>/g,'').replace(/<style id="(global-styles|wp-img)[\s\S]*?<\/style>/g,'');
  for(const m of new Set(h.match(/http:\/\/127\.0\.0\.1:8088\/wp-content\/[^"'\s)&?]+/g)||[]))h=h.split(m).join(await asset(m));
@@ -38,4 +39,4 @@ addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();co
  location.href=!c&&!a.length?'rating.html':!a.length?c+'.html':c?'f-'+c+'-'+a[0]+'.html':a[0]+'.html'},true);
 }
 `);
-console.log('links with no page',off);await CSSIMG();console.log(Object.keys(P).length,'pages',Object.keys(files).length,'files');})();
+console.log('links with no page',off);await CSSIMG();{const L=await(await fetch(B+'/?gf-find=1')).json(),K={};for(const k of Object.keys(P))K[decodeURI(k).replace(/\/$/,'')]=P[k];const bad=new Set(['luxcare.html','memory-care.html']);const J=L.map(x=>{const f=K[decodeURI(x[1]).replace(/\/$/,'')];return f&&!(x[2]==='home'&&bad.has(f))?[x[0],f,x[2],x[3]]:0}).filter(Boolean);fs.writeFileSync(O+'/find.json',JSON.stringify(J));console.log('search list',L.length,'->',J.length)}console.log(Object.keys(P).length,'pages',Object.keys(files).length,'files');})();

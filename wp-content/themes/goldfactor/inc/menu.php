@@ -39,9 +39,48 @@ function gf_menu_columns( $kids ) {
 	return $cols;
 }
 
-function gf_menu_link( $i, $class = '' ) {
-	$cur = untrailingslashit( set_url_scheme( $i['url'] ) ) === untrailingslashit( set_url_scheme( home_url( add_query_arg( array() ) ) ) );
-	return sprintf( '<a%s href="%s"%s%s>%s</a>', $class ? ' class="' . esc_attr( $class ) . '"' : '', esc_url( $i['url'] ), $cur ? ' aria-current="page"' : '', $i['target'] ? ' target="_blank" rel="noopener"' : '', esc_html( $i['title'] ) );
+function gf_menu_is_here( $url ) {
+	return '#' !== $url && untrailingslashit( set_url_scheme( $url ) ) === untrailingslashit( set_url_scheme( home_url( add_query_arg( array() ) ) ) );
+}
+
+function gf_menu_link( $i, $class = '', $inner = '' ) {
+	return sprintf( '<a%s href="%s"%s%s>%s</a>', $class ? ' class="' . esc_attr( $class ) . '"' : '', esc_url( $i['url'] ), gf_menu_is_here( $i['url'] ) ? ' aria-current="page"' : '', $i['target'] ? ' target="_blank" rel="noopener"' : '', $inner ? $inner : esc_html( $i['title'] ) );
+}
+
+/** Is the open page somewhere under this item? */
+function gf_menu_has_here( $i ) {
+	foreach ( $i['kids'] as $k ) {
+		if ( gf_menu_is_here( $k['url'] ) || gf_menu_has_here( $k ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/** The small drawing beside a link. It is a mask, so it is fetched only when its panel opens. */
+function gf_menu_icon( $title ) {
+	$own = array( 'מחיר' => 'coins', 'מדדי' => 'scales', 'Lux|פרימיום' => 'gem', 'תומך' => 'hand', 'סיעודיים$' => 'medical', 'לתשושי' => 'mind', 'אודותינו' => 'house', 'מריה' => 'woman', 'ממליצות' => 'heart', 'שאלות' => 'ask', 'הסמכ' => 'shield', 'פודקאסט' => 'talk', 'תו איכות' => 'gem', 'מודל דרור' => 'compass', 'מרכז המידע' => 'book', 'היכרות' => 'new', 'קוד' => 'paper', 'תיק' => 'bag', 'מעבר לבית אבות סיעודי' => 'move' );
+	foreach ( $own as $k => $v ) {
+		if ( preg_match( "~$k~u", $title ) ) {
+			return $v;
+		}
+	}
+	return gf_topic( $title );
+}
+function gf_menu_rich( $l ) {
+	$svc = null;
+	foreach ( gf_rows( 'services', (int) get_option( 'page_on_front' ) ) as $s ) {
+		if ( untrailingslashit( rawurldecode( gf_url( $s['url'] ) ) ) === untrailingslashit( rawurldecode( $l['url'] ) ) ) {
+			$svc = $s;
+		}
+	}
+	$pic = $svc && $svc['image'] ? '<span class="mi-p">' . gf_img( $svc['image'], 'medium', array( 'alt' => '', 'loading' => 'lazy', 'sizes' => '96px' ) ) . '</span>'
+		: '<i class="mi" style="--m:url(' . esc_url( GF_URI . '/assets/img/ic/' . gf_menu_icon( $l['title'] ) . '-i.svg' ) . ')"></i>';
+	return gf_menu_link( $l, $svc ? 'm-svc' : 'm-row', $pic . '<span>' . esc_html( $l['title'] ) . '</span>' );
+}
+/** "בתי אבות בחיפה": the part that repeats is quieter, so the place stands out. */
+function gf_menu_place( $l ) {
+	return gf_menu_link( $l, 'm-place', preg_replace( '~^(בתי אבות )~u', '<span>$1</span>', esc_html( $l['title'] ) ) );
 }
 
 function gf_menu_desktop() {
@@ -51,46 +90,60 @@ function gf_menu_desktop() {
 			echo '<li>' . gf_menu_link( $i, 'nav-a' ) . '</li>'; // phpcs:ignore
 			continue;
 		}
-		$id = 'mega-' . ( ++$n );
-		printf( '<li><button type="button" class="nav-a" aria-expanded="false" aria-controls="%s">%s%s</button><div class="mega" id="%s" hidden><div class="wrap mega-in">', esc_attr( $id ), esc_html( $i['title'] ), gf_icon( 'chev' ), esc_attr( $id ) ); // phpcs:ignore
+		$id   = 'mega-' . ( ++$n );
 		$cols = gf_menu_columns( $i['kids'] );
-		if ( $i['url'] && '#' !== $i['url'] ) {
-			echo '<div class="mega-all">' . gf_menu_link( array( 'kids' => array() ) + $i ) . '</div>'; // phpcs:ignore
-		}
+		printf( '<li><button type="button" class="nav-a%s" aria-expanded="false" aria-controls="%s">%s%s</button><div class="mega" id="%s" hidden><div class="mega-in"><div class="mega-main%s">', gf_menu_has_here( $i ) ? ' here' : '', esc_attr( $id ), esc_html( $i['title'] ), gf_icon( 'chev' ), esc_attr( $id ), 1 === count( $cols ) ? ' one' : '' ); // phpcs:ignore
 		foreach ( $cols as $c ) {
-			printf( '<div class="mega-col%s">', count( $c[1] ) > 8 || 1 === count( $cols ) ? ' many' : '' );
-			if ( $c[0] ) {
-				echo '<strong>' . esc_html( $c[0] ) . '</strong>';
-			}
-			echo '<ul>';
+			$many = count( $c[1] ) > 8 && 1 < count( $cols );
+			printf( '<div class="mega-col%s">%s<ul>', $many ? ' many' : '', $c[0] ? '<strong>' . esc_html( $c[0] ) . '</strong>' : '' ); // phpcs:ignore
 			foreach ( $c[1] as $l ) {
-				echo '<li>' . gf_menu_link( $l ) . '</li>'; // phpcs:ignore
+				$place = preg_match( '~^בתי אבות [בה]~u', $l['title'] ) && ! preg_match( '~סיעוד|עם קוד~u', $l['title'] );
+				echo '<li>' . ( $place ? gf_menu_place( $l ) : gf_menu_rich( $l ) ) . '</li>'; // phpcs:ignore
 			}
 			echo '</ul></div>';
 		}
+		if ( $i['url'] && '#' !== $i['url'] ) {
+			echo '<p class="mega-all">' . gf_menu_link( array( 'kids' => array() ) + $i, '', esc_html( $i['title'] ) . gf_icon( 'prev' ) ) . '</p>'; // phpcs:ignore
+		}
+		echo '</div>';
+		gf_menu_aside();
 		echo '</div></div></li>';
 	}
 }
 
+/** The dark side of every panel: the first question of Pillow and the phone. */
+function gf_menu_aside() {
+	$u = gf_url( gf( 'cta_url' ) );
+	?>
+	<div class="mega-side"><p>אני מתעניין עבור</p>
+		<?php foreach ( array( 'relative' => array( 'עבור אדם קרוב', 'pair' ), 'myself' => array( 'עבורי', 'man' ) ) as $k => $w ) : ?>
+			<a class="ms-o" href="<?php echo esc_url( "$u#for=$k" ); ?>"><i class="mi" style="--m:url(<?php echo esc_url( GF_URI . "/assets/img/ic/{$w[1]}-i.svg" ); ?>)"></i><span><?php echo esc_html( $w[0] ); ?></span><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></a>
+		<?php endforeach; ?>
+		<a class="ms-t" href="<?php echo esc_url( gf_tel( gf( 'phone' ) ) ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?><span dir="ltr"><?php echo esc_html( gf( 'phone' ) ); ?></span></a>
+	</div>
+	<?php
+}
+
+/** Phones: every group slides in as a screen of its own. */
 function gf_menu_mobile() {
 	foreach ( gf_menu_tree( 'primary' ) as $i ) {
 		if ( ! $i['kids'] ) {
 			echo gf_menu_link( $i, 'm-top' ); // phpcs:ignore
 			continue;
 		}
-		echo '<details><summary class="m-top">' . esc_html( $i['title'] ) . gf_icon( 'chev' ) . '</summary><div class="m-sub">'; // phpcs:ignore
+		echo '<details><summary class="m-top' . ( gf_menu_has_here( $i ) ? ' here' : '' ) . '">' . esc_html( $i['title'] ) . gf_icon( 'prev' ) . '</summary><div class="m-sub"><button type="button" class="m-back">' . gf_icon( 'next' ) . esc_html( $i['title'] ) . '</button><div class="m-list">'; // phpcs:ignore
 		if ( $i['url'] && '#' !== $i['url'] ) {
-			echo gf_menu_link( $i ); // phpcs:ignore
+			echo gf_menu_link( $i, 'm-all', esc_html( $i['title'] ) . gf_icon( 'prev' ) ); // phpcs:ignore
 		}
 		foreach ( gf_menu_columns( $i['kids'] ) as $c ) {
-			if ( $c[0] ) {
-				echo '<strong>' . esc_html( $c[0] ) . '</strong>';
-			}
+			$places = preg_match( '~ערים|איזור~u', $c[0] );
+			echo ( $c[0] ? '<strong>' . esc_html( $c[0] ) . '</strong>' : '' ) . '<div class="' . ( $places ? 'm-places' : 'm-rows' ) . '">'; // phpcs:ignore
 			foreach ( $c[1] as $l ) {
-				echo gf_menu_link( $l ); // phpcs:ignore
+				echo $places ? gf_menu_place( $l ) : gf_menu_rich( $l ); // phpcs:ignore
 			}
+			echo '</div>';
 		}
-		echo '</div></details>';
+		echo '</div></div></details>';
 	}
 }
 
