@@ -77,7 +77,6 @@ function gf_groups() {
 			'pillow_text'  => gf_f( 'rich', 'טקסט' ),
 			'pillow_btn'   => gf_f( 'text', 'כפתור' ),
 			'pillow_url'   => gf_f( 'text', 'קישור' ),
-			'pillow_image' => gf_f( 'image', 'תמונה' ),
 		) ),
 		'podcast'  => array( 'on' => 'front', 'title' => '10. פודקאסט וראיונות', 'fields' => array(
 			'pod_title'  => gf_f( 'text', 'כותרת' ),
