@@ -33,6 +33,7 @@ add_action( 'wp_enqueue_scripts', function () {
 		wp_enqueue_script( 'goldfactor-pillow', GF_URI . '/assets/js/pillow.js', array(), (string) filemtime( GF_DIR . '/assets/js/pillow.js' ), array( 'strategy' => 'defer', 'in_footer' => false ) );
 		return;
 	}
+	wp_enqueue_style( 'goldfactor-phone', GF_URI . '/assets/css/phone.css', array( 'goldfactor' ), (string) filemtime( GF_DIR . '/assets/css/phone.css' ), '(max-width:980px)' );
 	wp_enqueue_script( 'goldfactor', GF_URI . '/assets/js/main.js', array(), (string) filemtime( $js ), array( 'strategy' => 'defer', 'in_footer' => false ) );
 } );
 

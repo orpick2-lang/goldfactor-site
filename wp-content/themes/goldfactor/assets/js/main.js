@@ -419,4 +419,44 @@
     r.addEventListener('click', function () { link.click(); });
     r.addEventListener('scroll', function () { var i = Math.round(-r.scrollLeft / r.clientWidth); if (i === at || i < 0) return; at = i; b[0].disabled = !i; b[1].disabled = i === n.length; [].forEach.call(dots.children, function (x, k) { x.classList.toggle('on', k === i); }); }, { passive: true });
   });
+
+  /* ---- phones ---- */
+  if (small.matches) (function () {
+    var root = d.documentElement, last = scrollY, turn = scrollY, due = 0, toc = d.querySelector('.toc'), prose = d.querySelector('.prose'), heads = [], now = null;
+    if (toc && prose) {
+      now = d.createElement('small'); toc.querySelector('summary').firstChild.after(now);
+      heads = [].map.call(toc.querySelectorAll('ol a'), function (a) { return [a, d.getElementById(decodeURIComponent(a.hash.slice(1)))]; }).filter(function (x) { return x[1]; });
+      toc.addEventListener('click', function (e) { if (e.target.closest('ol a')) toc.querySelector('details').open = false; });
+    }
+    function tick() {
+      due = 0; var y = Math.max(0, scrollY), down = y > last; if (down !== tick.down) { turn = last; tick.down = down; } last = y;
+      if (down && y > 260 && y - turn > 36) root.classList.add('head-off'); else if (!down && turn - y > 24 || y < 120) root.classList.remove('head-off');
+      if (now) {
+        var r = prose.getBoundingClientRect(), on = null; toc.style.setProperty('--read', Math.min(1, Math.max(0, (innerHeight * .4 - r.top) / r.height)).toFixed(3));
+        heads.forEach(function (h) { if (h[1].getBoundingClientRect().top < 170) on = h; }); var t = on ? on[0].textContent : ''; if (now.textContent !== t) now.textContent = t;
+      }
+    }
+    addEventListener('scroll', function () { if (!due) due = requestAnimationFrame(tick); }, { passive: true }); tick();
+
+    /* the two buttons below: not over the keyboard, not over a form */
+    var typing = false, forms = new Set(), bar = function () { root.classList.toggle('bar-off', typing || forms.size > 0); };
+    d.addEventListener('focusin', function (e) { typing = e.target.matches('input:not([type=checkbox],[type=radio]),textarea'); bar(); });
+    d.addEventListener('focusout', function () { typing = false; setTimeout(bar, 80); });
+    var ob = new IntersectionObserver(function (es) { es.forEach(function (x) { forms[x.isIntersecting ? 'add' : 'delete'](x.target); }); bar(); }, { rootMargin: '-55% 0px -20% 0px' });
+    $('.lead-form').forEach(function (f) { if (!f.closest('dialog')) ob.observe(f); });
+
+    /* filter: how many choices are on; a tap outside folds it */
+    var side = d.querySelector('.list .side'), box = side && side.querySelector('details');
+    if (box) {
+      var n = d.createElement('span'), count = function () { var c = side.querySelectorAll('input:checked').length; n.textContent = c; n.hidden = !c; }; n.className = 'side-n'; box.querySelector('summary').firstChild.after(n); side.addEventListener('change', count); count();
+      d.addEventListener('click', function (e) { if (box.open && !side.contains(e.target)) box.open = false; });
+    }
+
+    /* rows that slide */
+    $('.vids.three,.vids.four,.h-pod .eps,.strip,.gal').forEach(function (r) {
+      if (r.children.length < 2 || r.scrollWidth < r.clientWidth + 20) return;
+      var p = d.createElement('i'); p.className = 'm-prog'; p.setAttribute('aria-hidden', 'true'); p.style.setProperty('--n', r.children.length); r.after(p);
+      r.addEventListener('scroll', function () { p.style.setProperty('--at', Math.min(1, Math.abs(r.scrollLeft) / (r.scrollWidth - r.clientWidth)).toFixed(3)); }, { passive: true });
+    });
+  })();
 })();

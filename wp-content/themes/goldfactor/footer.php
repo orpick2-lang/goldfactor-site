@@ -9,14 +9,14 @@ $form  = is_front_page() || is_tax( 'seniorliving' ) || is_singular( 'nursing' )
 	<div class="wrap">
 		<div class="foot-cols">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><img src="<?php echo esc_url( GF_URI . '/assets/img/logo-light.png' ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" loading="lazy" width="150" height="101"></a>
-			<div><strong><?php echo esc_html( gf( 'foot_t1' ) ); ?></strong><ul><?php gf_menu_plain( 'footer_pages' ); ?></ul></div>
-			<div><strong><?php echo esc_html( gf( 'foot_t2' ) ); ?></strong><ul><?php gf_menu_plain( 'footer_about' ); ?></ul>
+			<div><details class="ff" open data-mobile-closed><summary><?php echo esc_html( gf( 'foot_t1' ) ); ?><?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ul><?php gf_menu_plain( 'footer_pages' ); ?></ul></details></div>
+			<div><details class="ff" open data-mobile-closed><summary><?php echo esc_html( gf( 'foot_t2' ) ); ?><?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ul><?php gf_menu_plain( 'footer_about' ); ?></ul></details>
 				<strong><?php echo esc_html( gf( 'foot_pillow' ) ); ?></strong><?php echo gf_btn( gf( 'foot_pbtn' ), gf( 'foot_purl' ) ); // phpcs:ignore ?></div>
-			<div><strong><?php echo esc_html( gf( 'foot_t3' ) ); ?></strong><ul><?php
+			<div><details class="ff" open data-mobile-closed><summary><?php echo esc_html( gf( 'foot_t3' ) ); ?><?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ul><?php
 			foreach ( gf_rows( 'social' ) as $s ) {
 				echo '<li><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['label'] ) . '</a></li>';
 			}
-			?></ul></div>
+			?></ul></details></div>
 		</div>
 		<p class="copy"><?php echo esc_html( gf( 'copyright' ) ); ?></p>
 	</div>

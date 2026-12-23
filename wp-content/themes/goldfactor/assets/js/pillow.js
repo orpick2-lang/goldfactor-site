@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var d = document, main = d.getElementById('main'), box = d.getElementById('p-q'), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var ENGINE = main.dataset.engine, KEY = 'gf-pillow', A = {}, at = 1, warned = false, busy = false;
+  var ENGINE = main.dataset.engine, KEY = 'gf-pillow', A = {}, at = 1, warned = false, busy = false, mine = d.getElementById('p-mine'), veil = d.querySelector('.p-veil');
 
   /* ---- who it is for: [title, gender, "for my ...", "your ..."] ---- */
   var REL = {
@@ -20,8 +20,8 @@
 
   /* ---- the questions: t title, o options [value, label, drawing], m many, w ask about a single choice, e value when skipped ---- */
   var Q = {
-    1: function () { return { t: 'אני מתעניין עבור', o: [['relative', 'עבור אדם קרוב', 'pair'], ['myself', 'עבורי', 'man']], bare: 1 }; },
-    3: function () { return { t: 'אני מתעניין עבור', o: Object.keys(REL).map(function (k) { return [k, REL[k][0]]; }), words: 1 }; },
+    1: function () { return { t: 'אני מתעניין עבור', o: [['relative', 'עבור אדם קרוב', '@relative'], ['myself', 'עבורי', '@myself']], bare: 1 }; },
+    3: function () { return { t: 'אני מתעניין עבור', o: Object.keys(REL).map(function (k, i) { return [k, REL[k][0], k === 'other' ? 'heart' : '~' + i]; }), faces: 1 }; },
     4: function () { return { t: 'נעים להכיר, את.ה', s: '(בחר.י אחת מהאפשרויות)', o: self() ? [['male', 'גבר', 'man'], ['female', 'אישה', 'woman']] : [['male', 'אני גבר', 'man'], ['female', 'אני אישה', 'woman']] }; },
     5: function () {
       var a = self();
@@ -64,8 +64,8 @@
         [['outside', 'טיול בחוץ', 'tree'], ['enrichment', 'הפעלות תרבות', 'note'], ['exercise', 'פעילות גופנית', 'walk'], ['rest', 'מנוחה', 'cup']],
         [['personal', a ? 'עיסוקים אישיים' : 'עיתון, ספר', 'book'], ['enrichment', 'תרבות והרצאות', 'note'], ['exercise', 'פעילות גופנית', 'walk'], ['friends', a ? 'חברים וקהילה' : 'פנאי חברתי', 'people']]) };
     },
-    20: function () { return { t: 'סביבה מועדפת ' + by('לבית אבות', 'לדיור תומך', 'לדיור מוגן'), s: '', done: 'כל הנתונים נקלטו בהצלחה!', more: 'עכשיו רק נשאר לבחור במתקני הדיור למיקוד הצעות בהתאמה אישית', o: [['urban', 'עירונית', 'city'], ['viilage', 'כפרית', 'tree']] }; },
-    21: function () { return { t: 'סגנון מלונאי', m: 1, w: 1, e: 'modern', o: [['luxury', 'יוקרתי', 'gem'], ['modern', 'מודרני', 'city'], ['boutique', 'בוטיק', 'key'], ['modest', 'ביתי', 'house']] }; },
+    20: function () { return { t: 'סביבה מועדפת ' + by('לבית אבות', 'לדיור תומך', 'לדיור מוגן'), s: '', done: 'כל הנתונים נקלטו בהצלחה!', more: 'עכשיו רק נשאר לבחור במתקני הדיור למיקוד הצעות בהתאמה אישית', o: [['urban', 'עירונית', '@urban'], ['viilage', 'כפרית', '@viilage']] }; },
+    21: function () { return { t: 'סגנון מלונאי', m: 1, w: 1, e: 'modern', o: [['luxury', 'יוקרתי', '@luxury'], ['modern', 'מודרני', '@modern'], ['boutique', 'בוטיק', '@boutique'], ['modest', 'ביתי', '@modest']] }; },
     22: function () {
       return { t: by('הרכב חדר אפשרי', 'דירה שתתאים ל' + rel()[3], 'דירה שתתאים ' + (self() ? 'לי' : 'ל' + rel()[3])).replace(self() ? /ל\S*קרובך$/ : /$^/, 'לי'), m: 1, w: 1, e: 'for_one', o: by(
         [['for_one', 'חדר פרטי', '=1'], ['for_two', 'חדר לשני אנשים', '=2'], ['for_three', 'חדר לשלושה אנשים', '=3'], ['cost_effective', 'לא עקרוני, בהתאם לעלות', 'coins']],
@@ -95,6 +95,8 @@
   };
   function art(n) {
     if (!n) return '';
+    if (n[0] === '@') return '<span class="p-ph ph-' + n.slice(1) + '"></span>';
+    if (n[0] === '~') return '<span class="p-face" style="--x:' + n.slice(1) % 6 + ';--y:' + (n.slice(1) / 6 | 0) + '"></span>';
     if (n[0] === '=') return '<b class="p-num" dir="auto">' + n.slice(1) + '</b>';
     if (n[0] === '#') { for (var s = '', i = 0; i < 4; i++) s += '<rect x="' + (3 + i * 7) + '" y="' + (22 - i * 5) + '" width="5" height="' + (6 + i * 5) + '"' + (i < +n[1] ? ' fill="currentColor"' : '') + '/>'; return svg(s); }
     return svg(I[n]);
@@ -140,18 +142,18 @@
     d.body.classList.toggle('start', at === 1); d.body.classList.toggle('last', at === 23);
     d.querySelector('.p-intro').hidden = at !== 1; d.querySelector('.p-way').hidden = at === 1; d.getElementById('p-again').hidden = at === 1;
     d.getElementById('p-at').textContent = i + 1; d.getElementById('p-all').textContent = w.length;
-    var part = i / (w.length - 1); d.querySelector('.p-v').style.strokeDashoffset = 100 - part * 100; d.querySelector('.p-line i').style.scale = Math.max(part, .02) + ' 1';
+    var part = i / (w.length - 1); d.querySelector('.p-v').style.strokeDashoffset = 100 - part * 100; d.getElementById('p-at2').textContent = i + 1; d.getElementById('p-all2').textContent = w.length; d.querySelector('.p-bar').hidden = at === 1; d.querySelector('.p-line i').style.scale = Math.max(part, .02) + ' 1';
     var l = d.getElementById('p-list'); l.textContent = '';
     w.slice(0, top).forEach(function (n) {
       var a = A[n]; if (!a || !a.x) return; var li = el('li', n === at ? 'on' : ''), b = el('button'), s = el('span'), t = el('strong'); b.type = 'button';
-      s.textContent = n === 12 ? 'שם' : Q[n]().t; t.textContent = a.x; b.append(s, t); b.onclick = function () { if (!busy) go(n, w.indexOf(n) < w.indexOf(at)); }; li.append(b); l.append(li);
+      s.textContent = n === 12 ? 'שם' : Q[n]().t; t.textContent = a.x; b.append(s, t); b.onclick = function () { sheet(false); if (!busy) go(n, w.indexOf(n) < w.indexOf(at)); }; li.append(b); l.append(li);
     });
     var on = l.querySelector('.on') || l.lastElementChild; if (on) l.scrollTop = on.offsetTop - l.clientHeight / 2;
   }
 
   function draw() {
     var n = at, q = Q[n](), a = A[n], w = way(); side(); box.textContent = '';
-    var f = el('form', 'p-form' + (q.words ? ' words' : '') + (q.m ? ' many' : '')); f.noValidate = true; f.autocomplete = 'on';
+    var f = el('form', 'p-form' + (q.words ? ' words' : '') + (q.faces ? ' faces' : '') + (q.o && q.o[0][2] && q.o[0][2][0] === '@' ? ' pics' : '') + (q.m ? ' many' : '')); f.noValidate = true; f.autocomplete = 'on';
     if (q.done) { var g = el('p', 'p-done', TICK); g.append(el('strong')); g.lastChild.textContent = q.done; f.append(g); if (q.more) { var mo = el('p', 'p-more'); mo.textContent = q.more; f.append(mo); } }
     var h = el('h2', 'p-t1'); h.id = 'p-t1'; h.tabIndex = -1; h.textContent = q.t; f.append(h);
     if (q.o && hint(q)) { var s = el('p', 'p-hint'); s.textContent = q.bare ? '' : hint(q); if (s.textContent) f.append(s); }
@@ -163,9 +165,9 @@
       var set = el('div', 'p-opts n' + q.o.length); set.setAttribute('role', q.m ? 'group' : 'radiogroup'); set.setAttribute('aria-labelledby', 'p-t1');
       q.o.forEach(function (o) {
         var lab = el('label', 'p-o'), i = el('input'), pic = art(o[2]), t = el('span', 'p-l'); i.type = q.m ? 'checkbox' : 'radio'; i.name = 'q' + n; i.value = o[0]; i.checked = !!a && a.v.indexOf(o[0]) >= 0; t.textContent = o[1];
-        lab.append(i); if (pic) lab.append(el('span', 'p-i', pic)); lab.append(t); lab.insertAdjacentHTML('beforeend', TICK); set.append(lab);
+        lab.append(i); if (pic) lab.append(/^<span/.test(pic) ? el('div', '', pic).firstChild : el('span', 'p-i', pic)); lab.append(t); lab.insertAdjacentHTML('beforeend', TICK); set.append(lab);
         if (!q.m) { // choosing is enough to go on; the arrow keys only move between the options
-          lab.addEventListener('click', function (e) { if (e.target !== i && e.detail && !busy) { i.checked = true; e.preventDefault(); busy = true; setTimeout(function () { busy = false; take(); }, still ? 0 : 340); } });
+          lab.addEventListener('click', function (e) { if (e.target !== i && e.detail && !busy) { i.checked = true; e.preventDefault(); busy = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} setTimeout(function () { busy = false; take(); }, still ? 0 : 340); } });
           i.addEventListener('change', function () { ok.hidden = false; });
         } else i.addEventListener('change', function () { var c = f.querySelector('.p-one'); if (c) { c.remove(); ok.hidden = false; } });
       });
@@ -214,13 +216,24 @@
         .catch(function () { ok.disabled = false; ok.textContent = 'שלח'; er.textContent = 'השליחה לא הצליחה. אפשר לנסות שוב, או להתקשר אלינו'; });
     }
   }
+  /* phones: the answers so far, in a sheet from below */
+  function sheet(open) {
+    if (open === d.body.classList.contains('sheet')) return;
+    d.body.classList.toggle('sheet', open); mine.setAttribute('aria-expanded', open); veil.hidden = !open; d.querySelector('.p-stage').inert = open;
+    if (open) { side(); d.querySelector('.p-x').focus({ preventScroll: true }); } else mine.focus({ preventScroll: true });
+  }
   function field(label, name, type, auto) {
     var l = el('label', 'p-f'), s = el('span'), i = el('input'); s.textContent = label; i.name = name; i.type = type; i.autocomplete = auto; if (type !== 'text') i.dir = 'ltr'; l.append(s, i); return l;
   }
 
   /* ---- start ---- */
   var ask = d.getElementById('p-ask');
-  d.getElementById('p-again').onclick = function () { ask.showModal(); };
+  d.querySelectorAll('[data-again]').forEach(function (b) { b.onclick = function () { sheet(false); ask.showModal(); }; });
+  mine.onclick = function () { sheet(true); }; veil.onclick = d.querySelector('.p-x').onclick = function () { sheet(false); };
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') sheet(false); });
+  var pull = 0, way0 = d.querySelector('.p-way'); // the sheet closes with a pull down
+  way0.addEventListener('touchstart', function (e) { pull = e.target.closest('ol') && d.getElementById('p-list').scrollTop > 0 ? 0 : e.touches[0].clientY; }, { passive: true });
+  way0.addEventListener('touchend', function (e) { if (pull && e.changedTouches[0].clientY - pull > 70) sheet(false); }, { passive: true });
   ask.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ask) return; ask.close(); if (b && b.value === 'yes') { A = {}; warned = false; send('ajaxhome.php', {}); go(1, true); } });
   addEventListener('popstate', function () { var n = +location.hash.slice(1) || 1, w = way(), i = w.indexOf(n); if (i >= 0 && i <= reach()) go(n, i < w.indexOf(at), true); });
   try { var s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && s.A && Object.keys(s.A).length) { A = s.A; warned = s.w; at = way().indexOf(s.at) >= 0 ? s.at : 1; } } catch (e) {}
