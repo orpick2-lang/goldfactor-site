@@ -274,29 +274,6 @@
     b.addEventListener('click', function () { var r = d.getElementById(b.getAttribute('aria-controls')), c = r.firstElementChild; r.scrollBy({ left: -b.dataset.rail * (c.offsetWidth + 24) * 2, behavior: still.matches ? 'auto' : 'smooth' }); });
   });
 
-  /* services: the frame shows the service you point at; until you do, it follows the scroll */
-  (function () {
-    var box = d.querySelector('.svx'); if (!box || !matchMedia('(min-width: 981px)').matches) return;
-    var all = [].slice.call(box.children), cur = 0, hand = false, due = 0;
-    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); all.forEach(function (a) { a.querySelector('img').loading = 'eager'; }); } }, { rootMargin: '1200px' }).observe(box);
-    function show(i) {
-      if (i === cur) return;
-      all.forEach(function (a, k) { a.classList.toggle('was', k === cur); a.classList.toggle('on', k === i); });
-      cur = i;
-    }
-    box.addEventListener('pointerover', function (e) { var a = e.target.closest('a'); if (a && e.pointerType === 'mouse') { hand = true; if (!e.target.closest('.ph')) show(all.indexOf(a)); } });
-    box.addEventListener('pointermove', function (e) { var r = box.getBoundingClientRect(); box.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 2 - 1).toFixed(2)); box.style.setProperty('--my', ((e.clientY - r.top) / r.height * 2 - 1).toFixed(2)); });
-    box.addEventListener('pointerleave', function () { hand = false; });
-    all.forEach(function (a, i) { a.addEventListener('focus', function () { hand = true; show(i); }); a.addEventListener('blur', function () { hand = false; }); });
-    addEventListener('scroll', function () {
-      if (due || hand) return;
-      due = requestAnimationFrame(function () {
-        due = 0; var r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-        show(Math.max(0, Math.min(all.length - 1, Math.floor((innerHeight * .5 - r.top) / r.height * all.length))));
-      });
-    }, { passive: true });
-  })();
-
   /* where each card stands in its rail */
   $('.rail').forEach(function (r) {
     var due = 0;
@@ -426,5 +403,20 @@
       var a = e.target.closest('a[data-ep]'); if (!a || !d.querySelector('.scr [data-ep="' + a.dataset.ep + '"]')) return;
       d.querySelectorAll('.h-pod [data-ep]').forEach(function (x) { x.classList.toggle('on', x.dataset.ep === a.dataset.ep); });
     });
+  });
+
+  /* A home's card: more photos, fetched only when someone reaches for them. */
+  var AR = function (x) { return '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + x + '"/></svg>'; };
+  $('.hm-p[data-pics]').forEach(function (p) {
+    var r = p.firstElementChild, n = p.dataset.pics.split(' '), dots = d.createElement('div'), at = 0, ready = false, link = p.parentNode.querySelector('a');
+    dots.className = 'hm-d'; dots.innerHTML = '<i class="on"></i>' + n.map(function () { return '<i></i>'; }).join(''); p.append(dots); p.classList.add('many');
+    var b = [['pv', 'התמונה הקודמת', 'M3 3l8 8-8 8'], ['nx', 'התמונה הבאה', 'M11 3l-8 8 8 8']].map(function (x, k) {
+      var e = d.createElement('button'); e.type = 'button'; e.className = 'hm-n ' + x[0]; e.setAttribute('aria-label', x[1]); e.innerHTML = AR(x[2]); e.disabled = !k;
+      e.addEventListener('click', function () { fill(); r.scrollTo({ left: -(at + (k ? 1 : -1)) * r.clientWidth, behavior: still.matches ? 'auto' : 'smooth' }); }); p.append(e); return e;
+    });
+    function fill() { if (ready) return; ready = true; n.forEach(function (u) { var i = new Image(); i.alt = ''; i.decoding = 'async'; i.src = u; r.append(i); }); }
+    p.addEventListener('pointerenter', fill); p.addEventListener('touchstart', fill, { passive: true }); b[1].addEventListener('focus', fill);
+    r.addEventListener('click', function () { link.click(); });
+    r.addEventListener('scroll', function () { var i = Math.round(-r.scrollLeft / r.clientWidth); if (i === at || i < 0) return; at = i; b[0].disabled = !i; b[1].disabled = i === n.length; [].forEach.call(dots.children, function (x, k) { x.classList.toggle('on', k === i); }); }, { passive: true });
   });
 })();
