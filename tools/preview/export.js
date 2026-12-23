@@ -9,6 +9,7 @@ const CARE=['assisted-living','nursing-home','memory-care'],AREA=JSON.parse(fs.r
 for(const c of CARE)for(const a of AREA)P[R+'?care='+c+'&area[]='+a]='f-'+c+'-'+a+'.html';
 const V=Date.now().toString(36);const RD={},QK=y=>{const c=y.searchParams.get('care')||'',a=[...y.searchParams].filter(e=>/^area/.test(e[0])).map(e=>e[1]);return c||a.length?'?care='+c+(a.length?'&area[]='+a.join('&area[]='):''):''},off={},files={};let n=0;
 const asset=async u=>{const p=decodeURI(new URL(u).pathname);if(!files[p]){const r=await fetch(u);if(!r.ok)throw Error(u);let out;if(p.includes('/themes/')){out='a'+V+'/'+p.split('/assets/')[1]}const buf=Buffer.from(await r.arrayBuffer());if(!out)out='img/'+require('crypto').createHash('sha1').update(buf).digest('hex').slice(0,10)+path.extname(p);fs.mkdirSync(path.dirname(O+'/'+out),{recursive:true});fs.writeFileSync(O+'/'+out,buf);files[p]=out}return files[p]};
+const CSSIMG=async()=>{const T='/home/claude/goldfactor-site/wp-content/themes/goldfactor/assets/';for(const f of fs.readdirSync(T+'css'))for(const m of fs.readFileSync(T+'css/'+f,'utf8').matchAll(/url\(\.\.\/(img\/[^)"']+)\)/g)){const o=O+'/a'+V+'/'+m[1];if(!fs.existsSync(o)){fs.mkdirSync(path.dirname(o),{recursive:true});fs.copyFileSync(T+m[1],o)}}};
 const done=new Set(Object.keys(P).filter(k=>Object.keys(P).some(j=>j!==k&&P[j]===P[k]&&(P[k]==='luxcare.html'||P[k]==='memory-care.html')&&!/^\/(luxcare|seniorliving\/memory-care)\/$/.test(k))));(async()=>{for(;;){const todo=Object.entries(P).filter(([u])=>!done.has(u));if(!todo.length)break;for(const [u,f] of todo){done.add(u);let h=await(async()=>{const r=await fetch(B+encodeURI(u));if(!r.ok){console.log('HTTP',r.status,u);delete P[u];return ''}return r.text()})();if(!h)continue;
  for(const m of h.match(/http:\/\/127\.0\.0\.1:8088\/[^"'\s?#]*\/page\/\d+\//g)||[]){const k=decodeURI(new URL(m).pathname);if(!P[k])P[k]=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/\//g,'-')+'.html'}
  h=h.replace(/<(?:meta (?:property|name)="(?:og:|twitter:)|link rel="(?:canonical|icon|apple-touch-icon))[^>]*>/g,t=>t.replace(/http:\/\/127\.0\.0\.1:8088/g,'https://goldfactor.co.il'));
@@ -37,4 +38,4 @@ addEventListener('submit',e=>{e.preventDefault();e.stopImmediatePropagation();co
  location.href=!c&&!a.length?'rating.html':!a.length?c+'.html':c?'f-'+c+'-'+a[0]+'.html':a[0]+'.html'},true);
 }
 `);
-console.log('links with no page',off);console.log(Object.keys(P).length,'pages',Object.keys(files).length,'files');})();
+console.log('links with no page',off);await CSSIMG();console.log(Object.keys(P).length,'pages',Object.keys(files).length,'files');})();
