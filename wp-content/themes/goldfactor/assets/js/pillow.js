@@ -20,7 +20,7 @@
 
   /* ---- the questions: t title, o options [value, label, drawing], m many, w ask about a single choice, e value when skipped ---- */
   var Q = {
-    1: function () { return { t: 'אני מתעניין עבור', o: [['relative', 'עבור אדם קרוב', '@relative'], ['myself', 'עבורי', '@myself']], bare: 1 }; },
+    1: function () { return { t: 'אני מתעניין עבור', o: [['relative', 'עבור אדם קרוב', 'pair'], ['myself', 'עבורי', 'man']], bare: 1 }; },
     3: function () { return { t: 'אני מתעניין עבור', o: Object.keys(REL).map(function (k) { return [k, REL[k][0]]; }), words: 1, kin: 1 }; },
     4: function () { return { t: 'נעים להכיר, את.ה', s: '(בחר.י אחת מהאפשרויות)', o: self() ? [['male', 'גבר', 'man'], ['female', 'אישה', 'woman']] : [['male', 'אני גבר', 'man'], ['female', 'אני אישה', 'woman']] }; },
     5: function () {

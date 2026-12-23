@@ -3,7 +3,10 @@
 defined( 'ABSPATH' ) || exit;
 $pid = $args['id'];
 $url = gf_url( gf( 'pillow_url', $pid ) );
-$who = array( 'relative' => 'עבור אדם קרוב', 'myself' => 'עבורי' );
+$who = array(
+	'relative' => array( 'עבור אדם קרוב', '<circle cx="11" cy="9" r="4"/><circle cx="22" cy="11" r="3.500"/><path d="M3 27c0-7 3-10 8-10s8 3 8 10M19 19c6-3 10 1 10 8"/>' ),
+	'myself'   => array( 'עבורי', '<circle cx="16" cy="9" r="5"/><path d="M6 28c0-7 4-11 10-11s10 4 10 11"/>' ),
+);
 ?>
 <section class="h-pil">
 	<div class="pl-tx"><img class="pl-rose" src="<?php echo esc_url( GF_URI . '/assets/img/rosette.svg' ); ?>" alt="" width="500" height="500" loading="lazy">
@@ -15,7 +18,7 @@ $who = array( 'relative' => 'עבור אדם קרוב', 'myself' => 'עבורי'
 			<p class="pl-q" id="pl-q">אני מתעניין עבור</p>
 			<div class="pl-opts" role="group" aria-labelledby="pl-q">
 			<?php foreach ( $who as $k => $w ) : ?>
-				<a href="<?php echo esc_url( $url . '#for=' . $k ); ?>"><span class="pl-f f-<?php echo esc_attr( $k ); ?>"></span><span><?php echo esc_html( $w ); ?></span></a>
+				<a href="<?php echo esc_url( $url . '#for=' . $k ); ?>"><span class="pl-i"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $w[1]; // phpcs:ignore ?></svg></span><span><?php echo esc_html( $w[0] ); ?></span></a>
 			<?php endforeach; ?>
 			</div>
 		</div></div>
