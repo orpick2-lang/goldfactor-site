@@ -6,7 +6,7 @@ $svc = gf_service( $pid );
 $img = gf( 'head_image', $pid ) ? gf( 'head_image', $pid ) : ( $svc ? $svc['image'] : ( gf( 'author', $pid ) ? 0 : gf_pic_id( $pid ) ) );
 get_template_part( 'parts/page-head', null, array( 'author' => gf( 'author', $pid ), 'face' => gf( 'author_image', $pid ), 'h1' => gf( 'h1', $pid, esc_html( get_the_title() ) ), 'sub' => gf( 'sub', $pid ), 'lead' => gf( 'lead', $pid ), 'btns' => gf_rows( 'head_btns', $pid ), 'image' => $img, 'icon' => gf_topic_of( $pid ), 'scene' => gf( 'scene', $pid ), 'scene_m' => gf( 'scene_m', $pid ) ) );
 $body = apply_filters( 'the_content', get_the_content() );
-echo '<div class="flow">' . $body . '</div>'; // phpcs:ignore
+echo '<div class="flow' . ( gf( 'skin', $pid ) ? ' f-' . sanitize_key( gf( 'skin', $pid ) ) : '' ) . '">' . $body . '</div>'; // phpcs:ignore
 if ( ! gf( 'no_form', $pid ) && false === strpos( $body, 'lead-form' ) ) {
 	gf_form( 'fi', array( 'id' => 'form', 'class' => 'mist' ) );
 }

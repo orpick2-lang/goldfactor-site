@@ -42,6 +42,17 @@ add_filter( 'render_block_core/embed', function ( $html, $b ) {
 	return '<figure class="gx-vid' . ( $pic ? ' upright' : '' ) . '">' . gf_video( $u, $pic, $cap ? wp_strip_all_tags( $cap ) : get_the_title(), 'wide16' ) . ( $cap ? '<figcaption>' . wp_kses_post( $cap ) . '</figcaption>' : '' ) . '</figure>';
 }, 10, 2 );
 
+/** A group of cards with the class gx-slide is a row that slides, with arrows. YouTube links in it open on the page. */
+add_filter( 'render_block_core/group', function ( $html, $b ) {
+	if ( empty( $b['attrs']['className'] ) || ! preg_match( '~\bgx-slide\b~', $b['attrs']['className'] ) ) {
+		return $html;
+	}
+	$html = preg_replace_callback( '~<a ([^>]*href="([^"]*youtube\.com/watch[^"]*)")~', function ( $m ) {
+		return '<a data-pop data-yt="' . esc_attr( gf_yt_id( $m[2] ) ) . '" ' . $m[1];
+	}, $html );
+	return '<div class="slide" data-slide>' . preg_replace( '~^\s*<div ~', '<div tabindex="0" ', $html, 1 ) . '<button class="s-go" type="button" data-go="-1" aria-label="הקודם">' . gf_icon( 'next' ) . '</button><button class="s-go" type="button" data-go="1" aria-label="הבא">' . gf_icon( 'prev' ) . '</button><div class="s-dots" aria-hidden="true"></div></div>';
+}, 10, 2 );
+
 /** A table with the class gx-chart (name | percent) is drawn as bars. The numbers are edited in the table itself. */
 function gf_chart( $html ) {
 	preg_match_all( '~<tr>\s*<td[^>]*>(.*?)</td>\s*<td[^>]*>(.*?)</td>~s', $html, $m, PREG_SET_ORDER );

@@ -131,6 +131,7 @@ function gf_groups() {
 			'head_image' => gf_f( 'image', 'תמונה', array( 'help' => 'ריק = התמונה הראשית.' ) ),
 			'scene'      => gf_f( 'image', 'תמונת רקע רחבה בראש העמוד', array( 'help' => 'משתלבת בכהה. האדם בצד שמאל של התמונה.' ) ),
 			'scene_m'    => gf_f( 'image', 'תמונת רקע למובייל (לגובה)' ),
+			'skin'       => gf_f( 'select', 'עיצוב מיוחד', array( 'options' => array( '' => 'רגיל', 'bio' => 'עמוד אישי (מריה כץ)' ) ) ),
 			'icon'       => gf_f( 'select', 'סמל, כשאין תמונה', array( 'options' => array( '' => 'אוטומטי, לפי שם העמוד', 'house' => 'בית', 'guide' => 'מדריך', 'scales' => 'השוואה', 'coins' => 'מימון ומחירים', 'paper' => 'מסמכים', 'medical' => 'רפואה', 'mind' => 'דמנציה', 'people' => 'משפחה', 'shield' => 'הגנה', 'gem' => 'פרימיום', 'city' => 'דיור מוגן', 'talk' => 'שיחה', 'move' => 'מעבר', 'pin' => 'ביקור', 'month' => 'לוח זמנים', 'screen' => 'טכנולוגיה', 'heart' => 'לב', 'cup' => 'אוכל', 'bell' => 'שירות' ) ) ),
 			'layout'     => gf_f( 'select', 'מבנה', array( 'options' => array( 'read' => 'מאמר, עם תוכן עניינים', 'flow' => 'עמוד שירות, אזורים ברוחב מלא', 'praise' => 'עמוד המלצות' ) ) ),
 			'no_form'    => gf_f( 'checkbox', 'בלי טופס בסוף העמוד' ),

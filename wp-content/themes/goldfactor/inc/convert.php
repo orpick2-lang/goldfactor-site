@@ -1469,6 +1469,36 @@ function gf_convert_emblems( $html ) {
 	}, $html, -1, $n, PREG_OFFSET_CAPTURE );
 }
 
+/** Maria Katz's page: names for its areas, and the press slider with its four pictures (they were inside the old code). */
+function gf_convert_bio( $html ) {
+	$names = array( 'מה עשיתי ב-17' => 'bio-17', 'מהשטח, לאקדמיה' => 'bio-do', 'LUX CARE [-–]' => 'bio-lux gx-dark', 'מדריך ופודקאסט' => 'bio-doors', 'מריה כץ בתקשורת' => 'bio-media', 'מה זה גולד פקטור' => 'bio-gf', 'איך אני יודעת' => 'bio-res', 'מה כולל הליווי' => 'bio-side' );
+	$parts = preg_split( '~(?=<!-- wp:group \{"tagName":"section")~', $html );
+	foreach ( $parts as &$p ) {
+		foreach ( $names as $k => $c ) {
+			if ( preg_match( "~<h2[^>]*>[^<]*$k~u", $p ) ) {
+				$c = false !== strpos( $c, 'gx-dark' ) ? $c : $c;
+				$p = preg_replace( '~"className":"gx( gx-mist| gx-text)*~', '"className":"gx ' . $c, $p, 1 );
+				$p = preg_replace( '~class="wp-block-group gx( gx-mist| gx-text)*~', 'class="wp-block-group gx ' . $c, $p, 1 );
+			}
+		}
+	}
+	unset( $p );
+	$html = implode( '', $parts );
+	$html = preg_replace( '~<!-- wp:paragraph -->\s*<p>(<strong>העיקרון שמוביל)~u', "<!-- wp:paragraph {\"className\":\"gx-creed\"} -->\n<p class=\"gx-creed\">$1", $html );
+	$alts = array( 1 => 'אישה מבוגרת עם הליכון ולצדה אשת צוות במסדרון של מסגרת סיעודית', 'מריה כץ מתראיינת בתוכנית הדו״ח היומי ברשת 13', 'מריה כץ באולפן לילה TALK ברשת 13', 'אברהם אלון, דייר בדיור מוגן, בתצלום מתוך כתבת ynet' );
+	$at   = strpos( $html, 'id="maria-media"' );
+	$rest = substr( $html, $at );
+	$n    = 0;
+	$rest = preg_replace( '~gx-grid gx-cards gx-2~', 'gx-grid gx-cards gx-slide', $rest, 2 );
+	$end  = strpos( $rest, '</section>' );
+	$in   = preg_replace_callback( '~(<div class="wp-block-group gx-card">)~', function ( $m ) use ( &$n, $alts ) {
+		$n++;
+		return isset( $alts[ $n ] ) ? $m[1] . "<!-- wp:image {\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"" . esc_url( GF_URI . "/assets/img/maria-media-$n.webp" ) . '" alt="' . esc_attr( $alts[ $n ] ) . "\"/></figure>\n<!-- /wp:image -->\n\n" : $m[1];
+	}, substr( $rest, 0, $end ) );
+	$in   = preg_replace( '~<!-- wp:paragraph -->\s*<p>(תמונת אילוסטרציה|צילום:[^<]*)</p>~u', "<!-- wp:paragraph {\"className\":\"gx-credit\"} -->\n<p class=\"gx-credit\">$1</p>", $in );
+	return substr( $html, 0, $at ) . $in . substr( $rest, $end );
+}
+
 /** The price charts were pictures. The same numbers, as tables that draw themselves (class gx-chart). */
 function gf_convert_charts( $html ) {
 	$sets = array(
@@ -1541,12 +1571,18 @@ function gf_convert( $id ) {
 	if ( ! $r ) {
 		return null;
 	}
-	gf_convert_save( $id, gf_convert_charts( gf_convert_emblems( $r['body'] ) ) );
+	$body = gf_convert_charts( gf_convert_emblems( $r['body'] ) );
+	$bio  = false !== strpos( $body, 'id="maria-media"' );
+	gf_convert_save( $id, $bio ? gf_convert_bio( $body ) : $body );
+	update_post_meta( $id, 'gf_skin', $bio ? 'bio' : '' );
 	$h = $r['head'];
 	if ( $h['img'] && gf_dull_pic( is_numeric( $h['img'] ) ? wp_get_attachment_url( $h['img'] ) : $h['img'] ) ) {
 		$h['img'] = 0;
 	}
 	list( $scene, $scene_m ) = gf_convert_scene( $id );
+	if ( $bio && is_numeric( $h['img'] ) ) { // Her own picture melts into the head.
+		$scene = (int) $h['img'];
+	}
 	update_post_meta( $id, 'gf_scene', $scene );
 	update_post_meta( $id, 'gf_scene_m', $scene_m );
 	update_post_meta( $id, 'gf_layout', $r['layout'] );

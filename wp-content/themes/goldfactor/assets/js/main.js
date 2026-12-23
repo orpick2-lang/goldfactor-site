@@ -106,7 +106,7 @@
 
   /* a row that slides: arrows, marks */
   document.querySelectorAll('[data-slide]').forEach(function (b) {
-    var r = b.querySelector('ul'), go = b.querySelectorAll('.s-go'), d = b.querySelector('.s-dots'), n = 0;
+    var r = b.querySelector('ul,.gx-slide'), go = b.querySelectorAll('.s-go'), d = b.querySelector('.s-dots'), n = 0;
     var step = function () { return r.children.length > 1 ? Math.abs(r.children[1].offsetLeft - r.children[0].offsetLeft) : r.clientWidth; };
     var mark = function () {
       var max = r.scrollWidth - r.clientWidth, x = Math.abs(r.scrollLeft), c = Math.round(max / step()) + 1;
