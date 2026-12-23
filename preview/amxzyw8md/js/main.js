@@ -119,7 +119,7 @@
   if (small.matches) $('[data-clamp-phone]').forEach(function (el) { if (el.textContent.length > 150) more(el, 'clamp3'); });
 
   /* pictures inside pages open large */
-  $('.gx-gal img, .gx-quotes img, .pr-c > img, .prose .wp-block-image:not(.gx-ico) img').forEach(function (i) {
+  $('.gx-gal img, .gx-quotes img, .pr-c > img, .prose .wp-block-image:not(.gx-ico,.gx-emb) img').forEach(function (i) {
     if (i.closest('a')) return;
     var a = d.createElement('a'), set = (i.getAttribute('srcset') || '').split(/,\s+/).map(function (x) { return x.trim().split(' '); }).sort(function (x, y) { return parseInt(y[1]) - parseInt(x[1]); });
     a.href = set[0] && set[0][0] ? set[0][0] : i.src; a.dataset.pic = ''; a.setAttribute('aria-label', i.alt || 'תמונה, הגדלה'); i.replaceWith(a); a.append(i);
