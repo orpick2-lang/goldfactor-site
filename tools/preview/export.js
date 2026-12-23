@@ -13,6 +13,7 @@ const CSSIMG=async()=>{const T='/home/claude/goldfactor-site/wp-content/themes/g
 const done=new Set(Object.keys(P).filter(k=>Object.keys(P).some(j=>j!==k&&P[j]===P[k]&&(P[k]==='luxcare.html'||P[k]==='memory-care.html')&&!/^\/(luxcare|seniorliving\/memory-care)\/$/.test(k))));(async()=>{for(;;){const todo=Object.entries(P).filter(([u])=>!done.has(u));if(!todo.length)break;for(const [u,f] of todo){done.add(u);let h=await(async()=>{const r=await fetch(B+encodeURI(u));if(!r.ok){console.log('HTTP',r.status,u);delete P[u];return ''}return r.text()})();if(!h)continue;
  for(const m of h.match(/http:\/\/127\.0\.0\.1:8088\/[^"'\s?#]*\/page\/\d+\//g)||[]){const k=decodeURI(new URL(m).pathname);if(!P[k])P[k]=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/\//g,'-')+'.html'}
  h=h.replace(/<(?:meta (?:property|name)="(?:og:|twitter:)|link rel="(?:canonical|icon|apple-touch-icon))[^>]*>/g,t=>t.replace(/http:\/\/127\.0\.0\.1:8088/g,'https://goldfactor.co.il'));
+ h=h.replace(/--m:url\(a[a-z0-9]+\//g,'--m:url(../');
  h=h.replace(/data-src="[^"]*gf-find=1"/,'data-src="find.json"');
  h=h.replace(/<img\b[^>]*>/g,t=>/src="http:\/\/127/.test(t)?t.replace(/ (srcset|sizes)="[^"]*"/g,''):t);
  h=h.replace(/<script type="speculationrules">[\s\S]*?<\/script>/g,'').replace(/<link rel="(alternate|https:\/\/api\.w\.org\/|EditURI)"[^>]*>/g,'').replace(/<link rel="alternate"[^>]*>/g,'').replace(/<style id="(global-styles|wp-img)[\s\S]*?<\/style>/g,'');
@@ -26,7 +27,7 @@ const done=new Set(Object.keys(P).filter(k=>Object.keys(P).some(j=>j!==k&&P[j]==
  h=h.replace(/(<body[^>]*>)/,'$1\n<p style="margin:0;padding:8px 16px;background:#E0BC78;color:#14161B;text-align:center;font-size:16px;font-weight:600">תצוגה מקדימה, לא האתר הרשמי</p>').replace(/<p>https:\/\/www\.youtube\.com\/watch\?v=mhsvLPhM2o0<\/p>/,'<p><a href="https://www.youtube.com/watch?v=mhsvLPhM2o0">איך תבחרו בית אבות סיעודי מתאים ב 7 שלבים</a></p>').replace(/(preview\.js)(?=")/g,'$1?v='+V);
  if(/127\.0\.0\.1/.test(h)){console.log('left',f,(h.match(/.{40}127\.0\.0\.1.{60}/g)||[]).slice(0,2));h=h.replace(/http:\/\/127\.0\.0\.1:8088/g,'')}
  for(const m of h.matchAll(/data-off[^>]*>([^<]{0,40})/g))off[m[1]]=(off[m[1]]||0)+1;
- fs.writeFileSync(O+'/'+f,h)}}
+ h=h.replace(/--m:url\(a[a-z0-9]+\//g,'--m:url(../');fs.writeFileSync(O+'/'+f,h)}}
 await asset(B+'/wp-content/themes/goldfactor/assets/js/lenis.min.js');await asset(B+'/wp-content/themes/goldfactor/assets/fonts/assistant-latin-wght-normal.woff2');
 fs.writeFileSync(O+'/preview.js',`/* Preview only: what the static copy can't do for real. */
 {
