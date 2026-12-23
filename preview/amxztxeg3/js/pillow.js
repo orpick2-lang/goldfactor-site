@@ -224,6 +224,8 @@
   ask.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b && e.target !== ask) return; ask.close(); if (b && b.value === 'yes') { A = {}; warned = false; send('ajaxhome.php', {}); go(1, true); } });
   addEventListener('popstate', function () { var n = +location.hash.slice(1) || 1, w = way(), i = w.indexOf(n); if (i >= 0 && i <= reach()) go(n, i < w.indexOf(at), true); });
   try { var s = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (s && s.A && Object.keys(s.A).length) { A = s.A; warned = s.w; at = way().indexOf(s.at) >= 0 ? s.at : 1; } } catch (e) {}
+  var pre = /^#for=(relative|myself)$/.exec(location.hash); // the first answer was given on the home page
+  if (pre) { if (v(1) !== pre[1]) { A = {}; warned = false; } A[1] = { v: [pre[1]], x: text(Q[1]().o, [pre[1]]) }; at = way()[1]; save(); history.replaceState({ p: 1 }, '', location.pathname + location.search); history.pushState({ p: at }, '', '#' + at); }
   if (ENGINE) way().forEach(function (n) { if (A[n] && n !== 12) report(n, Q[n]()); });
   history.replaceState({ p: at }, '', at === 1 ? location.pathname + location.search : '#' + at); draw(); d.body.classList.add('ready');
 })();
