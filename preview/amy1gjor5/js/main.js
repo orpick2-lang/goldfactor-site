@@ -452,11 +452,22 @@
       d.addEventListener('click', function (e) { if (box.open && !side.contains(e.target)) box.open = false; });
     }
 
-    /* rows that slide */
-    $('.vids.three,.vids.four,.h-pod .eps,.strip,.gal').forEach(function (r) {
-      if (r.children.length < 2 || r.scrollWidth < r.clientWidth + 20) return;
-      var p = d.createElement('i'); p.className = 'm-prog'; p.setAttribute('aria-hidden', 'true'); p.style.setProperty('--n', r.children.length); r.after(p);
-      r.addEventListener('scroll', function () { p.style.setProperty('--at', Math.min(1, Math.abs(r.scrollLeft) / (r.scrollWidth - r.clientWidth)).toFixed(3)); }, { passive: true });
+    /* rows that slide: whole cards, and what to press for the next one */
+    var arrow = function (k, t) { var e = d.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', t); e.innerHTML = '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (k > 0 ? 'M8 2L2 8l6 6' : 'M2 2l6 6-6 6') + '"/></svg>'; return e; };
+    $('.h-rev .rail,.svx,.fam-two .vids,.h-pod .eps,.h-pod .vids,.gal,.slide .pod-row,.slide .gx-slide,.gx-vids.gx-3,.gx-vids,.more-svc .svc-row').forEach(function (r) {
+      var n = r.children.length; if (n < 2 || r.scrollWidth < r.clientWidth + 20) return;
+      r.classList.add('m-rail');
+      var w = d.createElement('div'), c = d.createElement('span'), go = [arrow(-1, 'הקודם'), arrow(1, 'הבא')], at = -1;
+      var step = function () { return Math.abs(r.children[1].offsetLeft - r.children[0].offsetLeft) || r.clientWidth; }, many = n > 7;
+      w.className = 'm-nav'; w.append(go[0], c, go[1]); r.after(w);
+      if (many) c.dir = 'ltr'; else c.innerHTML = new Array(n + 1).join('<i></i>');
+      var mark = function () {
+        var max = r.scrollWidth - r.clientWidth, x = Math.abs(r.scrollLeft), i = x >= max - 4 ? n - 1 : Math.round(x / step());
+        go[0].disabled = x < 4; go[1].disabled = x >= max - 4; if (i === at) return; at = i;
+        if (many) c.textContent = (i + 1) + ' / ' + n; else [].forEach.call(c.children, function (q, k) { q.className = k === i ? 'on' : ''; });
+      };
+      go.forEach(function (g, k) { g.onclick = function () { r.scrollBy({ left: (k ? -1 : 1) * step(), behavior: still.matches ? 'auto' : 'smooth' }); }; });
+      r.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
     });
   })();
 })();
