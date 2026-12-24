@@ -23,7 +23,7 @@ $help  = function ( $c ) use ( $phone ) { // A person to talk to, at every step.
 <header class="p-top">
 	<a class="p-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img src="<?php echo esc_url( GF_URI . '/assets/img/logo-light.png' ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="112" height="75"></a>
 	<p class="p-name" dir="ltr"><strong>Pillow</strong><span>Realize Your Active Aging</span></p>
-	<div class="p-side"><?php echo $help( 'top' ); // phpcs:ignore ?><button type="button" id="p-again" data-again hidden>התחל מחדש</button></div>
+	<div class="p-side"><?php echo $help( 'top' ); // phpcs:ignore ?><button type="button" id="p-again" class="p-new" data-again hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 3.500v5h5"/></svg>התחל מחדש</button></div>
 </header>
 <main id="main" class="p-main" data-engine="<?php echo esc_attr( gf( 'pillow_engine' ) ); ?>">
 	<aside class="p-aside">
@@ -38,7 +38,7 @@ $help  = function ( $c ) use ( $phone ) { // A person to talk to, at every step.
 			<div class="p-wh"><h2 id="p-wt">הבחירות שלך</h2><button type="button" class="p-x" aria-label="סגירה"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button></div>
 			<ol id="p-list"></ol>
 			<?php echo $help( 'low' ); // phpcs:ignore ?>
-			<button type="button" class="p-re" data-again>התחל מחדש</button>
+			<button type="button" class="p-re p-new" data-again><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.600-5.900L4 8.500M4 3.500v5h5"/></svg>התחל מחדש</button>
 		</div>
 	</aside>
 	<section class="p-stage" aria-live="polite"><div class="p-bar" hidden><p><b id="p-at2">1</b> מתוך <span id="p-all2">20</span></p><button type="button" id="p-mine" aria-expanded="false">הבחירות שלך<svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 6.500 6 2l4.500 4.500"/></svg></button><div class="p-line" aria-hidden="true"><i></i></div></div><div id="p-q"><noscript><a class="btn btn-main" href="<?php echo esc_url( home_url( '/pillow/' ) ); ?>">Pillow Booking</a></noscript></div><p class="p-tail"><?php echo esc_html( gf( 'pillow_h2' ) ); ?></p></section>
