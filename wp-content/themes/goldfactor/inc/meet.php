@@ -29,5 +29,9 @@ add_filter( 'render_block_core/group', function ( $html, $b ) {
 			$films .= '<figure class="gx-vid">' . gf_video( $u, 0, $n, 'wide16' ) . ( $n ? '<figcaption>' . esc_html( $n ) . '</figcaption>' : '' ) . '</figure>';
 		}
 	}
-	return '<section class="wp-block-group gx meet"><div class="meet-a">' . render_block( $in[1] ) . '</div><div class="meet-f"><h3>ראיונות עם מריה כץ</h3><div class="gx-vids">' . $films . '</div></div></section>';
+	$front = (int) get_option( 'page_on_front' );
+	$maria = gf( 'maria_image', $front ) ? gf_img( gf( 'maria_image', $front ), 'full', array( 'sizes' => '(max-width: 980px) 92vw, 400px' ) ) : ''; // the sharper print of the same picture
+	$intro = render_block( $in[1] );
+	$intro = $maria ? preg_replace( '~<img[^>]*/2024/11/maria[^>]*>~', str_replace( '$', '\\$', $maria ), $intro, 1 ) : $intro;
+	return '<section class="wp-block-group gx meet"><div class="meet-a">' . $intro . '</div><div class="meet-f"><h3>ראיונות עם מריה כץ</h3><div class="gx-vids">' . $films . '</div></div></section>';
 }, 9, 2 );
