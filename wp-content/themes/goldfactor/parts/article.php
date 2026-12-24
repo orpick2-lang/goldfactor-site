@@ -5,7 +5,10 @@ $pid  = get_the_ID();
 $is_post = 'post' === get_post_type();
 $raw  = apply_filters( 'the_content', get_the_content() );
 $toc  = array();
-$body = preg_replace_callback( '~<h2([^>]*)>(.*?)</h2>~is', function ( $m ) use ( &$toc ) {
+$body = preg_replace_callback( '~<section class="lead\b.*?</section>|<h2([^>]*)>(.*?)</h2>~is', function ( $m ) use ( &$toc ) {
+	if ( ! isset( $m[2] ) ) {
+		return $m[0]; // a form: its title is not a chapter
+	}
 	$t = trim( html_entity_decode( wp_strip_all_tags( $m[2] ), ENT_QUOTES, 'UTF-8' ) );
 	if ( '' === $t ) {
 		return '';
