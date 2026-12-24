@@ -210,9 +210,14 @@ dialog.pop:has(.full-rev){width:min(620px,94vw)}
 .home .h-pod .vids .play{inset:auto auto 12px 12px;width:46px;height:46px;border:0;color:#2A1206;background:linear-gradient(135deg,#F6E5B8,#C4A062 60%,#DDBE83)}
 
 /* ---- Maria ---- */
-.h-maria{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,5.5vw,92px);align-items:center;padding:var(--sec) var(--edge);background:var(--mist)}
-.h-maria .ph{order:2;padding:10px}.h-maria .framed{overflow:clip;box-shadow:none;aspect-ratio:auto;height:460px}.h-maria .ph{border-radius:14px;box-shadow:inset 0 0 0 1px rgba(196,160,98,.55),0 44px 60px -36px rgba(58,20,10,.6);background:#fff}.h-maria .ph img{width:100%;height:100%;object-fit:cover;object-position:12% 50%}
-.h-maria .big{display:block;font-size:clamp(36px,3.8vw,52px);line-height:1.1;font-weight:300;margin-bottom:16px}
+/* Maria: her portrait on the right, as on the old site, beside a white card */
+.h-maria{position:relative;overflow:clip;display:grid;grid-template-columns:minmax(0,430px) minmax(0,760px);justify-content:center;align-items:stretch;padding:var(--sec) var(--edge);background:linear-gradient(#FBF8F1,#F1EADC)}
+.h-maria .ph{position:relative;z-index:1;min-height:600px;padding:0;background:none;border-radius:8px;box-shadow:0 0 0 1px #D3AC69,0 0 0 9px #fff,0 0 0 10px #E3D2A8,0 60px 70px -44px rgba(70,46,12,.75)}
+.h-maria .framed{position:absolute;inset:0;height:auto;aspect-ratio:auto;overflow:clip;border-radius:8px;box-shadow:none}.h-maria .ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:46% 40%}
+.h-maria .text{position:relative;display:flex;flex-direction:column;justify-content:center;margin-block:42px;padding:48px clamp(34px,5vw,76px);border-radius:8px 0 0 8px;background:#fff;box-shadow:0 0 0 1px #E8DDC6,0 50px 70px -50px rgba(70,46,12,.5)}
+.h-maria .text::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url(../img/rosette.svg) left -230px bottom -300px/500px no-repeat;opacity:.3;pointer-events:none}.h-maria .text>*{position:relative}
+.h-maria .big{display:block;margin:0 0 26px;font-size:clamp(36px,3.8vw,54px);line-height:1.1;font-weight:300}.h-maria .big::after{content:"";display:block;width:92px;height:2px;margin-top:22px;background:linear-gradient(270deg,#DDBE83,#C4A062)}
+.h-maria .rich{font-size:19px;line-height:1.78;color:#33302A;text-wrap:pretty}
 
 /* ==== light, depth, motion ==== */
 @media (hover:hover){.h-doors a:hover{box-shadow:0 34px 60px -34px rgba(30,16,4,.7)}.h-doors a:hover .medal{transform:perspective(700px) rotateX(calc((.5 - var(--y))*20deg)) rotateY(calc((var(--x) - .5)*20deg))}}
@@ -243,7 +248,6 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 /* panels open like shutters, one after the other */
 .h-doors a{animation:shutter linear both;animation-timeline:view();animation-range:entry 0 entry 85%}.h-doors a:nth-child(2){animation-range:entry 14% entry 99%}.h-doors a:nth-child(3){animation-range:entry 28% cover 34%}
 @keyframes shutter{from{clip-path:inset(38% 0 0 round 4px);translate:0 60px}to{clip-path:inset(-60px);translate:0 0}}
-.h-maria .ph img{animation:slide linear both;animation-timeline:view()}@keyframes slide{from{object-position:var(--ox,50%) 20%;scale:1.14}to{object-position:var(--ox,50%) 80%;scale:1.02}}
 /* the seals come alive: the ring turns, the bird spreads its wings, the pennant unrolls */
 .medal .ring{transform-origin:200px 200px;animation:ring linear both;animation-timeline:view();animation-range:entry 0 cover 48%}@keyframes ring{from{transform:rotate(-70deg)}to{transform:none}}
 .wr,.wl{transform-origin:503px 600px;animation:wingr linear both;animation-timeline:view();animation-range:entry 20% cover 44%}.wl{animation-name:wingl}@keyframes wingr{from{transform:rotate(34deg) scale(.7)}to{transform:none}}@keyframes wingl{from{transform:rotate(-34deg) scale(.7)}to{transform:none}}
@@ -283,5 +287,5 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 .h-pod .eps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:16px;margin:36px -20px 0;padding:1px 20px}.h-pod .eps a{flex:0 0 78%;max-width:360px;scroll-snap-align:center}.h-pod .bars{display:none}
 .h-pod .pic{display:block;position:relative;aspect-ratio:16/9;margin-bottom:16px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px rgba(221,190,131,.5)}.h-pod .pic img{width:100%;height:100%;object-fit:cover;display:block}.h-pod .eps h3{font-size:19px;color:#fff;padding-inline:0}.h-pod .more{padding-inline:0}
 .h-pod .vids{margin-top:36px;padding-top:36px;gap:16px}
-.h-maria .ph{order:0}.h-maria .framed{height:78vw;max-height:440px}
+.h-maria .ph{min-height:0;aspect-ratio:1/1.12;max-height:640px;margin:10px 10px 0;box-shadow:0 0 0 1px #D3AC69,0 0 0 9px #fff,0 0 0 10px #E3D2A8}.h-maria .ph img{object-position:46% 22%}.h-maria .text{margin:-24px 0 0;padding:58px 22px 30px;border-radius:8px}.h-maria .text::before{opacity:.14}
 }
