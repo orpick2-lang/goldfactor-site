@@ -115,3 +115,22 @@ add_filter( 'render_block_core/paragraph', function ( $html ) {
 	}
 	return '<figure class="gx-book"><div><iframe src="' . esc_url( $m[1] ) . '" title="' . esc_attr( wp_strip_all_tags( $m[2] ) ) . '" loading="lazy" allow="fullscreen; clipboard-write" allowfullscreen></iframe></div><figcaption><a href="' . esc_url( $m[1] ) . '" target="_blank" rel="noopener">' . $m[2] . '</a></figcaption></figure>';
 } );
+
+/** Leader dots between a line and its price: phones put the price on a line of its own. */
+add_filter( 'the_content', function ( $c ) { return preg_replace( '~\s*(?:…\s*|\.{3,}\s*){2,}\.*|\s*\.{7,}\s*~u', '<span class="dots">$0</span>', $c ); }, 40 );
+
+/** The old filter plugin's results shortcode (page /nursing/): every home, in our own cards. */
+add_action( 'init', function () {
+	if ( shortcode_exists( 'meta_data_filter_results' ) ) {
+		return;
+	}
+	add_shortcode( 'meta_data_filter_results', function () {
+		ob_start();
+		echo '<div class="cards three">';
+		foreach ( get_posts( array( 'post_type' => 'nursing', 'numberposts' => 60 ) ) as $p ) {
+			get_template_part( 'parts/card', null, array( 'id' => $p->ID ) );
+		}
+		echo '</div>';
+		return preg_replace( '~\s*\n\s*~', ' ', ob_get_clean() );
+	} );
+}, 20 );
