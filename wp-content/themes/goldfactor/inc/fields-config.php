@@ -45,8 +45,6 @@ function gf_groups() {
 			'about_url1'  => gf_f( 'text', 'קישור' ),
 			'about_btn2'  => gf_f( 'text', 'כפתור משני' ),
 			'about_url2'  => gf_f( 'text', 'קישור' ),
-			'about_image' => gf_f( 'image', 'תמונה קטנה' ),
-			'about_image2' => gf_f( 'image', 'תמונה גדולה' ),
 		) ),
 		'questions' => array( 'on' => 'front', 'title' => '5. שאלות', 'fields' => array(
 			'questions' => gf_f( 'repeater', '', array( 'row' => 'text', 'sub' => array( 'text' => gf_f( 'textarea', 'שאלה' ) ) ) ),

@@ -47,7 +47,7 @@
 .finder .btn{min-height:46px;padding-inline:44px}
 
 /* ---- three doors: the brand's own seals, on lacquer panels ---- */
-.h-doors{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:var(--sec) var(--edge) 0;background:var(--mist);perspective:1400px}
+.h-doors{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:var(--sec) var(--edge) 0;background:#F8F3E9;perspective:1400px}
 .h-doors a{--x:.5;--y:.5;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:38px 30px 34px;border-radius:var(--r);overflow:clip;color:#fff;text-decoration:none;background:radial-gradient(120% 80% at 50% 0,var(--c1),var(--c2) 75%);transition:transform .5s var(--ease),box-shadow .5s}
 .d-seal{--c1:#7C2413;--c2:#2A0A06}.d-dror{--c1:#5C6424;--c2:#1C200C}.d-charter{--c1:#8D6526;--c2:#2B1C08}
 .h-doors a::after{content:"";position:absolute;inset:9px;border:1px solid rgba(243,223,176,.3);border-radius:2px;pointer-events:none;transition:border-color .5s,inset .5s var(--ease)}.h-doors a:hover::after{inset:14px;border-color:rgba(243,223,176,.75)}
@@ -57,14 +57,18 @@
 a:hover .go{background-size:100% 1.5px}
 
 /* ---- about ---- */
-.h-about{background:var(--mist);padding-block:var(--sec)}
-.h-about .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,5.5vw,92px);align-items:center;padding-block:0}
-.h-about .pics{order:2;padding:10px}
 .framed{aspect-ratio:1.24;border-radius:6px;background:#2A0C09;box-shadow:0 0 0 1px rgba(196,160,98,.9),0 0 0 9px #fff,0 0 0 10px rgba(196,160,98,.55),0 44px 60px -36px rgba(58,20,10,.6)}
 .framed img{width:100%;height:100%;object-fit:cover;object-position:46% 40%;border-radius:6px;display:block}
-.h-about .text{display:flex;flex-direction:column;gap:22px}
-.h-mark{margin:clamp(44px,4.6vw,68px) var(--edge) 0;padding-top:clamp(36px,3.6vw,52px);text-align:center;border-top:1px solid rgba(166,127,60,.38)}
-.h-mark p{max-width:24em;margin:auto;font-size:clamp(28px,2.9vw,42px);line-height:1.25;font-weight:300;text-wrap:balance;color:#7A5518}
+.h-about{position:relative;isolation:isolate;overflow:clip;padding-block:clamp(72px,7vw,112px) var(--sec);background:radial-gradient(46% 46% at 82% 50%,#FFFDF8,transparent),linear-gradient(#F8F3E9,#F1EADC)}
+.h-about::before{content:"";position:absolute;z-index:-1;top:50%;right:-250px;width:820px;height:820px;translate:0 -58%;-webkit-mask:linear-gradient(transparent 4%,#000 34%);mask:linear-gradient(transparent 4%,#000 34%);background:url(../img/rosette.svg) center/contain;opacity:.3}
+.h-about .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.120fr);gap:clamp(40px,6vw,100px);align-items:center;padding-block:0}
+.home .h-about h2{padding-bottom:34px;font-size:clamp(33px,3.500vw,52px);font-weight:300;line-height:1.2;text-wrap:balance;background:linear-gradient(270deg,#8A6424,#D9B878) 100% 100%/92px 2px no-repeat}.h-about .btns{margin-top:36px}
+.ab-l{position:relative;padding:clamp(12px,1.400vw,20px) clamp(24px,3vw,46px);background:#fff;border-radius:8px;box-shadow:0 0 0 1px #DCC592,0 0 0 9px rgba(255,255,255,.6),0 0 0 10px rgba(196,160,98,.34),0 50px 60px -46px rgba(80,56,16,.6)}
+.ab-i{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);gap:clamp(18px,2vw,30px);align-items:center;padding-block:clamp(22px,2.200vw,32px)}.ab-i+.ab-i{border-top:1px solid #EADFC9}.ab-i img{position:relative;width:88px;height:88px}
+.ab-i:not(:last-child)::after{content:"";position:absolute;z-index:1;right:43px;top:calc(50% + 40px);bottom:calc(-50% + 40px);width:2px;background:linear-gradient(#C4A062,#EBD3A0)}.ab-i+.ab-i::before{content:"";position:absolute;right:0;top:-1px;width:88px;height:1px;background:#fff}
+.ab-i p{margin:0;font-size:clamp(18px,1.350vw,20px);line-height:1.65;color:#2A2B30;text-wrap:pretty}
+.h-mark{display:grid;grid-template-columns:minmax(24px,1fr) auto minmax(24px,1fr);align-items:center;gap:clamp(20px,3vw,44px);margin:clamp(56px,5.600vw,84px) var(--edge) 0;text-align:center}.h-mark::before,.h-mark::after{content:"";height:1px;background:linear-gradient(270deg,#C4A062,transparent)}.h-mark::before{background:linear-gradient(90deg,#C4A062,transparent)}
+.h-mark p{max-width:25em;margin:auto;font-size:clamp(27px,2.700vw,40px);line-height:1.25;font-weight:300;text-wrap:balance;color:#7A5518}
 @supports (background-clip:text){.h-mark p{background:linear-gradient(270deg,#7A5518,#B58A45 45%,#8A6424);-webkit-background-clip:text;background-clip:text;color:transparent}}
 
 /* ---- the questions people arrive with ---- */
@@ -215,7 +219,7 @@ dialog.pop:has(.full-rev){width:min(620px,94vw)}
 .h-doors a::before,.h-rev figure::before{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;opacity:0;transition:opacity .4s;pointer-events:none;background:radial-gradient(340px circle at calc(var(--x,.5)*100%) calc(var(--y,.5)*100%),rgba(243,223,176,.34),transparent 70%)}
 .h-doors a:hover::before,.h-rev figure:hover::before{opacity:1}
 .h-rev figure{position:relative;transition:box-shadow .5s,background .5s}.h-rev figure:hover{box-shadow:0 0 0 1px #C4A062,0 36px 50px -30px rgba(80,56,16,.6)}.h-rev figure>:not(.q){position:relative;z-index:2}
-.h-about .pics{position:relative}
+
 .dragger{position:fixed;z-index:30;left:-32px;top:-32px;width:64px;height:64px;border-radius:50%;pointer-events:none;opacity:0;scale:.4;transition:opacity .25s,scale .4s var(--ease);background:rgba(20,22,27,.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23F3DFB0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 25l-7 7 7 7M40 25l7 7-7 7'/%3E%3C/svg%3E");box-shadow:inset 0 0 0 1px rgba(243,223,176,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .dragger.on{opacity:1;scale:1}body:has(.rail.drag) .dragger{scale:.82}
 /* rails: a card that is still leaving the edge turns away (--e) */
@@ -270,7 +274,7 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 .h-about .w,.h-svc .top .w,.h-fam .lead-in,.fam-two,.h-maria,.h-rev .in{grid-template-columns:minmax(0,1fr)}
 .emblem{order:-1;width:210px;margin:0 auto 6px}.home .lead>.wrap{grid-template-columns:minmax(0,1fr)}
 .h-doors{grid-template-columns:1fr;gap:12px}.h-doors a{padding:30px 24px 28px}.medal{width:164px;height:164px;margin-bottom:18px}
-.h-about .pics{order:0}.framed{aspect-ratio:1.1}.h-asks .w{grid-template-columns:minmax(0,1fr);gap:28px}.ask-col{gap:12px}.ask-col p{min-height:0;padding:18px 20px}.ask-col p::after{display:none}
+.framed{aspect-ratio:1.1}.h-asks .w{grid-template-columns:minmax(0,1fr);gap:28px}.ask-col{gap:12px}.ask-col p{min-height:0;padding:18px 20px}.ask-col p::after{display:none}
 .h-rev .head{flex-direction:row;margin-inline-end:20px;padding:26px 24px}.score{display:flex;align-items:center;gap:22px}.score b{font-size:76px;margin:0}.score .stars svg{width:20px}.h-rev .step{display:none}.prog{margin:0}
 .h-rev figure{flex-basis:min(84vw,350px);height:404px;padding:26px 24px 22px}.h-rev blockquote{font-size:17.500px}.h-rev figure>.q{top:24px;left:24px}
 .h-fam .fam-main{order:0}.fam-two{margin-top:48px;padding:34px 22px 30px;gap:26px}.home .fam-two h2{padding-top:0}.fam-two .vids{margin-top:0}.h-svc .top .w{gap:26px}.h-svc .top .rich{padding:26px 0 0}.h-svc .top .rich::before{inset:0 0 auto auto;width:92px;height:2px;background:linear-gradient(270deg,#DDBE83,#C4A062)}.vids.three,.vids.four{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.vids>*{flex:0 0 72%;scroll-snap-align:center}
