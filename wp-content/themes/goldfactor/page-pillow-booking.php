@@ -7,7 +7,7 @@
 defined( 'ABSPATH' ) || exit;
 $phone = gf( 'phone' );
 $help  = function ( $c ) use ( $phone ) { // A person to talk to, at every step.
-	return '<a class="p-help ' . $c . '" href="' . esc_url( gf_tel( $phone ) ) . ( 'top' === $c ? '" aria-label="' . esc_attr( $phone ) : '' ) . '">' . ( 'top' === $c ? '' : '<img src="' . esc_url( GF_URI . '/assets/img/pillow/maria.webp' ) . '" alt="" width="200" height="200">' ) . '<span><strong>מריה כץ</strong><small>עובדת סוציאלית ומומחית לדיור בגיל המבוגר</small><b>' . gf_icon( 'phone' ) . '<i dir="ltr">' . esc_html( $phone ) . '</i></b></span></a>';
+	return '<a class="p-help ' . $c . '" href="' . esc_url( gf_tel( $phone ) ) . ( 'top' === $c ? '" aria-label="' . esc_attr( $phone ) : '' ) . '"><span><strong>מריה כץ</strong><small>עובדת סוציאלית ומומחית לדיור בגיל המבוגר</small><b>' . gf_icon( 'phone' ) . '<i dir="ltr">' . esc_html( $phone ) . '</i></b></span></a>';
 };
 ?>
 <!doctype html>
