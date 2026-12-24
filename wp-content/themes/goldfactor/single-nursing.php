@@ -14,7 +14,8 @@ $terms  = $terms && ! is_wp_error( $terms ) ? $terms : array();
 $gf_more   = gf_related( $pid );
 $revs   = shortcode_exists( 'site_reviews' ) && ! gf( 'no_reviews', $pid );
 ?>
-<section class="ihead home-head"><div class="wrap cols mid">
+<?php $melt = has_post_thumbnail() && ! in_array( $pid, array( 114178, 114275 ), true ); // the two whose picture is a logo keep the frame ?>
+<section class="ihead home-head<?php echo $melt ? ' melt' : ''; ?>"><div class="wrap cols mid">
 	<div class="c-text">
 		<?php gf_crumbs(); ?>
 		<h1><?php the_title(); ?></h1>
@@ -22,7 +23,10 @@ $revs   = shortcode_exists( 'site_reviews' ) && ! gf( 'no_reviews', $pid );
 		<div class="btns"><?php echo gf_btn( gf( 'advice_btn' ), '#form' ); // phpcs:ignore ?>
 			<a class="btn btn-ghost" href="<?php echo esc_url( gf_tel( gf( 'phone' ) ) ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?><span dir="ltr"><?php echo esc_html( gf( 'phone' ) ); ?></span></a></div>
 	</div>
-	<?php the_post_thumbnail( 'large', array( 'class' => 'home-pic', 'alt' => get_the_title(), 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(max-width: 980px) 100vw, 640px' ) ); ?>
+	<?php
+	$pic = get_the_post_thumbnail( $pid, 'large', array( 'class' => 'home-pic', 'alt' => get_the_title(), 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => $melt ? '(max-width: 980px) 170vw, 64vw' : '(max-width: 980px) 100vw, 640px' ) );
+	echo $melt ? '<div class="melt-p">' . $pic . '</div>' : $pic; // phpcs:ignore
+	?>
 </div></section>
 <nav class="jump home-jump" aria-label="בעמוד הזה"><div class="wrap">
 	<a href="#about">אודות</a>
