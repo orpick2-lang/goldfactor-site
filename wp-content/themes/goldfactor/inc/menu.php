@@ -136,7 +136,7 @@ function gf_menu_mobile() {
 			echo gf_menu_link( $i, 'm-all', esc_html( $i['title'] ) . gf_icon( 'prev' ) ); // phpcs:ignore
 		}
 		foreach ( gf_menu_columns( $i['kids'] ) as $c ) {
-			$places = preg_match( '~ערים|איזור~u', $c[0] );
+			$places = preg_match( '~ערים|אזור|איזור~u', $c[0] );
 			echo ( $c[0] ? '<strong>' . esc_html( $c[0] ) . '</strong>' : '' ) . '<div class="' . ( $places ? 'm-places' : 'm-rows' ) . '">'; // phpcs:ignore
 			foreach ( $c[1] as $l ) {
 				echo $places ? gf_menu_place( $l ) : gf_menu_rich( $l ); // phpcs:ignore

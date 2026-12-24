@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 
 function gf_phone_text( $text ) {
 	$p    = gf( 'phone' );
-	$link = '<a href="' . esc_url( gf_tel( $p ) ) . '"><span dir="ltr">' . esc_html( preg_replace( '/[^0-9+]/', '', $p ) ) . '</span></a>';
+	$link = '<a href="' . esc_url( gf_tel( $p ) ) . '"><span dir="ltr">' . esc_html( $p ) . '</span></a>';
 	return preg_replace( '~\{phone\}|0549919944|054-9919944~', $link, esc_html( $text ) );
 }
 
@@ -24,7 +24,7 @@ function gf_form_fields( $set, $a ) {
 				<p><label for="<?php echo $i; ?>t">טלפון<?php echo 'fi' === $set ? ' *' : ':'; ?></label><input id="<?php echo $i; ?>t" placeholder=" " name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" pattern="[0-9+*#()\s\-]{7,20}"></p>
 				<p><label for="<?php echo $i; ?>m"><?php echo 'fi' === $set ? 'מייל' : 'אימייל'; ?></label><input id="<?php echo $i; ?>m" placeholder=" " name="email" type="email" autocomplete="email" maxlength="120"></p>
 			</div>
-			<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>קראתי ואני מאשר את <a href="<?php echo esc_url( gf_url( gf( 'privacy_url' ) ) ); ?>">מדיניות הפרטיות</a> של האתר</span></label>
+			<label class="chk"><input type="checkbox" name="privacy" value="1" required><span>קראתי ואני מאשר/ת את <a href="<?php echo esc_url( gf_url( gf( 'privacy_url' ) ) ); ?>">מדיניות הפרטיות</a> של האתר</span></label>
 			<label class="chk"><input type="checkbox" name="marketing" value="1"><span><?php echo esc_html( $a['mkt'] ); ?></span></label>
 			<button class="btn btn-main" type="submit"><?php echo esc_html( $a['btn'] ); ?></button>
 			<p class="lead-msg" role="status"><?php

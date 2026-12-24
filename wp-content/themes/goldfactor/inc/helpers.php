@@ -83,7 +83,7 @@ function gf_video( $video, $img_id, $title, $class = '' ) {
 	if ( ! $id ) {
 		return '';
 	}
-	$img = gf_img( $img_id, 'medium_large', array( 'alt' => '', 'sizes' => '(max-width: 980px) 82vw, 560px' ) );
+	$img = 'fam-main' === $class ? gf_img( $img_id, 'full', array( 'alt' => '', 'sizes' => '(max-width: 980px) 92vw, 960px' ) ) : gf_img( $img_id, 'medium_large', array( 'alt' => '', 'sizes' => '(max-width: 980px) 82vw, 560px' ) );
 	if ( ! $img ) {
 		$img = '<img src="https://i.ytimg.com/vi/' . esc_attr( $id ) . '/hqdefault.jpg" alt="" width="480" height="360" loading="lazy" decoding="async">';
 	}
@@ -212,7 +212,7 @@ function gf_topic( $t ) {
 		'guide'  => 'המדריך|מדריך',
 		'people' => 'יחס צוות|זוג|הורים|הורה|משפח', 'medical' => 'מורכב|רפוא|פליאט|פצעי|נפילות|גריאטר|טיפול|מטפל',
 		'bell' => 'שירות', 'scales' => 'השווא|ההבדל|דילמ|או בית',
-		'shield' => 'מלחמה|מגן|להגן|בטחון|לעשן', 'pin' => 'ביקור|סיור|אזור', 'cup' => 'אוכל|מתכונ', 'move' => 'הסתגל|קליט|מעבר|נחיתה|פרידה|לעבור',
+		'shield' => 'מלחמה|מגן|להגן|ביטחון|בטחון|לעשן', 'pin' => 'ביקור|סיור|אזור', 'cup' => 'אוכל|מתכונ', 'move' => 'הסתגל|קליט|מעבר|נחיתה|פרידה|לעבור',
 		'screen' => 'טכנולוג', 'talk' => 'פודקאסט|ראיון|שיחה|מארח|פרק|פורום|קוראים דרור', 'heart' => 'מתנות', 'city' => 'דיור מוגן|פתרונות', 'map' => 'מידע',
 	);
 	foreach ( $map as $k => $r ) {
