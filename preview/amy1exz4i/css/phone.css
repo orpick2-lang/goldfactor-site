@@ -21,7 +21,7 @@ body:has(.toc details[open],.list .side details[open]) .quick{opacity:0;pointer-
 .home .h-doors .go{grid-area:1/3/4/4;align-self:center;width:30px;height:30px;padding:0;overflow:hidden;font-size:0;border:0;background:var(--gild);border-radius:50%;display:grid;place-items:center;place-content:center;line-height:0;color:#2A1206}.home .h-doors .go::before{content:"";width:8px;height:8px;margin-right:-3px;border:solid currentColor;border-width:0 0 2px 2px;rotate:45deg}.home .h-doors .go::after{display:none}
 .h-about .btns .btn{flex:1 1 100%}.h-mark{margin-top:40px}
 .ask-col{gap:10px}.ask-col p{padding:16px 18px;font-size:18px}.h-asks .w{gap:10px}.emblem{width:170px;margin-bottom:22px}
-.h-fam .tall{aspect-ratio:1;object-position:50% 20%}
+.home .h-fam .fam-main .play{inset:auto auto 14px 14px;width:58px;height:58px}.home .h-fam .fam-main .play svg{width:17px}.fam-two .vids.three{margin-inline:-22px;padding-inline:22px}.fam-two .m-prog{margin-top:6px}
 .home .lead-form{gap:12px}.home .lead-row{margin-top:-8px}.home .lead-row input{min-height:46px}
 .pl-tx .rich{font-size:18px}
 
