@@ -19,7 +19,7 @@ $revs   = shortcode_exists( 'site_reviews' ) && ! gf( 'no_reviews', $pid );
 	<div class="c-text">
 		<?php gf_crumbs(); ?>
 		<h1><?php the_title(); ?></h1>
-		<?php $seal = gf_seal( $pid, 'medium', '96px' ); if ( $seal || gf( 'badge_text', $pid ) ) : ?><div class="home-seal"><?php echo $seal; // phpcs:ignore ?><p><?php echo esc_html( gf( 'badge_text', $pid ) ); ?></p></div><?php endif; ?>
+		<?php $seal = gf_seal( $pid, 'medium', '96px' ); if ( $seal || gf( 'badge_text', $pid ) ) : ?><div class="home-seal"><?php echo $seal; // phpcs:ignore ?><p><?php echo esc_html( gf_proof( gf( 'badge_text', $pid ) ) ); ?></p></div><?php endif; ?>
 		<div class="btns"><?php echo gf_btn( gf( 'advice_btn' ), '#form' ); // phpcs:ignore ?>
 			<a class="btn btn-ghost" href="<?php echo esc_url( gf_tel( gf( 'phone' ) ) ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?><span dir="ltr"><?php echo esc_html( gf( 'phone' ) ); ?></span></a></div>
 	</div>

@@ -1622,7 +1622,7 @@ function gf_convert_home( $id ) {
 	$lux  = false !== strpos( rawurldecode( $img ), 'לוגו-דירוג' ) || preg_match( '~lux care~i', $cert );
 	$put( 'badge', $lux ? 'lux' : ( $cert ? 'charter' : '' ) );
 	$put( 'seal', (int) apply_filters( 'gf_convert_id', (int) $m( 'image_cert' ) ) );
-	$put( 'badge_text', $cert );
+	$put( 'badge_text', gf_proof( $cert ) );
 	$years = array();
 	if ( 'Gold Factor' === $m( 'gold_factor_or_certificate' ) ) {
 		for ( $i = 0; $i < 6; $i++ ) {

@@ -130,7 +130,7 @@ add_action( 'wp_head', function () {
 	}
 	$out = function ( $attr, $k, $v ) {
 		if ( '' !== (string) $v ) {
-			printf( "<meta %s=\"%s\" content=\"%s\">\n", $attr, esc_attr( $k ), esc_attr( $v ) ); // phpcs:ignore
+			printf( "<meta %s=\"%s\" content=\"%s\">\n", $attr, esc_attr( $k ), esc_attr( gf_proof( $v ) ) ); // phpcs:ignore
 		}
 	};
 	$e = function ( $k ) use ( $s ) { return isset( $s[ $k ] ) ? $s[ $k ] : ''; };
