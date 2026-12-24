@@ -80,7 +80,7 @@ function gf_menu_rich( $l ) {
 }
 /** "בתי אבות בחיפה": the part that repeats is quieter, so the place stands out. */
 function gf_menu_place( $l ) {
-	return gf_menu_link( $l, 'm-place', preg_replace( '~^(בתי אבות )~u', '<span>$1</span>', esc_html( $l['title'] ) ) );
+	return gf_menu_link( $l, 'm-place' );
 }
 
 function gf_menu_desktop() {

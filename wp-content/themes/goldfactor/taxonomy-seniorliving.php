@@ -22,6 +22,6 @@ get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $ctx, $ter
 get_template_part( 'parts/join' );
 get_template_part( 'parts/inner-end' );
 if ( $gf_more ) {
-	echo '<section class="read"><div class="wrap"><div class="prose">' . gf_bare_videos( gf_rich( $gf_more ) ) . '</div></div></section>'; // phpcs:ignore
+	echo gf_term_body( gf_rich( $gf_more ) ); // phpcs:ignore
 }
 get_footer();
