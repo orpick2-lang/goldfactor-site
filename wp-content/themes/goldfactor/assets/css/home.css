@@ -290,3 +290,4 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 .h-pod .vids{margin-top:36px;padding-top:36px;gap:16px}
 .h-maria .ph{min-height:0;aspect-ratio:1/1.12;max-height:640px;margin:10px 10px 0;box-shadow:0 0 0 1px #D3AC69,0 0 0 9px #fff,0 0 0 10px #E3D2A8}.h-maria .ph img{object-position:46% 22%}.h-maria .text{margin:-24px 0 0;padding:58px 22px 30px;border-radius:8px}.h-maria .text::before{opacity:.14}
 }
+@media (min-width:981px){.svx:not(:has(a:nth-child(7))) a:nth-child(n){grid-column:span 4}}
