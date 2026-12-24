@@ -4,7 +4,7 @@ fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O+'/img',{recursive:true})
 const R='/דירוג-בתי-אבות/',P={'/':'index.html',[R]:'rating.html','/seniorliving/holon/':'holon.html','/seniorliving/center/':'center.html','/seniorliving/assisted-living/':'assisted-living.html','/seniorliving/nursing-home/':'nursing-home.html','/seniorliving/memory-care/':'memory-care.html'};
 const U=JSON.parse(fs.readFileSync('/home/claude/wp/urls.json'));
 for(const u of U){let k=decodeURI(u);if(!k.endsWith('/'))k+='/';if(P[k])continue;let f=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/^nursing\/(?=.)/,'home-').replace(/\//g,'-').replace(/[^\w\u0590-\u05ff.-]/g,'');if(Object.values(P).includes(f+'.html'))f+='-2';P[k]=f+'.html'}
-P['/pillow-booking/']='pillow-booking.html';const LUX=JSON.parse(fs.readFileSync('/home/claude/wp/lux.json'));for(const f of Object.keys(LUX))for(const k of Object.keys(P))if(P[k]===f+'.html'){P[k]=LUX[f]+'.html'}
+P['/pillow-booking/']='pillow-booking.html';P['/?home=calm']='home-calm.html';const LUX=JSON.parse(fs.readFileSync('/home/claude/wp/lux.json'));for(const f of Object.keys(LUX))for(const k of Object.keys(P))if(P[k]===f+'.html'){P[k]=LUX[f]+'.html'}
 const CARE=['assisted-living','nursing-home','memory-care'],AREA=JSON.parse(fs.readFileSync('/home/claude/wp/areas.json'));
 for(const c of CARE)for(const a of AREA)P[R+'?care='+c+'&area[]='+a]='f-'+c+'-'+a+'.html';
 const V=Date.now().toString(36);const RD={},QK=y=>{const c=y.searchParams.get('care')||'',a=[...y.searchParams].filter(e=>/^area/.test(e[0])).map(e=>e[1]);return c||a.length?'?care='+c+(a.length?'&area[]='+a.join('&area[]='):''):''},off={},files={};let n=0;

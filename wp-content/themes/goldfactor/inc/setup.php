@@ -14,6 +14,12 @@ add_action( 'after_setup_theme', function () {
 	) );
 } );
 
+/** The short, quiet home page: a proposal beside the full one. Seen at /?home=calm, or for everyone once the option is on. */
+function gf_calm() {
+	return is_front_page() && ( ( isset( $_GET['home'] ) && 'calm' === $_GET['home'] ) || get_option( 'gf_home_calm' ) ); // phpcs:ignore
+}
+add_filter( 'body_class', function ( $c ) { return gf_calm() ? array_merge( $c, array( 'calm' ) ) : $c; } );
+
 add_action( 'wp_enqueue_scripts', function () {
 	$css = GF_DIR . '/assets/css/main.css';
 	$js  = GF_DIR . '/assets/js/main.js';
@@ -34,6 +40,9 @@ add_action( 'wp_enqueue_scripts', function () {
 		return;
 	}
 	wp_enqueue_style( 'goldfactor-phone', GF_URI . '/assets/css/phone.css', array( 'goldfactor' ), (string) filemtime( GF_DIR . '/assets/css/phone.css' ), '(max-width:980px)' );
+	if ( gf_calm() ) {
+		wp_enqueue_style( 'goldfactor-calm', GF_URI . '/assets/css/calm.css', array( 'goldfactor-home', 'goldfactor-phone' ), (string) filemtime( GF_DIR . '/assets/css/calm.css' ) );
+	}
 	wp_enqueue_script( 'goldfactor', GF_URI . '/assets/js/main.js', array(), (string) filemtime( $js ), array( 'strategy' => 'defer', 'in_footer' => false ) );
 } );
 

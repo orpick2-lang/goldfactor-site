@@ -22,8 +22,8 @@ $yt   = $file ? '' : gf_yt_id( gf( 'hero_yt', $pid ) );
 	</div>
 	<div class="hero-in">
 		<div class="hero-text">
-			<h1><span><?php echo esc_html( gf( 'hero_big', $pid ) ); ?></span> <?php echo esc_html( gf( 'hero_rest', $pid ) ); ?></h1>
-			<div class="btns"><?php echo gf_btn( gf( 'hero_btn1', $pid ), gf( 'hero_url1', $pid ) ) . gf_btn( gf( 'hero_btn2', $pid ), gf( 'hero_url2', $pid ), 'ghost' ); // phpcs:ignore ?></div>
+			<h1><span><?php echo esc_html( empty( $args['btns'] ) ? gf( 'hero_big', $pid ) : preg_replace( '~\s*[–-]\s*$~u', '', gf( 'hero_big', $pid ) ) ); ?></span> <?php echo esc_html( gf( 'hero_rest', $pid ) ); ?></h1>
+			<div class="btns"><?php echo ! empty( $args['btns'] ) ? $args['btns'] : gf_btn( gf( 'hero_btn1', $pid ), gf( 'hero_url1', $pid ) ) . gf_btn( gf( 'hero_btn2', $pid ), gf( 'hero_url2', $pid ), 'ghost' ); // phpcs:ignore ?></div>
 		</div>
 		<div class="hero-nav"><?php if ( $img2 ) : ?><button class="sl on" type="button" aria-label="תמונה 1 מתוך 2" aria-pressed="true"><i></i></button><button class="sl" type="button" aria-label="תמונה 2 מתוך 2" aria-pressed="false"><i></i></button><?php endif; ?></div>
 		<?php get_template_part( 'parts/home/finder', null, $args ); ?>

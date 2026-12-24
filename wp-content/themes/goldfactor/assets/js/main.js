@@ -454,7 +454,7 @@
 
     /* rows that slide: whole cards, and what to press for the next one */
     var arrow = function (k, t) { var e = d.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', t); e.innerHTML = '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (k > 0 ? 'M8 2L2 8l6 6' : 'M2 2l6 6-6 6') + '"/></svg>'; return e; };
-    $('.h-rev .rail,.svx,.fam-two .vids,.h-pod .eps,.h-pod .vids,.gal,.slide .pod-row,.slide .gx-slide,.gx-vids.gx-3,.gx-vids,.more-svc .svc-row').forEach(function (r) {
+    $('.h-rev .rail,.svx,.fam-two .vids,.h-pod .eps,.h-pod .vids,.gal,.slide .pod-row,.slide .gx-slide,.gx-vids.gx-3,.gx-vids,.more-svc .svc-row,.c-svc .c-row,.c-fam .c-vids').forEach(function (r) {
       var n = r.children.length; if (n < 2 || r.scrollWidth < r.clientWidth + 20) return;
       r.classList.add('m-rail');
       var w = d.createElement('div'), c = d.createElement('span'), go = [arrow(-1, 'הקודם'), arrow(1, 'הבא')], at = -1;
