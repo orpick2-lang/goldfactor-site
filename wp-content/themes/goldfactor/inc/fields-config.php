@@ -90,6 +90,7 @@ function gf_groups() {
 			'maria_title' => gf_f( 'text', 'כותרת' ),
 			'maria_text'  => gf_f( 'rich', 'טקסט' ),
 			'maria_image' => gf_f( 'image', 'תמונה' ),
+			'maria_sign'  => gf_f( 'image', 'חתימה' ),
 		) ),
 		/* ---------- one nursing home ---------- */
 		'home'     => array( 'on' => 'nursing', 'title' => 'פרטי בית האבות', 'fields' => array(

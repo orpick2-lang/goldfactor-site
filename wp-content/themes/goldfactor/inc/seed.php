@@ -9,7 +9,6 @@ defined( 'ABSPATH' ) || exit;
 function gf_seed_originals() {
 	return array(
 		'care.jpg'   => '6t.jpg',
-		'maria.jpg'  => 'maria.jpg',
 		'trophy.jpg' => 'gold-factor-trophy-2027-617x1024.png',
 		'gilboa.jpg' => 'גולד-פקטור-בית-גלבוע-גבעתיים-2024-8-1024x576.jpg',
 		'sarid.jpg'  => 'בית-אבות-בית-הבריאות-קיבוץ-שריד-גולד-פקטור-2024-2-1024x575.jpg',
