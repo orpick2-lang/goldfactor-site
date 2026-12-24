@@ -35,5 +35,5 @@ get_template_part( 'parts/home/hero', null, array( 'id' => $pid, 'btns' => $cta 
 	<div class="c-say"><h2><span><?php echo esc_html( gf( 'fam_line1', $pid ) ); ?></span> <?php echo esc_html( gf( 'fam_line2', $pid ) ); ?></h2><div class="rich"><?php echo gf_rich( gf( 'fam_text', $pid ) ); // phpcs:ignore ?></div></div>
 	<div class="c-hear"><h3><?php echo esc_html( gf( 'fam_title2', $pid ) ); ?></h3><div class="c-vids"><?php foreach ( gf_rows( 'fam_videos', $pid ) as $v ) { echo gf_video( $v['video'], $v['image'], $v['title'], 'face' ); } // phpcs:ignore ?></div></div>
 </div></section>
-<?php gf_form( 'fh', array( 'id' => 'form', 'class' => 'lead-a', 'mkt' => gf( 'fh_mkt1' ) ) ); ?>
 <section class="c-pod"><a href="<?php echo esc_url( gf_url( gf( 'pod_url', $pid ) ) ); ?>"><img src="<?php echo esc_url( GF_URI . '/assets/img/g-podcast.svg' ); ?>" alt="" width="64" height="64" loading="lazy"><span><strong><?php echo esc_html( gf( 'pod_title', $pid ) ); ?></strong> <?php echo esc_html( gf( 'pod_sub', $pid ) ); ?></span><b><?php echo esc_html( gf( 'pod_btn', $pid ) ); ?></b></a></section>
+<?php gf_form( 'fh', array( 'id' => 'form', 'class' => 'lead-a' ) ); ?>
