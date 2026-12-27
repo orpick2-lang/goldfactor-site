@@ -1,0 +1,30 @@
+<?php
+/** Right under the hero: the ranking and all the services together, then the words and one clear step. */
+defined( 'ABSPATH' ) || exit;
+$pid   = $args['id'];
+$cards = gf_rows( 'cards', $pid );
+$c     = $cards ? $cards[0] : array();
+?>
+<section class="h-start"><div class="w">
+	<h2><?php foreach ( preg_split( '/(?<=\.)\s+/u', trim( gf( 'services_title', $pid ) ) ) as $l ) { echo '<span>' . esc_html( $l ) . '</span> '; } ?></h2>
+	<div class="st-grid">
+		<?php if ( $c ) : $svg = GF_DIR . '/assets/img/mark-' . sanitize_key( $c['mark'] ?? '' ) . '.svg'; ?>
+		<a class="st-rank" href="<?php echo esc_url( gf_url( $c['url'] ) ); ?>">
+			<span class="medal"><?php if ( is_file( $svg ) ) { readfile( $svg ); } // phpcs:ignore ?></span>
+			<div class="st-say"><h3><?php echo esc_html( $c['title'] ); ?></h3><span class="tx"><?php echo esc_html( $c['text'] ); ?></span></div>
+			<span class="btn btn-gold"><?php echo esc_html( $c['label'] ); ?></span>
+		</a>
+		<?php endif; ?>
+		<?php foreach ( gf_rows( 'services', $pid ) as $s ) : ?>
+		<a class="st-svc" href="<?php echo esc_url( gf_url( $s['url'] ) ); ?>">
+			<span class="ph"><?php echo gf_img( $s['image'], 'full', array( 'sizes' => '(max-width: 760px) 120px, 320px' ) ); // phpcs:ignore ?></span>
+			<span class="tx"><strong><?php echo esc_html( $s['title'] ); ?></strong><span class="d"><?php echo esc_html( $s['text'] ); ?></span></span>
+			<span class="ar" aria-hidden="true"><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></span>
+		</a>
+		<?php endforeach; ?>
+	</div>
+	<div class="st-foot">
+		<div class="rich"><?php echo gf_rich( gf( 'services_text', $pid ) ); // phpcs:ignore ?></div>
+		<div class="btns"><?php echo gf_btn( gf( 'about_btn1', $pid ), gf( 'about_url1', $pid ), 'main' ); // phpcs:ignore ?><a class="btn btn-line" href="<?php echo esc_url( gf_tel( gf( 'phone' ) ) ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?><span dir="ltr"><?php echo esc_html( gf( 'phone' ) ); ?></span></a></div>
+	</div>
+</div></section>

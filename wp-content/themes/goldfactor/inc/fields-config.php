@@ -34,7 +34,7 @@ function gf_groups() {
 		'finder'   => array( 'on' => 'front', 'title' => '2. חיפוש בית אבות', 'fields' => array(
 			'finder_hide' => gf_f( 'checkbox', 'להסתיר את האזור הזה' ),
 		) ),
-		'cards'    => array( 'on' => 'front', 'title' => '3. שלושת הנושאים', 'fields' => array(
+		'cards'    => array( 'on' => 'front', 'title' => '3. כרטיס דירוג בתי אבות (מתחת להירו)', 'fields' => array(
 			'cards' => gf_f( 'repeater', '', array( 'row' => 'title', 'sub' => array( 'title' => gf_f( 'text', 'כותרת' ), 'text' => gf_f( 'textarea', 'טקסט' ), 'label' => gf_f( 'text', 'טקסט הקישור' ), 'url' => gf_f( 'text', 'קישור' ), 'mark' => gf_f( 'select', 'סמל', array( 'options' => array( '' => 'ללא', 'seal' => 'חותם גולד פקטור', 'dror' => 'מודל דרור', 'charter' => 'אמנת השירות' ) ) ) ) ) ),
 		) ),
 		'about'    => array( 'on' => 'front', 'title' => '4. ליווי וייעוץ', 'fields' => array(

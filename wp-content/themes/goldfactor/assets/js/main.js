@@ -290,7 +290,7 @@
   });
 
   /* rails can be dragged with the mouse */
-  $('.rail:not(.svx)').forEach(function (r) {
+  $('.rail').forEach(function (r) {
     var x = null, moved = 0, from = 0;
     r.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && !e.button) { x = e.clientX; from = r.scrollLeft; moved = 0; } });
     addEventListener('pointermove', function (e) { if (x === null) return; moved = e.clientX - x; if (Math.abs(moved) > 5) { r.classList.add('drag'); r.scrollLeft = from - moved; } });
@@ -305,7 +305,7 @@
     s.onload = function () { window.gfLenis = new window.Lenis({ autoRaf: true, lerp: .11, anchors: { offset: -96 }, prevent: function (n) { return n.closest && n.closest('dialog,.mega,select'); } }); };
     d.head.append(s);
     /* light follows the pointer; panels lean toward it */
-    $('.h-doors a,.h-rev figure,.home .lead .wrap').forEach(function (el) {
+    $('.h-rev figure,.home .lead .wrap').forEach(function (el) {
       el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.style.setProperty('--x', x); el.style.setProperty('--y', y); });
     });
     /* main buttons pull slightly toward the pointer */
@@ -315,7 +315,7 @@
     });
     /* a drag cursor over the rails */
     var cur = d.createElement('i'); cur.className = 'dragger'; cur.setAttribute('aria-hidden', 'true'); d.body.append(cur);
-    $('.rail:not(.svx)').forEach(function (r) {
+    $('.rail').forEach(function (r) {
       r.addEventListener('pointermove', function (e) { cur.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; cur.classList.toggle('on', !e.target.closest('button')); });
       r.addEventListener('pointerleave', function () { cur.classList.remove('on'); });
     });
@@ -454,7 +454,7 @@
 
     /* rows that slide: whole cards, and what to press for the next one */
     var arrow = function (k, t) { var e = d.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', t); e.innerHTML = '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (k > 0 ? 'M8 2L2 8l6 6' : 'M2 2l6 6-6 6') + '"/></svg>'; return e; };
-    $('.h-rev .rail,.svx,.fam-two .vids,.h-pod .eps,.h-pod .vids,.gal,.slide .pod-row,.slide .gx-slide,.gx-vids.gx-3,.gx-vids,.more-svc .svc-row,.c-svc .c-row,.c-fam .c-vids').forEach(function (r) {
+    $('.h-rev .rail,.fam-two .vids,.h-pod .eps,.h-pod .vids,.gal,.slide .pod-row,.slide .gx-slide,.gx-vids.gx-3,.gx-vids,.more-svc .svc-row,.c-fam .c-vids').forEach(function (r) {
       var n = r.children.length; if (n < 2 || r.scrollWidth < r.clientWidth + 20) return;
       r.classList.add('m-rail');
       var w = d.createElement('div'), c = d.createElement('span'), go = [arrow(-1, 'הקודם'), arrow(1, 'הבא')], at = -1;
