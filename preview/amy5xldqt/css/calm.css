@@ -3,7 +3,7 @@
 .calm main{background:var(--ivory)}.calm h2{font-weight:300;color:var(--ink);text-wrap:balance}
 /* head: what we do comes first, the name above it */
 .calm .hero{height:92svh;max-height:820px}.calm .hero h1{font-size:clamp(32px,3.100vw,46px);font-weight:300;line-height:1.24;max-width:17em;text-wrap:balance}.calm .hero h1 span{display:block;padding:0 0 12px;font-size:clamp(21px,1.700vw,26px);font-weight:500;line-height:1.2;color:var(--gold-l);background:none;-webkit-text-fill-color:currentColor}
-.calm .hero-text{max-width:760px}.calm .finder .btn{color:#fff;background:none;box-shadow:inset 0 0 0 1px var(--gold-l)}.calm .finder .btn:hover{color:#2A1206;background:var(--gold-l)}
+.calm .hero-text{max-width:760px}
 .calm .btn-main{color:#2A1206;background:linear-gradient(135deg,#F0DBA6,#C9A05A 70%,#D8B677)}
 /* three ways in, one line */
 .c-doors{position:relative;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);margin:-34px var(--edge) 0;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--hair),0 40px 60px -46px rgba(70,46,12,.7)}

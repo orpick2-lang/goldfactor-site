@@ -470,4 +470,21 @@
       r.addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); mark();
     });
   })();
+
+  /* home page search: the button says how many homes are behind the choice; a second tap on a choice clears it */
+  $('.finder form[data-homes]').forEach(function (f) {
+    var N = JSON.parse(f.dataset.homes), sel = f.elements.area, out = f.querySelector('.btn small'), live = f.querySelector('.sr'), radios = $('input[name=care]', f), last;
+    var care = function () { var r = radios.filter(function (x) { return x.checked; })[0]; return r ? r.value : ''; };
+    [].forEach.call(sel.options, function (o) { o.dataset.t = o.textContent.trim(); });
+    var show = function (e) {
+      var c = care(), n = N[c + '|' + sel.value] || 0;
+      [].forEach.call(sel.options, function (o) { var k = N[c + '|' + o.value] || 0; o.textContent = o.dataset.t + (o.value ? ' (' + k + ')' : ''); o.disabled = !k && !o.selected; });
+      out.textContent = n === 1 ? 'בית אבות אחד' : n + ' בתי אבות'; out.hidden = false; last = c;
+      if (e && e.type === 'change') live.textContent = out.textContent;
+    };
+    radios.forEach(function (r) {
+      r.addEventListener('click', function (e) { if (e.detail !== 0 && last === r.value) { r.checked = false; show({ type: 'change' }); } });
+    });
+    f.addEventListener('change', show); addEventListener('pageshow', show); show();
+  });
 })();
