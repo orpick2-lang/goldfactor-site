@@ -7,7 +7,7 @@ if ( gf_calm() ) {
 	get_footer();
 	return;
 }
-foreach ( array( 'hero', 'start', 'questions', 'about', 'reviews', 'families' ) as $part ) {
+foreach ( array( 'hero', 'start', 'about', 'questions', 'reviews', 'families' ) as $part ) {
 	get_template_part( "parts/home/$part", null, array( 'id' => $pid ) );
 }
 foreach ( array( 'pillow', 'podcast', 'maria' ) as $part ) {

@@ -24,7 +24,7 @@ $c     = $cards ? $cards[0] : array();
 		<?php endforeach; ?>
 	</div>
 	<div class="st-foot">
-		<div class="rich"><?php echo gf_rich( gf( 'services_text', $pid ) ); // phpcs:ignore ?></div>
-		<div class="btns"><?php echo gf_btn( gf( 'about_btn1', $pid ), gf( 'about_url1', $pid ), 'main' ); // phpcs:ignore ?><a class="btn btn-line" href="<?php echo esc_url( gf_tel( gf( 'phone' ) ) ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?><span dir="ltr"><?php echo esc_html( gf( 'phone' ) ); ?></span></a></div>
+		<div class="rich"><?php echo preg_replace( '~^(\s*<p>[^<.]+\.)\s+([^<]+)</p>~u', '$1 <span>$2</span></p>', gf_rich( gf( 'services_text', $pid ) ) ); // phpcs:ignore ?></div>
+		<div class="btns"><?php echo gf_btn( gf( 'cta_label' ), gf( 'cta_url' ), 'main' ); // phpcs:ignore ?><a class="btn btn-line" href="<?php echo esc_url( gf_tel( gf( 'phone' ) ) ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?><span dir="ltr"><?php echo esc_html( gf( 'phone' ) ); ?></span></a></div>
 	</div>
 </div></section>

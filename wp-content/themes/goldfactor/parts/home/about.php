@@ -15,4 +15,5 @@ $ics = array( 'people', 'heart', 'house' );
 		<?php endforeach; ?>
 	</div>
 </div>
-<div class="h-mark"><p><?php echo esc_html( gf( 'about_mark', $pid ) ); ?></p></div></section>
+</section>
+<?php if ( gf( 'about_mark', $pid ) ) : /* sits on the seam: from here a line goes down to the questions */ ?><div class="h-mark"><p><?php echo esc_html( gf( 'about_mark', $pid ) ); ?></p></div><?php endif; ?>
