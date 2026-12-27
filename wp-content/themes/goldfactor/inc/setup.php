@@ -7,6 +7,7 @@ add_action( 'after_setup_theme', function () {
 	add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
 	add_theme_support( 'responsive-embeds' );
 	add_image_size( 'gf-card', 720, 405, true );
+	add_image_size( 'gf-menu', 184, 136, true ); // The little photos in the menu.
 	register_nav_menus( array(
 		'primary'      => 'תפריט ראשי',
 		'footer_pages' => 'פוטר: דפים חשובים',

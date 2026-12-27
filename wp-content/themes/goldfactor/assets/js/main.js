@@ -487,4 +487,19 @@
     });
     f.addEventListener('change', show); addEventListener('pageshow', show); show();
   });
+
+  /* menu photos: fetched and decoded while the page rests, or at the first sign of interest in the menu */
+  (function () {
+    var pics = $('.site-top .mi-p img'), done;
+    if (!pics.length) return;
+    var warm = function () {
+      if (done) return; done = true;
+      pics.forEach(function (i) { if (small.matches !== !!i.closest('.mega')) { i.loading = 'eager'; if (i.decode) i.decode().catch(function () {}); } });
+      var side = d.querySelector('.mega-side'); if (side && !small.matches) { var r = getComputedStyle(side, '::before').backgroundImage.match(/url\("?([^")]+)/); if (r) new Image().src = r[1]; }
+    };
+    ['pointerover', 'touchstart', 'focusin'].forEach(function (e) { d.querySelector('.site-top').addEventListener(e, warm, { once: true, passive: true }); });
+    if (navigator.connection && navigator.connection.saveData) return;
+    var rest = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 600); })(warm, { timeout: 2500 }); };
+    if (d.readyState === 'complete') rest(); else addEventListener('load', rest);
+  })();
 })();

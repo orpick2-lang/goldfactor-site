@@ -57,7 +57,7 @@ function gf_menu_has_here( $i ) {
 	return false;
 }
 
-/** The small drawing beside a link. It is a mask, so it is fetched only when its panel opens. */
+/** The small drawing beside a link. It comes inside main.css (.mi-name), so an opening panel has nothing to fetch. */
 function gf_menu_icon( $title ) {
 	$own = array( 'מחיר' => 'coins', 'מדדי' => 'scales', 'Lux|פרימיום' => 'gem', 'תומך' => 'hand', 'סיעודיים$' => 'medical', 'לתשושי' => 'mind', 'אודותינו' => 'house', 'מריה' => 'woman', 'ממליצות' => 'heart', 'שאלות' => 'ask', 'הסמכ' => 'shield', 'פודקאסט' => 'talk', 'תו איכות' => 'gem', 'מודל דרור' => 'compass', 'מרכז המידע' => 'book', 'היכרות' => 'new', 'קוד' => 'paper', 'תיק' => 'bag', 'מעבר לבית אבות סיעודי' => 'move' );
 	foreach ( $own as $k => $v ) {
@@ -67,6 +67,14 @@ function gf_menu_icon( $title ) {
 	}
 	return gf_topic( $title );
 }
+/** One small file per photo, twice the size it is shown at. main.js fetches it before the panel is opened. */
+function gf_menu_photo( $id ) {
+	$i = wp_get_attachment_image_src( $id, 'gf-menu' );
+	if ( ! $i || empty( $i[3] ) ) { // Not cut yet: the nearest size that exists.
+		$i = wp_get_attachment_image_src( $id, 'medium' );
+	}
+	return $i ? sprintf( '<img src="%s" width="%d" height="%d" alt="" loading="lazy" decoding="async">', esc_url( $i[0] ), $i[1], $i[2] ) : '';
+}
 function gf_menu_rich( $l ) {
 	$svc = null;
 	foreach ( gf_rows( 'services', (int) get_option( 'page_on_front' ) ) as $s ) {
@@ -74,8 +82,8 @@ function gf_menu_rich( $l ) {
 			$svc = $s;
 		}
 	}
-	$pic = $svc && $svc['image'] ? '<span class="mi-p">' . gf_img( $svc['image'], 'medium', array( 'alt' => '', 'loading' => 'lazy', 'sizes' => '96px' ) ) . '</span>'
-		: '<i class="mi" style="--m:url(' . esc_url( GF_URI . '/assets/img/ic/' . gf_menu_icon( $l['title'] ) . '-i.svg' ) . ')"></i>';
+	$pic = $svc && $svc['image'] ? '<span class="mi-p">' . gf_menu_photo( (int) $svc['image'] ) . '</span>'
+		: '<i class="mi mi-' . sanitize_html_class( gf_menu_icon( $l['title'] ) ) . '"></i>';
 	return gf_menu_link( $l, $svc ? 'm-svc' : 'm-row', $pic . '<span>' . esc_html( $l['title'] ) . '</span>' );
 }
 /** "בתי אבות בחיפה": the part that repeats is quieter, so the place stands out. */
@@ -117,7 +125,7 @@ function gf_menu_aside() {
 	?>
 	<div class="mega-side"><p>אני מתעניין עבור</p>
 		<?php foreach ( array( 'relative' => array( 'עבור אדם קרוב', 'pair' ), 'myself' => array( 'עבורי', 'man' ) ) as $k => $w ) : ?>
-			<a class="ms-o" href="<?php echo esc_url( "$u#for=$k" ); ?>"><i class="mi" style="--m:url(<?php echo esc_url( GF_URI . "/assets/img/ic/{$w[1]}-i.svg" ); ?>)"></i><span><?php echo esc_html( $w[0] ); ?></span><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></a>
+			<a class="ms-o" href="<?php echo esc_url( "$u#for=$k" ); ?>"><i class="mi mi-<?php echo esc_attr( $w[1] ); ?>"></i><span><?php echo esc_html( $w[0] ); ?></span><?php echo gf_icon( 'prev' ); // phpcs:ignore ?></a>
 		<?php endforeach; ?>
 		<a class="ms-t" href="<?php echo esc_url( gf_tel( gf( 'phone' ) ) ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?><span dir="ltr"><?php echo esc_html( gf( 'phone' ) ); ?></span></a>
 	</div>
