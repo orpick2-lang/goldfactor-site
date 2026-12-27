@@ -139,3 +139,43 @@ function gf_place_of( $post_id ) {
 	}
 	return 1 === count( $city ) && false === stripos( $city[0], 'lux' ) ? $city[0] : '';
 }
+
+/** How many homes stand behind every choice of the home page search: "care|area" => number. */
+function gf_choice_counts() {
+	$out = get_transient( 'gf_choice_counts' );
+	if ( is_array( $out ) ) {
+		return $out;
+	}
+	$ids = function ( $slug ) {
+		return get_posts( array(
+			'post_type'     => 'nursing',
+			'post_status'   => 'publish',
+			'numberposts'   => -1,
+			'fields'        => 'ids',
+			'no_found_rows' => true,
+			'tax_query'     => $slug ? array( array( 'taxonomy' => 'seniorliving', 'field' => 'slug', 'terms' => $slug ) ) : array(), // phpcs:ignore
+		) );
+	};
+	$all  = $ids( '' );
+	$care = array( '' => $all );
+	$area = array( '' => $all );
+	foreach ( gf_choices( 'care' ) as $c ) {
+		$care[ $c['slug'] ] = $ids( $c['slug'] );
+	}
+	foreach ( gf_choices( 'areas' ) as $a ) {
+		$area[ $a['slug'] ] = $ids( $a['slug'] );
+	}
+	$out = array();
+	foreach ( $care as $c => $x ) {
+		foreach ( $area as $a => $y ) {
+			$out[ $c . '|' . $a ] = count( array_intersect( $x, $y ) );
+		}
+	}
+	set_transient( 'gf_choice_counts', $out, DAY_IN_SECONDS );
+	return $out;
+}
+foreach ( array( 'save_post_nursing', 'deleted_post', 'trashed_post', 'set_object_terms', 'edited_seniorliving', 'save_post_page' ) as $gf_h ) {
+	add_action( $gf_h, function () {
+		delete_transient( 'gf_choice_counts' );
+	} );
+}
