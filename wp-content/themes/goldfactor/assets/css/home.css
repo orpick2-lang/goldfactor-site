@@ -44,7 +44,7 @@
 @supports (appearance:base-select){
 .finder select,.finder select::picker(select){appearance:base-select}
 .finder select{display:flex;align-items:center}.finder select::picker-icon{display:none}
-.finder select::picker(select){margin-block:42px 18px;padding:10px;border:0;border-radius:8px;background:#34100A;color:#FBF5E9;box-shadow:0 30px 60px -20px #000,0 0 0 1px rgba(221,190,131,.4);opacity:0;translate:0 -8px;transition:opacity .3s,translate .4s var(--ease),display .4s allow-discrete,overlay .4s allow-discrete}
+.finder select::picker(select){margin-block:10px 46px;padding:10px;border:0;border-radius:8px;background:#34100A;color:#FBF5E9;box-shadow:0 30px 60px -20px #000,0 0 0 1px rgba(221,190,131,.4);opacity:0;translate:0 -8px;transition:opacity .3s,translate .4s var(--ease),display .4s allow-discrete,overlay .4s allow-discrete}
 .finder select:open::picker(select){display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;opacity:1;translate:0 0}@starting-style{.finder select:open::picker(select){opacity:0;translate:0 -8px}}
 .finder option{padding:11px 14px;font-size:18px;color:inherit;background:none;border-radius:4px}.finder option:is(:hover,:focus){background:rgba(221,190,131,.16)}.finder option:checked{color:#F0D9A6;font-weight:600}.finder option::checkmark{color:#F0D9A6}
 }
