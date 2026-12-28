@@ -5,9 +5,8 @@ a,button,summary,label{-webkit-tap-highlight-color:transparent}
 /* the head steps aside while reading down, and is back on the way up */
 .site-top{transition:translate .38s var(--ease)}.head-off .site-top:not(:has(.mobile[open])){translate:0 -100px}.head-off{--st:10px}
 /* the buttons below step aside for the keyboard and for a form that is already on the screen */
-.bar{transition:translate .38s var(--ease)}.bar-off .bar{translate:0 120px}.quick{transition:opacity .3s,visibility .3s}.bar-off .quick{opacity:0;visibility:hidden}
-body:has(.toc details[open],.list .side details[open]) .quick{opacity:0;pointer-events:none}
-.quick{gap:10px;left:12px}.quick a{width:50px;height:50px}
+.bar{transition:translate .38s var(--ease)}.bar-off .bar{translate:0 120px}
+
 /* heads */
 .ihead .btns,.hero .btns{display:flex;flex-wrap:wrap;gap:10px}.ihead .btn,.hero .btn{flex:1 1 auto;min-width:0;padding-inline:16px;font-size:17px;white-space:nowrap}
 .crumbs,.home-head .crumbs{overflow:visible;white-space:normal;line-height:1.55;padding-bottom:14px}.intro{font-size:18px}
@@ -23,7 +22,7 @@ body:has(.toc details[open],.list .side details[open]) .quick{opacity:0;pointer-
 
 
 
-.h-about .btns .btn{flex:1 1 100%}.home .h-about h2{padding-bottom:24px}.h-about .btns{margin-top:24px}.ab-l{padding:8px 20px}.ab-i{grid-template-columns:62px minmax(0,1fr);gap:16px;padding-block:22px}.ab-i img{width:62px;height:62px}.ab-i:not(:last-child)::after{right:30px;top:calc(50% + 28px);bottom:calc(-50% + 28px)}.ab-i+.ab-i::before{width:62px}.ab-i p{font-size:17.500px;line-height:1.58}
+.h-about .btns .btn{flex:1 1 100%}.home .h-about h2{padding-bottom:24px}.h-about .btns{margin-top:24px}.ab-l{padding:8px 20px}.ab-m{margin-inline:-20px;padding-inline:14px;font-size:clamp(20px,5.7vw,24px)}.ab-i{grid-template-columns:62px minmax(0,1fr);gap:16px;padding-block:22px}.ab-i img{width:62px;height:62px}.ab-i:not(:last-child)::after{right:30px;top:calc(50% + 28px);bottom:calc(-50% + 28px)}.ab-i+.ab-i::before{width:62px}.ab-i p{font-size:17.500px;line-height:1.58}
 .ask-col{gap:10px}.ask-col p{padding:16px 18px;font-size:18px}.h-asks .w{gap:10px}.emblem{width:170px;margin-bottom:22px}
 .home .h-fam .fam-main .play{inset:auto auto 22px var(--edge);width:62px;height:62px}.home .h-fam .fam-main .play svg{width:17px}
 .home .lead-form{gap:12px}.home .lead-row{margin-top:-8px}.home .lead-row input{min-height:46px}

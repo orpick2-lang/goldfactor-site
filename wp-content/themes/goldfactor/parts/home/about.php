@@ -13,7 +13,7 @@ $ics = array( 'people', 'heart', 'house' );
 		<?php foreach ( $ps as $i => $p ) : ?>
 			<div class="ab-i"><img src="<?php echo esc_url( GF_URI . '/assets/img/ic/' . $ics[ $i % 3 ] . '.svg' ); ?>" alt="" width="88" height="88" loading="lazy"><p><?php echo wp_kses_post( $p ); ?></p></div>
 		<?php endforeach; ?>
+		<?php if ( gf( 'about_mark', $pid ) ) : /* the conclusion of the three: the gold line runs down into it */ ?><p class="ab-m"><?php echo preg_replace( '/^(.+?) – (.+)$/u', '$1&nbsp;– <span>$2</span>', esc_html( gf( 'about_mark', $pid ) ) ); // phpcs:ignore -- the line breaks after the dash, not inside the number ?></p><?php endif; ?>
 	</div>
 </div>
 </section>
-<?php if ( gf( 'about_mark', $pid ) ) : /* sits on the seam: from here a line goes down to the questions */ ?><div class="h-mark"><p><?php echo esc_html( gf( 'about_mark', $pid ) ); ?></p></div><?php endif; ?>

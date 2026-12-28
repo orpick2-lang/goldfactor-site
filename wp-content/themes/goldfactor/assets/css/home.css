@@ -93,6 +93,7 @@ a:hover .go{background-size:100% 1.5px}
 .ab-i{position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);gap:clamp(18px,2vw,30px);align-items:center;padding-block:clamp(22px,2.200vw,32px)}.ab-i+.ab-i{border-top:1px solid #EADFC9}.ab-i img{position:relative;width:88px;height:88px}
 .ab-i:not(:last-child)::after{content:"";position:absolute;z-index:1;right:43px;top:calc(50% + 40px);bottom:calc(-50% + 40px);width:2px;background:linear-gradient(#C4A062,#EBD3A0)}.ab-i+.ab-i::before{content:"";position:absolute;right:0;top:-1px;width:88px;height:1px;background:#fff}
 .ab-i p{margin:0;font-size:clamp(18px,1.350vw,20px);line-height:1.65;color:#2A2B30;text-wrap:pretty}
+.ab-m span{display:inline-block;text-wrap:balance}.ab-l:has(.ab-m){padding-bottom:0}.ab-m{position:relative;z-index:2;margin:clamp(8px,.8vw,12px) calc(-1*clamp(24px,3vw,46px)) 0;padding:clamp(24px,2.1vw,32px) clamp(20px,2.4vw,36px);border-radius:0 0 8px 8px;color:#F0D9A6;font-size:clamp(23px,1.9vw,29px);font-weight:300;line-height:1.35;text-align:center;text-wrap:balance;background:radial-gradient(90% 200% at 50% 0,#7C2413,#3A120B 70%);box-shadow:inset 0 2px #C4A062,inset 0 0 0 1px #C4A062}
 
 /* ---- the questions people arrive with ---- */
 .h-asks{position:relative;color:#fff;overflow:clip;background:radial-gradient(46% 78% at 50% 50%,#64200F,#2D0E09 58%,#170C0A)}
@@ -298,11 +299,6 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 @media (max-width:1240px){.st-grid{grid-template-columns:minmax(236px,1fr) repeat(3,minmax(0,1fr));gap:14px}.st-rank{padding:28px 20px;gap:22px}.st-svc .tx{padding:14px 14px 16px 38px}.st-svc .ar{left:14px;bottom:17px}.st-svc strong{font-size:20px}.st-svc .d{font-size:16px}}
 
 /* the promise and the questions are one story: the sentence sits on the seam and its line runs into the hexagon */
-.h-mark{position:relative;z-index:3;width:fit-content;max-width:calc(100vw - 2*var(--edge));height:112px;margin:-56px auto;display:grid;place-items:center;padding:0 clamp(30px,4.4vw,72px);border-radius:8px;color:#F0D9A6;text-align:center;background:radial-gradient(90% 200% at 50% 0,#7C2413,#3A120B 70%);box-shadow:inset 0 0 0 1px #C4A062,inset 0 0 0 7px #3A120B,inset 0 0 0 8px rgba(221,190,131,.34),0 26px 44px -26px rgba(0,0,0,.75)}
-.h-mark p{margin:0;font-size:clamp(23px,2.35vw,35px);font-weight:300;line-height:1.3;text-wrap:balance}
-.h-about:has(+.h-mark){padding-bottom:calc(var(--sec) + 56px)}.h-mark+.h-asks .w{padding-top:calc(var(--sec) + 84px)}
-.h-mark+.h-asks .emblem::before{content:"";position:absolute;z-index:1;left:50%;bottom:96%;width:2px;height:420px;translate:-50% 0;background:linear-gradient(#C4A062,#F3DFB0)}
-@media (max-width:980px){.h-mark{height:auto;min-height:104px;margin:-52px auto;padding:22px 28px}.h-mark+.h-asks .w{padding-top:calc(var(--sec) + 100px)}}
 .ab-i img{position:relative;z-index:1}
 
 /* Pillow: what to read first, second and third */
