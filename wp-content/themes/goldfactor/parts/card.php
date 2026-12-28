@@ -13,6 +13,6 @@ if ( ! empty( $args['eager'] ) ) {
 }
 ?>
 <article class="card"><a href="<?php echo esc_url( get_permalink( $pid ) ); ?>">
-	<span class="card-p"><?php echo gf_pic_id( $pid ) ? get_the_post_thumbnail( $pid, 'large', $img ) : '<span class="cover"><img src="' . esc_url( GF_URI . '/assets/img/ic/' . gf_topic_of( $pid ) . '-l.svg' ) . '" alt="" width="260" height="260" loading="lazy"></span>'; // phpcs:ignore ?></span>
+	<span class="card-p"><?php echo gf_pic_id( $pid ) ? get_the_post_thumbnail( $pid, 'large', $img ) : '<span class="cover"><img src="' . esc_url( GF_URI . '/assets/img/ic/' . gf_topic_of( $pid ) . '-l.svg' ) . '" alt="" width="260" height="260" loading="lazy"></span>'; // phpcs:ignore ?><?php if ( ! empty( $args['play'] ) ) : ?><span class="play"><?php echo gf_icon( 'play' ); // phpcs:ignore ?></span><?php endif; ?></span>
 	<span class="card-b"><<?php echo tag_escape( $tag ); ?> class="card-t"><?php echo esc_html( str_replace( 'Lux care', "Lux\u{a0}care", get_the_title( $pid ) ) ); ?></<?php echo tag_escape( $tag ); ?>></span>
 </a></article>

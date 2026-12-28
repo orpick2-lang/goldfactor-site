@@ -28,7 +28,7 @@ add_shortcode( 'gf_posts', function ( $a ) {
 	}
 	echo '<div class="cards three">';
 	foreach ( $q as $p ) {
-		get_template_part( 'parts/card', null, array( 'id' => $p->ID, 'tag' => 'h3' ) );
+		get_template_part( 'parts/card', null, array( 'id' => $p->ID, 'tag' => 'h3', 'play' => '42' === $a['cat'] ) ); // 42: the podcast
 	}
 	echo '</div>';
 	return preg_replace( '~\s*\n\s*~', ' ', ob_get_clean() );

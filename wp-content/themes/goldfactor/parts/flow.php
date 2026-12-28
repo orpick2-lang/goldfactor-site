@@ -13,7 +13,7 @@ if ( ! $lead && strpos( $body, 'class="hub all"' ) ) { // The knowledge centre: 
 		return '';
 	}, $body, 1 );
 }
-get_template_part( 'parts/page-head', null, array( 'author' => gf( 'author', $pid ), 'face' => gf( 'author_image', $pid ), 'h1' => gf( 'h1', $pid, esc_html( get_the_title() ) ), 'sub' => gf( 'sub', $pid ), 'lead' => $lead, 'btns' => gf_rows( 'head_btns', $pid ), 'image' => $img, 'icon' => gf_topic_of( $pid ), 'scene' => gf( 'scene', $pid ), 'scene_m' => gf( 'scene_m', $pid ) ) );
+get_template_part( 'parts/page-head', null, array( 'author' => gf( 'author', $pid ), 'face' => gf( 'author_image', $pid ), 'h1' => gf( 'h1', $pid, esc_html( get_the_title() ) ), 'sub' => gf( 'sub', $pid ), 'lead' => $lead, 'btns' => gf_rows( 'head_btns', $pid ), 'image' => $img, 'icon' => gf_topic_of( $pid ), 'scene' => gf( 'scene', $pid ), 'scene_m' => gf( 'scene_m', $pid ), 'film' => gf( 'film', $pid ), 'from' => gf( 'film_from', $pid ), 'to' => gf( 'film_to', $pid ), 'still' => gf( 'film_img', $pid ) ) );
 echo '<div class="flow' . ( $is ? ' f-svc' . ( 1 < preg_match_all( '~<h2[^>]*>שלב ~u', $body ) ? ' f-twin' : '' ) : '' ) . ( gf( 'skin', $pid ) ? ' f-' . sanitize_key( gf( 'skin', $pid ) ) : '' ) . '">' . $body . '</div>'; // phpcs:ignore
 if ( ! gf( 'no_form', $pid ) && false === strpos( $body, 'lead-form' ) ) {
 	gf_form( 'fi', array( 'id' => 'form', 'class' => 'mist' ) );

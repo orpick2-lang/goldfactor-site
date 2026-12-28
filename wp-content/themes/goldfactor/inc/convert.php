@@ -1583,6 +1583,12 @@ function gf_convert( $id ) {
 	if ( $bio && is_numeric( $h['img'] ) ) { // Her own picture melts into the head.
 		$scene = (int) $h['img'];
 	}
+	// The podcast page keeps the silent film of its head.
+	if ( false !== strpos( $body, '[gf_posts cat="42"]' ) && preg_match( '~"background_video_link":"([^"]+)","background_video_start":"?(\d+)"?,"background_video_end":"?(\d+)~', (string) get_post_meta( $id, '_elementor_data', true ), $m ) ) {
+		update_post_meta( $id, 'gf_film', str_replace( '\\/', '/', $m[1] ) );
+		update_post_meta( $id, 'gf_film_from', $m[2] );
+		update_post_meta( $id, 'gf_film_to', $m[3] );
+	}
 	update_post_meta( $id, 'gf_scene', $scene );
 	update_post_meta( $id, 'gf_scene_m', $scene_m );
 	if ( 'contact' !== get_post_meta( $id, 'gf_layout', true ) ) {
