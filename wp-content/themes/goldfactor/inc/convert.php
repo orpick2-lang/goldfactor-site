@@ -1485,14 +1485,17 @@ function gf_convert_bio( $html ) {
 	unset( $p );
 	$html = implode( '', $parts );
 	$html = preg_replace( '~<!-- wp:paragraph -->\s*<p>(<strong>העיקרון שמוביל)~u', "<!-- wp:paragraph {\"className\":\"gx-creed\"} -->\n<p class=\"gx-creed\">$1", $html );
-	$alts = array( 1 => 'אישה מבוגרת עם הליכון ולצדה אשת צוות במסדרון של מסגרת סיעודית', 'מריה כץ מתראיינת בתוכנית הדו״ח היומי ברשת 13', 'מריה כץ באולפן לילה TALK ברשת 13', 'אברהם אלון, דייר בדיור מוגן, בתצלום מתוך כתבת ynet' );
+	$alts = array( 1 => 'אישה מבוגרת עם הליכון ולצדה אשת צוות במסדרון של מסגרת סיעודית', 'מריה כץ מתראיינת בתוכנית הדו״ח היומי ברשת 13', 'מריה כץ באולפן לילה TALK ברשת 13', 'אברהם אלון, דייר בדיור מוגן, בתצלום מתוך כתבת ynet', 'מריה כץ מתראיינת בתוכנית פותחים יום ברשת 13', 'מריה כץ ליד המיקרופון באולפן רדיו תל אביב' );
 	$at   = strpos( $html, 'id="maria-media"' );
 	$rest = substr( $html, $at );
 	$n    = 0;
 	$rest = preg_replace( '~gx-grid gx-cards gx-2~', 'gx-grid gx-cards gx-slide', $rest, 2 );
 	$end  = strpos( $rest, '</section>' );
-	$in   = preg_replace_callback( '~(<div class="wp-block-group gx-card">)~', function ( $m ) use ( &$n, $alts ) {
-		$n++;
+	$ord  = 6 === substr_count( substr( $rest, 0, $end ), '<div class="wp-block-group gx-card">' ) ? array( 1 => 1, 2, 3, 5, 6, 4 ) : array( 1 => 1, 2, 3, 4 ); // two interviews joined in December 2026, before the last one
+	$i    = 0;
+	$in   = preg_replace_callback( '~(<div class="wp-block-group gx-card">)~', function ( $m ) use ( &$i, $alts, $ord ) {
+		$i++;
+		$n = isset( $ord[ $i ] ) ? $ord[ $i ] : 0;
 		return isset( $alts[ $n ] ) ? $m[1] . "<!-- wp:image {\"sizeSlug\":\"full\",\"linkDestination\":\"none\"} -->\n<figure class=\"wp-block-image size-full\"><img src=\"" . esc_url( GF_URI . "/assets/img/maria-media-$n.webp" ) . '" alt="' . esc_attr( $alts[ $n ] ) . "\"/></figure>\n<!-- /wp:image -->\n\n" : $m[1];
 	}, substr( $rest, 0, $end ) );
 	$in   = preg_replace( '~<!-- wp:paragraph -->\s*<p>(תמונת אילוסטרציה|צילום:[^<]*)</p>~u', "<!-- wp:paragraph {\"className\":\"gx-credit\"} -->\n<p class=\"gx-credit\">$1</p>", $in );
