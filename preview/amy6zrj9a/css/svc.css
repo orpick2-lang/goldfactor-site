@@ -90,3 +90,4 @@
 .f-svc>.gx-band .wp-block-buttons,.f-svc>.gx-band .wp-block-button,.f-svc>.gx-band .wp-block-button__link{width:100%}.f-svc>.gx-band .wp-block-button__link{padding-inline:12px}
 .more-svc.more-svc h2{text-align:start}.svb{grid-template-columns:minmax(0,1fr);gap:10px}.svb a,.svb a:nth-child(n+4){grid-column:auto;flex-direction:row;min-height:104px}.svb .ph{position:relative;width:112px;aspect-ratio:auto;border-bottom:0;border-inline-end:1px solid #C4A062}.svb img{position:absolute;inset:0}.svb .tx{align-self:center;padding:14px 16px 14px 40px}.svb .ar{left:14px;bottom:auto;top:50%;translate:0 -50%}}
 .f-svc>.gx.meet{background:var(--iv)}.f-svc>.gx.meet+.lead{padding-top:0}
+@media (min-width:981px){.f-svc .gx-gal:has(>:nth-child(8):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
