@@ -107,7 +107,8 @@ function gf_menu_desktop() {
 		}
 		$id   = 'mega-' . ( ++$n );
 		$cols = gf_menu_columns( $i['kids'] );
-		printf( '<li><button type="button" class="nav-a%s" aria-expanded="false" aria-controls="%s">%s%s</button><div class="mega" id="%s" hidden><div class="mega-in"><div class="mega-main%s">', gf_menu_has_here( $i ) ? ' here' : '', esc_attr( $id ), esc_html( $i['title'] ), gf_icon( 'chev' ), esc_attr( $id ), 1 === count( $cols ) ? ' one' : '' ); // phpcs:ignore
+		$tag = $i['url'] && '#' !== $i['url'] ? array( 'a href="' . esc_url( $i['url'] ) . '"', 'a' ) : array( 'button type="button"', 'button' ); // A heading with a page of its own is a link to it.
+		printf( '<li><%s class="nav-a%s" aria-expanded="false" aria-controls="%s">%s%s</%s><div class="mega" id="%s" hidden><div class="mega-in"><div class="mega-main%s">', $tag[0], gf_menu_has_here( $i ) || gf_menu_is_here( $i['url'] ) ? ' here' : '', esc_attr( $id ), esc_html( $i['title'] ), gf_icon( 'chev' ), $tag[1], esc_attr( $id ), 1 === count( $cols ) ? ' one' : '' ); // phpcs:ignore
 		if ( $i['url'] && '#' !== $i['url'] ) {
 			echo gf_menu_link( array( 'kids' => array() ) + $i, 'mega-top', '<i class="mi mi-gem"></i><span>' . esc_html( gf_menu_page_name( $i ) ) . '</span>' . gf_icon( 'prev' ) ); // phpcs:ignore
 		}

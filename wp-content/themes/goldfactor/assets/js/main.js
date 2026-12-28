@@ -4,7 +4,7 @@
   var small = matchMedia('(max-width: 980px)'), still = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* mega menu: opens on point or click, keeps still while the pointer heads down to the panel, full keyboard use */
-  var opens = $('.nav button[aria-controls]'), siteTop = d.querySelector('.site-top'), nav = d.querySelector('.nav-l'), tops = $('.nav-l>li>.nav-a'), glide;
+  var opens = $('.nav .nav-a[aria-controls]'), siteTop = d.querySelector('.site-top'), nav = d.querySelector('.nav-l'), tops = $('.nav-l>li>.nav-a'), glide;
   var panelOf = function (b) { return d.getElementById(b.getAttribute('aria-controls')); };
   var openOne = function () { return opens.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0]; };
   function ride(el) { // one gold line that travels between the items
@@ -26,7 +26,7 @@
     glide = d.createElement('i'); glide.className = 'glide'; siteTop.querySelector('.bar-in').append(glide); ride();
     siteTop.addEventListener('transitionend', function (e) { if (/margin|padding|grid-template|width/.test(e.propertyName) && e.target !== glide) ride(); });
     addEventListener('resize', function () { ride(); }); if (d.fonts) d.fonts.ready.then(function () { ride(); });
-    var t, at = 0, down = 0, lastY = 0;
+    var t, kind = '', at = 0, down = 0, lastY = 0;
     d.addEventListener('pointermove', function (e) { down = e.clientY - lastY; lastY = e.clientY; }, { passive: true });
     [].forEach.call(nav.children, function (li) {
       var a = li.querySelector('.nav-a'); if (!a) return; var has = a.hasAttribute('aria-controls');
@@ -36,7 +36,8 @@
       });
       li.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'mouse') return; clearTimeout(t); t = setTimeout(function () { if (!nav.querySelector('.mega:hover,.nav-a:hover')) shut(); }, 280); });
       if (has) panelOf(a).addEventListener('pointerenter', function () { clearTimeout(t); ride(a); });
-      if (has) a.addEventListener('click', function () { if (openOne() !== a) show(a); else if (Date.now() - at > 350) shut(); });
+      if (has) a.addEventListener('pointerdown', function (e) { kind = e.pointerType; });
+      if (has) a.addEventListener('click', function (e) { if (a.href) { if (e.detail && kind !== 'mouse' && openOne() !== a) { e.preventDefault(); show(a); } return; } /* a finger opens the panel first; the second tap goes to the page */ if (openOne() !== a) show(a); else if (Date.now() - at > 350) shut(); });
     });
     nav.addEventListener('keydown', function (e) {
       var i = tops.indexOf(d.activeElement), p = d.activeElement.closest('.mega');
