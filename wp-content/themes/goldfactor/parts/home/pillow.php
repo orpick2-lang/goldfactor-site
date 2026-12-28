@@ -17,7 +17,7 @@ $rich  = preg_replace_callback( '~<p>([^<]*?\.)\s+([^<]*\?[^<]*\?)\s*</p>~u', fu
 	return '<p>' . $m[1] . '</p><ul>' . $li . '</ul>';
 }, gf_rich( gf( 'pillow_text', $pid ) ) );
 ?>
-<section class="h-pil">
+<div class="h-pilw"><section class="h-pil">
 	<div class="pl-tx"><img class="pl-rose" src="<?php echo esc_url( GF_URI . '/assets/img/rosette.svg' ); ?>" alt="" width="500" height="500" loading="lazy">
 		<div class="text"><h2><?php echo esc_html( $title[0] ); ?><?php if ( ! empty( $title[1] ) ) : ?> <span><?php echo esc_html( $title[1] ); ?></span><?php endif; ?></h2><div class="rich"><?php echo $rich; // phpcs:ignore ?></div><?php echo gf_btn( gf( 'pillow_btn', $pid ), gf( 'pillow_url', $pid ) ); // phpcs:ignore ?></div></div>
 	<div class="pl-app"><div class="pl-set">
@@ -32,4 +32,4 @@ $rich  = preg_replace_callback( '~<p>([^<]*?\.)\s+([^<]*\?[^<]*\?)\s*</p>~u', fu
 			</div>
 		</div></div>
 	</div></div>
-</section>
+</section></div>
