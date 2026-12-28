@@ -100,6 +100,15 @@ function gf_proof_title( $id, $t ) {
 	$id  = isset( $all['titles'][ $id ] ) ? $id : $id + 100000;
 	return isset( $all['titles'][ $id ] ) ? $all['titles'][ $id ] : gf_proof_words( $t );
 }
+/** On the old site the words of an episode stood in its excerpt. Here they are part of the article: the opening, the film, and the rest. */
+function gf_episode( $html, $id ) {
+	static $all = null;
+	if ( null === $all ) {
+		$all = json_decode( (string) @file_get_contents( GF_DIR . '/seed/episodes.json' ), true ); // phpcs:ignore
+	}
+	$e = isset( $all[ $id ] ) ? $all[ $id ] : ( isset( $all[ $id + 100000 ] ) ? $all[ $id + 100000 ] : null );
+	return ! $e || strpos( $html, 'gx-ep' ) ? $html : $e[0] . "\n\n" . trim( $html ) . ( $e[1] ? "\n\n" . $e[1] : '' );
+}
 /** Runs over all the articles (after the conversion, or again at any time: a correction that is already in does nothing). */
 function gf_proof_all( $ids = array() ) {
 	global $wpdb;
@@ -107,7 +116,7 @@ function gf_proof_all( $ids = array() ) {
 	foreach ( get_posts( array( 'numberposts' => -1, 'post_status' => 'any' ) + ( $ids ? array( 'include' => $ids, 'post_type' => array( 'post', 'page' ) ) : array() ) ) as $p ) {
 		$src  = (int) get_post_meta( $p->ID, '_gf_source_id', true ) ? (int) get_post_meta( $p->ID, '_gf_source_id', true ) : $p->ID;
 		$miss = array();
-		$c    = gf_proof_post( $p->post_content, $src, $miss );
+		$c    = gf_episode( gf_proof_post( $p->post_content, $src, $miss ), $src );
 		$t    = gf_proof_title( $src, $p->post_title );
 		foreach ( array( 'gf_h1', 'gf_sub', 'gf_lead' ) as $k ) {
 			$v = (string) get_post_meta( $p->ID, $k, true );

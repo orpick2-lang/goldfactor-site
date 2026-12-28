@@ -56,4 +56,9 @@ add_action( 'wp_enqueue_scripts', function () {
 add_action( 'wp_head', function () {
 	echo '<script>document.documentElement.classList.add("js");document.documentElement.dataset.lead=' . wp_json_encode( rest_url( 'goldfactor/v1/lead' ) ) . '</script>' . "\n";
 	echo '<link rel="preload" href="' . esc_url( GF_URI . '/assets/fonts/assistant-hebrew-wght-normal.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	if ( is_singular() && gf( 'film', get_queried_object_id() ) ) {
+		foreach ( array( 'www.youtube-nocookie.com', 'i.ytimg.com', 'www.google.com' ) as $host ) {
+			echo '<link rel="preconnect" href="https://' . $host . '">' . "\n"; // phpcs:ignore
+		}
+	}
 }, 1 );

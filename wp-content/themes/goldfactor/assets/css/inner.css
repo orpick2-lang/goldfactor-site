@@ -22,7 +22,7 @@ main{overflow-x:clip}
 .home-head::before,.ihead.with-pic::before{content:"";position:absolute;inset:0;background:radial-gradient(46% 70% at 24% 50%,rgba(196,142,76,.2),transparent 70%)}
 /* ---- anchors bar ---- */
 .jump{top:80px;background:none;border:0;margin-top:-28px;pointer-events:none}
-.jump .wrap{pointer-events:auto;width:fit-content;max-width:100%;gap:6px;padding:6px;border-radius:var(--r);background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 0 0 1px #E5DDCB,0 18px 40px -24px rgba(60,40,10,.5)}
+.jump .wrap{pointer-events:auto;width:fit-content;max-width:100%;gap:6px;padding:6px;border-radius:var(--r);background:rgba(255,253,249,.98);box-shadow:0 0 0 1px #E5DDCB,0 18px 40px -24px rgba(60,40,10,.5)}
 .jump a{min-height:44px;padding:0 20px;font-size:17px;font-weight:500;border:0;border-radius:2px;transition:background .3s}.jump a:hover{background:var(--mist)}.jump a.on{background:var(--ink);color:#fff}
 
 /* ---- list + filter ---- */
@@ -132,8 +132,9 @@ main{overflow-x:clip}
 .ihead h1,.ihead .h1,.ihead .intro,.ihead .btns{animation:rise 1s var(--ease) both}.ihead .intro{animation-delay:.1s}.ihead .btns{animation-delay:.18s}@keyframes rise{from{opacity:0;translate:0 16px}}
 @supports (animation-timeline:view()){
 .seal{animation:turnseal linear both;animation-timeline:scroll(root);animation-range:0px 700px}@keyframes turnseal{to{rotate:-30deg;translate:0 -20%}}
-.cards .card,.gal a,.quality,.lead>.wrap{animation:come linear both;animation-timeline:view();animation-range:entry 0 entry 90%}@keyframes come{from{clip-path:inset(22% 0 0 round 4px)}to{clip-path:inset(-60px)}}
-.cards .card:nth-child(3n+2),.gal a:nth-child(3n+2){animation-range:entry 10% cover 28%}.cards .card:nth-child(3n),.gal a:nth-child(3n){animation-range:entry 20% cover 32%}
+/* one row rises as one, on the compositor only (opacity + transform); the picture settles inside its frame */
+.cards .card,.gal a,.quality,.lead>.wrap{animation:come linear both;animation-timeline:view();animation-range:entry 0 entry 45%}@keyframes come{from{opacity:0;transform:translateY(36px)}}
+.card-p img{animation:settle linear both;animation-timeline:view();animation-range:entry 0 cover 50%}@keyframes settle{from{scale:1.1}}
 }}
 @supports (anchor-name:--n){.nav{position:static}.nav-a:hover::after{transform:scaleX(0)}.nav>ul>li:hover>.nav-a{anchor-name:--nav}
 .nav>ul::after{content:"";position:absolute;height:2px;background:var(--gild);position-anchor:--nav;left:anchor(left,50%);right:anchor(right,50%);top:calc(anchor(bottom,0px) - 8px);opacity:0;transition:left .45s var(--ease),right .45s var(--ease),opacity .3s}.nav>ul:has(>li:hover)::after{opacity:1}}
