@@ -344,3 +344,5 @@ html.lenis{height:auto}html.lenis.lenis-smooth,html.lenis-smooth{scroll-behavior
 .mi-walk{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='5' r='2.800'/%3E%3Cpath d='M17 10l-3 8 5 4 1 7M14 18l-2 6-4 4M17 10l-6 3-1 4M17 11l3 5 5 1'/%3E%3C/svg%3E")}
 .mi-woman{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14c-1-8 2-11 6-11s7 3 6 11c-1 2-3 2-3 2h-6s-2 0-3-2z'/%3E%3Cpath d='M13 16c0 2-7 2-7 12h20c0-10-7-10-7-12'/%3E%3C/svg%3E")}
 .mi-p{background:#E6DAC0}
+/* YouTube and Spotify, with their own marks */
+.btn-app{gap:12px;min-width:158px;color:var(--ink);background:#fff;box-shadow:0 0 0 1px #E8DDC6}.btn-app svg{flex:none;width:28px;height:28px;fill:#1DB954}.btn-app.is-youtube svg{fill:#F00}.btn-app:hover{color:var(--ink);background:#FAF3E2;box-shadow:0 0 0 2px var(--gold)}
