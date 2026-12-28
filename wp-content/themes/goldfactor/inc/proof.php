@@ -5,6 +5,9 @@ defined( 'ABSPATH' ) || exit;
 function gf_proof( $t ) {
 	if ( is_string( $t ) ) { // The client's wording: the list grew, so no number is named.
 		$t = str_replace( 'בפגישת ייעוץ נתמקד בחמישה תחומים מרכזיים', 'בפגישת הייעוץ נתמקד במספר תחומים מרכזיים', $t );
+		if ( strpos( $t, 'reauth=1' ) ) { // A sign-in address that was once pasted as the link to Pillow.
+			$t = preg_replace( '~href="[^"]*/pillow\?[^"]*reauth=1[^"]*"~', 'href="' . esc_url( home_url( '/pillow-booking/' ) ) . '"', $t );
+		}
 	}
 	if ( ! is_string( $t ) || false === strpos( $t, 'אמנת שירות' ) ) {
 		return $t;
