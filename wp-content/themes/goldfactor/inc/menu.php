@@ -91,6 +91,13 @@ function gf_menu_place( $l ) {
 	return gf_menu_link( $l, 'm-place' );
 }
 
+/** The page behind a menu heading, under its own full title: "בתי אבות מומלצים של גולד פקטור". */
+function gf_menu_page_name( $i ) {
+	$id = url_to_postid( $i['url'] );
+	$t  = $id ? trim( wp_strip_all_tags( (string) gf( 'h1', $id ) ) ) : '';
+	return $t ? $t : $i['title'];
+}
+
 function gf_menu_desktop() {
 	$n = 0;
 	foreach ( gf_menu_tree( 'primary' ) as $i ) {
@@ -101,6 +108,9 @@ function gf_menu_desktop() {
 		$id   = 'mega-' . ( ++$n );
 		$cols = gf_menu_columns( $i['kids'] );
 		printf( '<li><button type="button" class="nav-a%s" aria-expanded="false" aria-controls="%s">%s%s</button><div class="mega" id="%s" hidden><div class="mega-in"><div class="mega-main%s">', gf_menu_has_here( $i ) ? ' here' : '', esc_attr( $id ), esc_html( $i['title'] ), gf_icon( 'chev' ), esc_attr( $id ), 1 === count( $cols ) ? ' one' : '' ); // phpcs:ignore
+		if ( $i['url'] && '#' !== $i['url'] ) {
+			echo gf_menu_link( array( 'kids' => array() ) + $i, 'mega-top', '<i class="mi mi-gem"></i><span>' . esc_html( gf_menu_page_name( $i ) ) . '</span>' . gf_icon( 'prev' ) ); // phpcs:ignore
+		}
 		foreach ( $cols as $c ) {
 			$many = count( $c[1] ) > 8 && 1 < count( $cols );
 			printf( '<div class="mega-col%s">%s<ul>', $many ? ' many' : '', $c[0] ? '<strong>' . esc_html( $c[0] ) . '</strong>' : '' ); // phpcs:ignore
@@ -109,9 +119,6 @@ function gf_menu_desktop() {
 				echo '<li>' . ( $place ? gf_menu_place( $l ) : gf_menu_rich( $l ) ) . '</li>'; // phpcs:ignore
 			}
 			echo '</ul></div>';
-		}
-		if ( $i['url'] && '#' !== $i['url'] ) {
-			echo '<p class="mega-all">' . gf_menu_link( array( 'kids' => array() ) + $i, '', esc_html( $i['title'] ) . gf_icon( 'prev' ) ) . '</p>'; // phpcs:ignore
 		}
 		echo '</div>';
 		gf_menu_aside();
@@ -141,7 +148,7 @@ function gf_menu_mobile() {
 		}
 		echo '<details><summary class="m-top' . ( gf_menu_has_here( $i ) ? ' here' : '' ) . '">' . esc_html( $i['title'] ) . gf_icon( 'prev' ) . '</summary><div class="m-sub"><button type="button" class="m-back">' . gf_icon( 'next' ) . esc_html( $i['title'] ) . '</button><div class="m-list">'; // phpcs:ignore
 		if ( $i['url'] && '#' !== $i['url'] ) {
-			echo gf_menu_link( $i, 'm-all', esc_html( $i['title'] ) . gf_icon( 'prev' ) ); // phpcs:ignore
+			echo gf_menu_link( $i, 'mega-top', '<i class="mi mi-gem"></i><span>' . esc_html( gf_menu_page_name( $i ) ) . '</span>' . gf_icon( 'prev' ) ); // phpcs:ignore
 		}
 		foreach ( gf_menu_columns( $i['kids'] ) as $c ) {
 			$places = preg_match( '~ערים|אזור|איזור~u', $c[0] );

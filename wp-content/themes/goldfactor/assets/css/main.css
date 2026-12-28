@@ -346,3 +346,8 @@ html.lenis{height:auto}html.lenis.lenis-smooth,html.lenis-smooth{scroll-behavior
 .mi-p{background:#E6DAC0}
 /* YouTube and Spotify, with their own marks */
 .btn-app{gap:12px;min-width:158px;color:var(--ink);background:#fff;box-shadow:0 0 0 1px #E8DDC6}.btn-app svg{flex:none;width:28px;height:28px;fill:#1DB954}.btn-app.is-youtube svg{fill:#F00}.btn-app:hover{color:var(--ink);background:#FAF3E2;box-shadow:0 0 0 2px var(--gold)}
+/* the page of the heading itself, first in its panel */
+.mega-top{display:flex;align-items:center;gap:16px;min-height:68px;padding:10px 20px 10px 24px;border-radius:5px;font-size:21px;font-weight:500;line-height:1.3;color:#F6E7C4;text-decoration:none;background:radial-gradient(90% 260% at 90% 0,#7C2413,#3A120B 68%,#2A0C09);box-shadow:inset 0 0 0 1px rgba(221,190,131,.45);transition:color .3s,box-shadow .3s}
+.mega .mega-top{flex:0 0 100%;margin-bottom:24px}.mega-top span{flex:1}.mega-top>svg{flex:none;width:9px;height:auto;color:#DDBE83;transition:translate .35s var(--ease)}
+.mega-top:is(:hover,:focus-visible,[aria-current]){color:#fff;box-shadow:inset 0 0 0 1px #DDBE83}.mega-top:hover>svg{translate:-5px 0}
+.mobile .m-list a.mega-top,.mobile .m-list a.mega-top[aria-current]{color:#F6E7C4;border:0;margin-bottom:20px;font-size:19px;padding:12px 14px}
