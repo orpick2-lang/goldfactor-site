@@ -8,9 +8,10 @@ $c     = $cards ? $cards[0] : array();
 <section class="h-start"><div class="w">
 	<h2><?php
 	/* Three pillars: the strong word large, whose it is under it. The words stay in their order, so it reads as one line to search engines and screen readers. */
-	foreach ( preg_split( '/(?<=\.)\s+/u', trim( gf( 'services_title', $pid ) ) ) as $l ) {
+	$ics = array( 'shield', 'leaf', 'gem' );
+	foreach ( preg_split( '/(?<=\.)\s+/u', trim( gf( 'services_title', $pid ) ) ) as $n => $l ) {
 		$w = preg_split( '/\s+(?=\S+$)/u', $l, 2 );
-		echo '<span><b>' . esc_html( $w[0] ) . '</b>' . ( isset( $w[1] ) ? ' <i>' . esc_html( $w[1] ) . '</i>' : '' ) . '</span> ';
+		echo '<span><img src="' . esc_url( GF_URI . '/assets/img/ic/' . $ics[ $n % 3 ] . '.svg' ) . '" alt="" width="92" height="92"><b>' . esc_html( $w[0] ) . '</b>' . ( isset( $w[1] ) ? ' <i>' . esc_html( $w[1] ) . '</i>' : '' ) . '</span> ';
 	}
 	?></h2>
 	<div class="st-grid">
