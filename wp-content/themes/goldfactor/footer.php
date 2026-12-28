@@ -26,8 +26,10 @@ $form  = is_front_page() || is_tax( 'seniorliving' ) || is_singular( 'nursing' )
 <div class="bar">
 	<a class="bar-main" data-talk href="<?php echo esc_url( $form ); ?>"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 2.500h19v13h-19zM2 3l9 7.500L20 3"/></svg><span><?php echo esc_html( gf( 'bar_label' ) ); ?></span></a>
 	<?php if ( gf( 'bar2_label' ) ) : ?><a class="bar-fit" href="<?php echo esc_url( gf_url( gf( 'bar2_url' ) ) ); ?>"><svg width="22" height="21" viewBox="0 0 22 21" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 10.500 11 2l9.500 8.500M4 8.500V19h14V8.500M11 16.200s-3.800-2-3.800-4.300c0-2.200 2.900-2.500 3.800-.6.900-1.900 3.800-1.600 3.800.6 0 2.300-3.800 4.300-3.800 4.300z"/></svg><span><?php echo esc_html( gf( 'bar2_label' ) ); ?></span></a><?php endif; ?>
-	<a class="q-tel" href="<?php echo esc_url( gf_tel( $phone ) ); ?>" aria-label="<?php echo esc_attr( $phone ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?></a>
+</div>
+<div class="quick">
 	<?php if ( $wa ) : ?><a class="q-wa" href="<?php echo esc_url( $wa ); ?>" aria-label="WhatsApp"><?php echo gf_icon( 'wa' ); // phpcs:ignore ?></a><?php endif; ?>
+	<a class="q-tel" href="<?php echo esc_url( gf_tel( $phone ) ); ?>" aria-label="<?php echo esc_attr( $phone ); ?>"><?php echo gf_icon( 'phone' ); // phpcs:ignore ?></a>
 </div>
 <?php get_template_part( 'parts/find' ); ?>
 <?php wp_footer(); ?>
