@@ -50,9 +50,22 @@ function gf_rich( $html ) {
 	return wp_kses_post( wpautop( (string) $html ) );
 }
 
+/** The channel on YouTube or the show on Spotify: their own mark (assets/img/app-*.svg, from the simple-icons set). */
+function gf_app( $url ) {
+	if ( preg_match( '~youtube\.com/(?:channel/|@|c/|playlist)~', (string) $url ) ) {
+		return 'youtube';
+	}
+	return false !== strpos( (string) $url, 'open.spotify.com' ) ? 'spotify' : '';
+}
+
 function gf_btn( $label, $url, $kind = 'main', $attrs = '' ) {
 	if ( ! $label || ! $url ) {
 		return '';
+	}
+	$app = gf_app( $url );
+	if ( $app ) {
+		$svg = preg_replace( array( '~ role="img"~', '~<title>.*?</title>~' ), array( ' aria-hidden="true"', '' ), (string) file_get_contents( GF_DIR . "/assets/img/app-$app.svg" ) ); // phpcs:ignore
+		return sprintf( '<a class="btn btn-app is-%s" href="%s" target="_blank" rel="noopener" %s>%s<span>%s</span></a>', $app, esc_url( $url ), $attrs, $svg, esc_html( $label ) );
 	}
 	return sprintf( '<a class="btn btn-%s" href="%s" %s>%s</a>', esc_attr( $kind ), esc_url( gf_url( $url ) ), $attrs, esc_html( $label ) );
 }
