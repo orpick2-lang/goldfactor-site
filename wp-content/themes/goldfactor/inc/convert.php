@@ -1605,6 +1605,9 @@ function gf_convert( $id ) {
 		$j = 1 === count( $r['schema'] ) ? $r['schema'][0] : array( '@context' => 'https://schema.org', '@graph' => $r['schema'] );
 		update_post_meta( $id, 'gf_schema', wp_slash( wp_json_encode( $j, JSON_UNESCAPED_UNICODE ) ) );
 	}
+	if ( 'post' === get_post_type( $id ) || get_post_meta( $id, 'gf_film', true ) ) {
+		gf_proof_all( array( $id ) );
+	}
 	update_post_meta( $id, '_gf_converted', time() );
 	return $r;
 }
