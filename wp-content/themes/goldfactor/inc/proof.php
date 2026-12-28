@@ -3,6 +3,9 @@
 defined( 'ABSPATH' ) || exit;
 
 function gf_proof( $t ) {
+	if ( is_string( $t ) ) { // The client's wording: the list grew, so no number is named.
+		$t = str_replace( 'בפגישת ייעוץ נתמקד בחמישה תחומים מרכזיים', 'בפגישת הייעוץ נתמקד במספר תחומים מרכזיים', $t );
+	}
 	if ( ! is_string( $t ) || false === strpos( $t, 'אמנת שירות' ) ) {
 		return $t;
 	}

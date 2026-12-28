@@ -35,6 +35,9 @@ function gf_url( $u ) {
 	}
 	// The questionnaire has its own page now; the sender details (ap, m ...) stay in the address.
 	$u = preg_replace( '~^/pillow/?(?=\?|$)~', '/pillow-booking/', $u );
+	if ( strpos( $u, 'reauth=1' ) && strpos( $u, '/pillow?' ) ) { // A sign-in address that was once pasted into two buttons.
+		$u = '/pillow-booking/';
+	}
 	return ( '/' === $u[0] && '/' !== substr( $u, 1, 1 ) ) ? home_url( $u ) : $u;
 }
 
@@ -183,6 +186,11 @@ function gf_service( $pid ) {
 		}
 	}
 	return array();
+}
+
+/** The service pages, and Lux care, which is one of them but not on the list of the home page. */
+function gf_is_service( $pid ) {
+	return (bool) gf_service( $pid ) || false !== strpos( (string) get_permalink( $pid ), '/premium' );
 }
 
 /** Upright film pictures that are set on the home page, by YouTube id. */
