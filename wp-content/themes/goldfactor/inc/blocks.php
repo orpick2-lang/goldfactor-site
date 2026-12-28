@@ -19,9 +19,13 @@ add_shortcode( 'gf_form', function ( $a ) {
 
 /** [gf_posts cat="133,1"]: articles, newest first. */
 add_shortcode( 'gf_posts', function ( $a ) {
-	$a = shortcode_atts( array( 'cat' => '', 'n' => 60 ), $a );
+	$a = shortcode_atts( array( 'cat' => '', 'n' => 300 ), $a );
 	$q = get_posts( array( 'post_type' => 'post', 'numberposts' => (int) $a['n'], 'category' => $a['cat'] ) );
 	ob_start();
+	if ( count( $q ) > 45 ) { // A whole library: with topics and a search of its own.
+		get_template_part( 'parts/hub', null, array( 'posts' => $q ) );
+		return preg_replace( '~\s*\n\s*~', ' ', ob_get_clean() );
+	}
 	echo '<div class="cards three">';
 	foreach ( $q as $p ) {
 		get_template_part( 'parts/card', null, array( 'id' => $p->ID, 'tag' => 'h3' ) );

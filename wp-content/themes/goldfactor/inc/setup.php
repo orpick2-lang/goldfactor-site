@@ -44,6 +44,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	if ( is_page() && ! is_front_page() && gf_is_service( get_queried_object_id() ) ) {
 		wp_enqueue_style( 'goldfactor-svc', GF_URI . '/assets/css/svc.css', array( 'goldfactor-pages', 'goldfactor-phone' ), (string) filemtime( GF_DIR . '/assets/css/svc.css' ) );
 	}
+	if ( is_page() && has_shortcode( (string) get_post_field( 'post_content', get_queried_object_id() ), 'gf_posts' ) ) {
+		wp_enqueue_style( 'goldfactor-hub', GF_URI . '/assets/css/hub.css', array( 'goldfactor-phone' ), (string) filemtime( GF_DIR . '/assets/css/hub.css' ) );
+	}
 	if ( gf_calm() ) {
 		wp_enqueue_style( 'goldfactor-calm', GF_URI . '/assets/css/calm.css', array( 'goldfactor-home', 'goldfactor-phone' ), (string) filemtime( GF_DIR . '/assets/css/calm.css' ) );
 	}
