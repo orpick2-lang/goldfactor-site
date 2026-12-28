@@ -316,3 +316,7 @@ dialog.pop::backdrop{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
 .pl-tx .rich li i::before{content:"";width:23px;height:23px;background:#F0D9A6;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .pl-tx .btn{margin-top:30px;min-height:60px;padding-inline:38px;font-size:19px}
 @media (max-width:700px){.pl-tx .btn{width:100%}.pl-tx .rich li{font-size:18px;gap:14px}}
+/* Pillow is a card between the dark questions and the reviews */
+.h-pilw{padding:var(--sec) var(--edge) 0;background:#F8F3E9}.h-pilw .h-pil{overflow:clip;border-radius:8px;box-shadow:0 0 0 1px #E8DDC6,0 34px 56px -40px rgba(70,46,12,.7)}.h-pilw .pl-tx{padding:clamp(44px,4.4vw,72px) clamp(28px,4vw,64px)}
+@media (max-width:980px){.h-pilw .pl-tx{padding:40px 24px}.h-pilw .pl-app{padding-inline:20px}}
+.h-pilw{position:relative;z-index:1}.h-pilw .pl-app{background:radial-gradient(70% 80% at 46% 40%,#fff,#FBF6EA)}
