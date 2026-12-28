@@ -124,3 +124,6 @@ function gf_proof_all( $ids = array() ) {
 	}
 	return $out;
 }
+add_filter( 'the_title', function ( $t ) {
+	return is_admin() ? $t : str_replace( 'רשת בטחון', 'רשת ביטחון', (string) $t );
+} );
