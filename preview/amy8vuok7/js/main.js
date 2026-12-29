@@ -309,6 +309,9 @@
     $('.h-rev figure,.home .lead .wrap').forEach(function (el) {
       el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; el.style.setProperty('--x', x); el.style.setProperty('--y', y); });
     });
+    /* the emblem at the top of the lists turns a little toward the pointer */
+    var jewel = d.querySelector('.ihead .seal-e');
+    if (jewel) jewel.closest('.ihead').addEventListener('pointermove', function (e) { var r = jewel.getBoundingClientRect(), lim = function (n) { return Math.max(-1, Math.min(1, n)); }; jewel.style.setProperty('--tx', lim((e.clientX - r.left - r.width / 2) / 600)); jewel.style.setProperty('--ty', lim((e.clientY - r.top - r.height / 2) / 300)); });
     /* main buttons pull slightly toward the pointer */
     $('.btn').forEach(function (el) {
       el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(); el.style.translate = ((e.clientX - r.left - r.width / 2) * .12).toFixed(1) + 'px ' + ((e.clientY - r.top - r.height / 2) * .22).toFixed(1) + 'px'; });

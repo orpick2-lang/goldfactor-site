@@ -353,3 +353,6 @@ html.lenis{height:auto}html.lenis.lenis-smooth,html.lenis-smooth{scroll-behavior
 .mega .mega-top{flex:0 0 100%;margin-bottom:24px}.mega-top span{flex:1}.mega-top>svg{flex:none;width:9px;height:auto;color:#DDBE83;transition:translate .35s var(--ease)}
 .mega-top:is(:hover,:focus-visible,[aria-current]){color:#fff;box-shadow:inset 0 0 0 1px #DDBE83}.mega-top:hover>svg{translate:-5px 0}
 .mobile .m-list a.mega-top,.mobile .m-list a.mega-top[aria-current]{color:#F6E7C4;border:0;margin-bottom:20px;font-size:19px;padding:12px 14px}
+/* the social links in the footer */
+.foot .social li a{display:flex;align-items:center;gap:14px;padding:7px 0}.so{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#EBD3A0;background:radial-gradient(circle at 35% 20%,#5A1A10,#260B08 80%);box-shadow:inset 0 0 0 1px rgba(221,190,131,.6);transition:color .3s,background .3s,box-shadow .3s}.so svg{width:20px;height:20px}.so-sp svg,.so-fb svg{width:23px;height:23px}
+.social a:hover .so,.social a:focus-visible .so{color:#2A1206;background:linear-gradient(135deg,#F6E5B8,#C4A062 60%,#DDBE83);box-shadow:none}
