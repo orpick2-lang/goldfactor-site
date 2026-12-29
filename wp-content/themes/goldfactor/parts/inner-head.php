@@ -5,7 +5,7 @@ $ctx = isset( $args['ctx'] ) ? $args['ctx'] : null;
 $v60 = gf_yt_id( $ctx ? gf( 'v_url', $ctx, gf( 'v60_url' ) ) : gf( 'v60_url' ) );
 $v60_l = $ctx ? gf( 'v_label', $ctx, gf( 'v60_label' ) ) : gf( 'v60_label' );
 ?>
-<section class="ihead"><span class="seal" aria-hidden="true"><?php readfile( GF_DIR . '/assets/img/hexline.svg' ); // phpcs:ignore ?></span><div class="wrap">
+<section class="ihead top"><?php echo gf_emblem(); // phpcs:ignore ?><div class="wrap">
 	<?php gf_crumbs(); ?>
 	<div class="ihead-in"><h1><?php echo esc_html( $args['h1'] ); ?></h1><?php if ( $args['intro'] ) { echo '<div class="intro"><p data-clamp-phone>' . nl2br( esc_html( $args['intro'] ) ) . '</p></div>'; } ?></div>
 	<div class="btns"><?php echo gf_btn( gf( 'advice_btn' ), '#form' ); // phpcs:ignore ?>

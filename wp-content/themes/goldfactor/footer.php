@@ -12,9 +12,9 @@ $form  = is_front_page() || is_tax( 'seniorliving' ) || is_singular( 'nursing' )
 			<div><details class="ff" open data-mobile-closed><summary><?php echo esc_html( gf( 'foot_t1' ) ); ?><?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ul><?php gf_menu_plain( 'footer_pages' ); ?></ul></details></div>
 			<div><details class="ff" open data-mobile-closed><summary><?php echo esc_html( gf( 'foot_t2' ) ); ?><?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ul><?php gf_menu_plain( 'footer_about' ); ?></ul></details>
 				<strong><?php echo esc_html( gf( 'foot_pillow' ) ); ?></strong><?php echo gf_btn( gf( 'foot_pbtn' ), gf( 'foot_purl' ) ); // phpcs:ignore ?></div>
-			<div><details class="ff" open data-mobile-closed><summary><?php echo esc_html( gf( 'foot_t3' ) ); ?><?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ul><?php
+			<div><details class="ff" open data-mobile-closed><summary><?php echo esc_html( gf( 'foot_t3' ) ); ?><?php echo gf_icon( 'chev' ); // phpcs:ignore ?></summary><ul class="social"><?php
 			foreach ( gf_rows( 'social' ) as $s ) {
-				echo '<li><a href="' . esc_url( $s['url'] ) . '">' . esc_html( $s['label'] ) . '</a></li>';
+				echo '<li><a href="' . esc_url( $s['url'] ) . '">' . gf_social_icon( $s['url'] ) . '<span>' . esc_html( $s['label'] ) . '</span></a></li>';
 			}
 			?></ul></details></div>
 		</div>
