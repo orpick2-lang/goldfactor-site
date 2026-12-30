@@ -416,7 +416,7 @@
 
   /* A home's card: more photos, fetched only when someone reaches for them. */
   var AR = function (x) { return '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + x + '"/></svg>'; };
-  $('.hm-p[data-pics]').forEach(function (p) {
+  function homeCard(p) {
     var r = p.firstElementChild, n = p.dataset.pics.split(' '), dots = d.createElement('div'), at = 0, ready = false, link = p.parentNode.querySelector('a');
     dots.className = 'hm-d'; dots.innerHTML = '<i class="on"></i>' + n.map(function () { return '<i></i>'; }).join(''); p.append(dots); p.classList.add('many');
     var b = [['pv', 'התמונה הקודמת', 'M3 3l8 8-8 8'], ['nx', 'התמונה הבאה', 'M11 3l-8 8 8 8']].map(function (x, k) {
@@ -427,7 +427,97 @@
     p.addEventListener('pointerenter', fill); p.addEventListener('touchstart', fill, { passive: true }); b[1].addEventListener('focus', fill);
     r.addEventListener('click', function () { link.click(); });
     r.addEventListener('scroll', function () { var i = Math.round(-r.scrollLeft / r.clientWidth); if (i === at || i < 0) return; at = i; b[0].disabled = !i; b[1].disabled = i === n.length; [].forEach.call(dots.children, function (x, k) { x.classList.toggle('on', k === i); }); }, { passive: true });
-  });
+  }
+  $('.hm-p[data-pics]').forEach(homeCard);
+
+  /* The lists of homes: a choice changes the list at once, the address and the title follow. */
+  (function () {
+    var fl = d.querySelector('.fl'), main = d.querySelector('.homes .list-m'); if (!fl || !main || !window.URLSearchParams) return;
+    var box = fl.querySelector('details'), ins = [].slice.call(fl.querySelectorAll('input')), all = null, asked = null, shown = 0, STEP = 12, now = [];
+    var cards = main.querySelector('.cards') || main.appendChild(el('div', 'cards')), bar = main.querySelector('.found') || main.insertBefore(el('div', 'found', '<p class="count" role="status"></p>'), main.firstChild);
+    var count = bar.querySelector('.count'), nav = main.querySelector('.pagination'), none = main.querySelector('.empty'), base = fl.dataset.base || '', home = location.href, root = new URL(fl.querySelector('.fl-x').href, home);
+    var go = fl.querySelector('.fl-b .btn-main'), sum = fl.querySelector('.fl-s'), sum0 = sum.textContent, wipe = fl.querySelector('.fl-x').textContent;
+    var h1 = d.querySelector('.ihead h1'), intro = d.querySelector('.ihead .intro'), crumb = d.querySelector('.crumbs [aria-current]'), first = [h1.textContent, crumb ? crumb.textContent : '', d.title], more = $('main .tb,main .sec.mist:has(>.art)');
+    function el(t, c, h) { var e = d.createElement(t); e.className = c; if (h) e.innerHTML = h; return e; }
+    function label(i) { return i.parentNode.querySelector('span').textContent; }
+    function picked() { return ins.filter(function (i) { return i.checked; }); }
+    function key() { return base + '|' + picked().map(function (i) { return i.value; }).join(); }
+    function words(n) { return n === 1 ? 'בית אבות אחד' : '<b>' + n + '</b> בתי אבות'; }
+
+    var chips = el('div', 'fl-c'), back = el('button', 'fl-to', '<svg width="20" height="16" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 4h9M16 4h5M1 14h5M12 14h9"/><circle cx="13" cy="4" r="2.600"/><circle cx="9" cy="14" r="2.600"/></svg>סינון');
+    back.type = 'button'; bar.append(chips, back);
+    back.addEventListener('click', function () { fl.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }); ins[0].focus({ preventScroll: true }); });
+    var foot = el('div', 'fl-m', '<p></p><i><b></b></i><button class="btn btn-line" type="button">עוד בתי אבות</button>'); foot.hidden = true; main.append(foot);
+    foot.querySelector('button').addEventListener('click', function () { var at = cards.children.length; load().then(function () { if (!now.length) now = match(); add(); var a = cards.children[at]; if (a) a.querySelector('a').focus({ preventScroll: true }); }).catch(function () { if (nav) { nav.hidden = false; foot.hidden = true; } }); });
+
+    function load() {
+      return asked = asked || fetch(fl.dataset.homes).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+        var p = new DOMParser().parseFromString(t, 'text/html'); all = [].map.call(p.querySelectorAll('[data-t]'), function (x) { return { t: x.dataset.t.split(' '), h: x.innerHTML }; });
+        load.page = {}; [].forEach.call(p.querySelectorAll('[data-page]'), function (x) { load.page[x.dataset.page] = [x.dataset.h, x.textContent, x.dataset.n]; });
+      }).catch(function (e) { asked = null; throw e; });
+    }
+    function has(x, c, a) { return (!base || x.t.indexOf(base) > -1) && (!c || x.t.indexOf(c) > -1) && (!a.length || a.some(function (s) { return x.t.indexOf(s) > -1; })); }
+    function sel() { var p = picked(); return { c: p.filter(function (i) { return i.type === 'radio'; }).map(function (i) { return i.value; })[0] || '', a: p.filter(function (i) { return i.type !== 'radio'; }).map(function (i) { return i.value; }) }; }
+    function match() { var s = sel(); return all.filter(function (x) { return has(x, s.c, s.a); }); }
+    function progress(n) { foot.hidden = shown >= n; if (nav) nav.hidden = true; foot.querySelector('p').textContent = shown + ' מתוך ' + n; foot.querySelector('b').style.scale = shown / n + ' 1'; }
+    function add() {
+      var part = now.slice(shown, shown + STEP), at = cards.children.length;
+      cards.insertAdjacentHTML('beforeend', part.map(function (x) { return x.h; }).join('')); shown += part.length;
+      [].slice.call(cards.children, at).forEach(function (c, i) { c.style.setProperty('--k', i % STEP); c.classList.add('in'); var p = c.querySelector('.hm-p[data-pics]'); if (p) homeCard(p); }); mark(); progress(now.length);
+    }
+    function mark() { var on = picked().filter(function (i) { return i.type === 'radio'; }).map(label)[0]; $('.homes .hm-f li').forEach(function (l) { l.classList.toggle('on', l.textContent === on); }); }
+    function face() {
+      var p = picked(), n = p.map(label); if (base) n.unshift(fl.dataset.baseL);
+      chips.textContent = ''; (base ? [null] : []).concat(p).forEach(function (i, k) {
+        var b = el('button', 'fl-k'); b.type = 'button'; b.textContent = n[k]; b.setAttribute('aria-label', 'הסרת הבחירה: ' + n[k]); b.append(el('i', ''));
+        b.addEventListener('click', function () { if (i) i.checked = false; else base = ''; change(true); }); chips.append(b);
+      });
+      if (n.length > 1) { var w = el('button', 'fl-w'); w.type = 'button'; w.textContent = wipe; w.addEventListener('click', clear); chips.append(w); }
+      sum.textContent = n.length ? n.join(', ') : sum0; fl.classList.toggle('has', !!n.length);
+    }
+    function clear(e) { if (e) e.preventDefault(); ins.forEach(function (i) { i.checked = false; }); base = ''; change(true); }
+    function facets() {
+      var s = sel(); ins.forEach(function (i) {
+        var r = i.type === 'radio', n = all.filter(function (x) { return r ? has(x, i.value, s.a) : has(x, s.c, [i.value]); }).length;
+        i.parentNode.querySelector('.fl-n').textContent = n; i.disabled = !n && !i.checked;
+      });
+    }
+    var start = key(), rate = location.pathname === root.pathname; /* on the general list the words fit every mix */
+    function change(up) {
+      face(); cards.classList.add('wait');
+      load().then(function () {
+        now = match(); shown = 0; cards.textContent = ''; cards.classList.remove('wait'); facets(); count.innerHTML = words(now.length);
+        if (go) go.textContent = now.length === 1 ? 'הצגת בית אבות אחד' : 'הצגת ' + now.length + ' בתי אבות';
+        if (none) none.hidden = !!now.length; if (now.length) add(); else foot.hidden = true;
+        /* the head of the page speaks about what is shown */
+        var p = picked(), same = key() === start, pg = same ? null : load.page[!base && p.length === 1 ? p[0].value : ''];
+        if (pg && !base) { h1.textContent = pg[0]; if (crumb) crumb.textContent = pg[2]; d.title = pg[2] + first[2].replace(/^[^|]*(?=\||$)/, ' '); } else if (same) { h1.textContent = first[0]; if (crumb) crumb.textContent = first[1]; d.title = first[2]; }
+        var own = same || base || rate && p.length !== 1; if (intro) intro.hidden = !own; more.forEach(function (x) { x.hidden = !own; });
+        var u = new URL(root), q = new URLSearchParams(); p.forEach(function (i) { q.append(i.name, i.value); }); u.search = q; history.replaceState(null, '', same || base ? home : u);
+        if (up && bar.getBoundingClientRect().top < 0) main.scrollIntoView({ block: 'start' });
+      }).catch(function () { fl.submit(); });
+    }
+    var was = null; /* a second press on the chosen kind of care lets it go */
+    ins.forEach(function (i) {
+      if (i.type === 'radio') { i.parentNode.addEventListener('pointerdown', function () { was = i.checked ? i : null; }); i.addEventListener('click', function () { if (was === i) { i.checked = false; was = null; change(); } }); }
+      i.addEventListener('change', function () { change(); });
+    });
+    fl.addEventListener('submit', function (e) { e.preventDefault(); e.stopImmediatePropagation(); box.open = false; main.scrollIntoView({ block: 'start' }); });
+    go.addEventListener('click', function (e) { e.preventDefault(); box.open = false; main.scrollIntoView({ block: 'start' }); });
+    fl.querySelector('.fl-x').addEventListener('click', clear);
+    d.addEventListener('click', function (e) { if (small.matches && box.open && !fl.contains(e.target) && e.target.isConnected) box.open = false; });
+    fl.classList.add('live'); face(); mark();
+    if (go) go.textContent = 'הצגת ' + (count.textContent || '');
+
+    /* the numbered pages stay for Google; here more homes join the same page */
+    var total = parseInt(count.textContent, 10) || 0; shown = cards.children.length;
+    if (nav && !/[/-]page[/-]\d/.test(decodeURI(location.pathname)) && shown < total) progress(total);
+    /* an address with a choice, on a page that came without it */
+    var q = new URLSearchParams(location.search), want = q.getAll('area[]').concat(q.get('care') || []);
+    if (want.length && !base) { ins.forEach(function (i) { i.checked = want.indexOf(i.value) > -1; }); if (key() !== start) change(); }
+    var warm = function () { load().catch(function () {}); }; fl.addEventListener('pointerenter', warm, { once: true }); fl.addEventListener('focusin', warm, { once: true }); foot.addEventListener('pointerenter', warm, { once: true });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('far', !e[0].isIntersecting && e[0].boundingClientRect.top < 0); }).observe(fl);
+  })();
 
   /* ---- phones ---- */
   if (small.matches) (function () {
@@ -453,13 +543,6 @@
     d.addEventListener('focusout', function () { typing = false; setTimeout(bar, 80); });
     var ob = new IntersectionObserver(function (es) { es.forEach(function (x) { forms[x.isIntersecting ? 'add' : 'delete'](x.target); }); bar(); }, { rootMargin: '-55% 0px -20% 0px' });
     $('.lead-form').forEach(function (f) { if (!f.closest('dialog')) ob.observe(f); });
-
-    /* filter: how many choices are on; a tap outside folds it */
-    var side = d.querySelector('.list .side'), box = side && side.querySelector('details');
-    if (box) {
-      var n = d.createElement('span'), count = function () { var c = side.querySelectorAll('input:checked').length; n.textContent = c; n.hidden = !c; }; n.className = 'side-n'; box.querySelector('summary').firstChild.after(n); side.addEventListener('change', count); count();
-      d.addEventListener('click', function (e) { if (box.open && !side.contains(e.target)) box.open = false; });
-    }
 
     /* rows that slide: whole cards, and what to press for the next one */
     var arrow = function (k, t) { var e = d.createElement('button'); e.type = 'button'; e.setAttribute('aria-label', t); e.innerHTML = '<svg width="10" height="16" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (k > 0 ? 'M8 2L2 8l6 6' : 'M2 2l6 6-6 6') + '"/></svg>'; return e; };
