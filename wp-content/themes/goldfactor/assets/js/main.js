@@ -461,7 +461,7 @@
     function match() { var s = sel(); return all.filter(function (x) { return has(x, s.c, s.a); }); }
     function progress(n) { foot.hidden = shown >= n; if (nav) nav.hidden = true; foot.querySelector('p').textContent = shown + ' מתוך ' + n; foot.querySelector('b').style.scale = shown / n + ' 1'; }
     function add() {
-      var part = now.slice(shown, shown + STEP), at = cards.children.length;
+      var part = now.slice(shown, now.length - shown <= STEP + 3 ? now.length : shown + STEP), at = cards.children.length;
       cards.insertAdjacentHTML('beforeend', part.map(function (x) { return x.h; }).join('')); shown += part.length;
       [].slice.call(cards.children, at).forEach(function (c, i) { c.style.setProperty('--k', i % STEP); c.classList.add('in'); var p = c.querySelector('.hm-p[data-pics]'); if (p) homeCard(p); }); mark(); progress(now.length);
     }
