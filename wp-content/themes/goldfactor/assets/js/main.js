@@ -444,9 +444,24 @@
     function key() { return base + '|' + picked().map(function (i) { return i.value; }).join(); }
     function words(n) { return n === 1 ? 'בית אבות אחד' : '<b>' + n + '</b> בתי אבות'; }
 
-    var chips = el('div', 'fl-c'), back = el('button', 'fl-to', '<svg width="20" height="16" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 4h9M16 4h5M1 14h5M12 14h9"/><circle cx="13" cy="4" r="2.600"/><circle cx="9" cy="14" r="2.600"/></svg>סינון');
-    back.type = 'button'; bar.append(chips, back);
-    back.addEventListener('click', function () { fl.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }); ins[0].focus({ preventScroll: true }); });
+    var chips = el('div', 'fl-c'); bar.append(chips);
+    /* past the panel it goes along with the reader as one slim line: number, kinds of care, areas, reset */
+    var inn = fl.querySelector('.fl-in'), areas = fl.querySelector('.fl-area'), num = el('p', 'fl-num'), ab = el('button', 'fl-ab', '<span></span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.500l5 5 5-5"/></svg>'), rs = el('button', 'fl-r', wipe), hold = el('div', 'fl-hold'), mini = false;
+    num.setAttribute('aria-hidden', 'true'); ab.type = rs.type = 'button'; ab.setAttribute('aria-expanded', 'false'); inn.prepend(num); areas.append(ab); inn.append(rs); fl.before(hold); rs.addEventListener('click', clear);
+    function toList() { var y = (mini ? cards : main).getBoundingClientRect().top + scrollY - (small.matches ? 160 : 166); if (window.gfLenis) window.gfLenis.scrollTo(y, { immediate: true, force: true }); scrollTo({ top: y, behavior: 'instant' }); }
+    function drop(on) { areas.classList.toggle('open', on); ab.setAttribute('aria-expanded', on); }
+    ab.addEventListener('click', function () { drop(!areas.classList.contains('open')); });
+    fl.addEventListener('keydown', function (e) { if (e.key === 'Escape' && areas.classList.contains('open')) { drop(false); ab.focus(); } });
+    d.addEventListener('pointerdown', function (e) { if (!areas.contains(e.target)) drop(false); });
+    function follow() {
+      follow.due = 0; var on = false;
+      if (!small.matches) { var b = (mini ? hold : fl).getBoundingClientRect().bottom, m = main.getBoundingClientRect(); on = b < 176 && m.bottom > 330; }
+      if (on === mini) return;
+      if (on) hold.style.height = fl.offsetHeight + parseFloat(getComputedStyle(fl).marginTop) + 'px'; else { hold.style.height = ''; drop(false); }
+      mini = on; fl.classList.toggle('mini', on);
+    }
+    ['scroll', 'resize'].forEach(function (n) { addEventListener(n, function () { if (!follow.due) follow.due = requestAnimationFrame(follow); }, { passive: true }); });
+
     var foot = el('div', 'fl-m', '<p></p><i><b></b></i><button class="btn btn-line" type="button">עוד בתי אבות</button>'); foot.hidden = true; main.append(foot);
     foot.querySelector('button').addEventListener('click', function () { var at = cards.children.length; load().then(function () { if (!now.length) now = match(); add(); var a = cards.children[at]; if (a) a.querySelector('a').focus({ preventScroll: true }); }).catch(function () { if (nav) { nav.hidden = false; foot.hidden = true; } }); });
 
@@ -473,7 +488,7 @@
         b.addEventListener('click', function () { if (i) i.checked = false; else base = ''; change(true); }); chips.append(b);
       });
       if (n.length > 1) { var w = el('button', 'fl-w'); w.type = 'button'; w.textContent = wipe; w.addEventListener('click', clear); chips.append(w); }
-      sum.textContent = n.length ? n.join(', ') : sum0; fl.classList.toggle('has', !!n.length);
+      sum.textContent = n.length ? n.join(', ') : sum0; var an = p.filter(function (i) { return i.type !== 'radio'; }).map(label); ab.firstChild.textContent = an.length > 1 ? an[0] + ' ועוד ' + (an.length - 1) : an[0] || 'כל האזורים'; ab.classList.toggle('on', !!an.length); rs.hidden = !n.length; fl.classList.toggle('has', !!n.length);
     }
     function clear(e) { if (e) e.preventDefault(); ins.forEach(function (i) { i.checked = false; }); base = ''; change(true); }
     function facets() {
@@ -486,7 +501,7 @@
     function change(up) {
       face(); cards.classList.add('wait');
       load().then(function () {
-        now = match(); shown = 0; cards.textContent = ''; cards.classList.remove('wait'); facets(); count.innerHTML = words(now.length);
+        now = match(); shown = 0; cards.textContent = ''; cards.classList.remove('wait'); facets(); num.innerHTML = count.innerHTML = words(now.length);
         if (go) go.textContent = now.length === 1 ? 'הצגת בית אבות אחד' : 'הצגת ' + now.length + ' בתי אבות';
         if (none) none.hidden = !!now.length; if (now.length) add(); else foot.hidden = true;
         /* the head of the page speaks about what is shown */
@@ -494,7 +509,7 @@
         if (pg && !base) { h1.textContent = pg[0]; if (crumb) crumb.textContent = pg[2]; d.title = pg[2] + first[2].replace(/^[^|]*(?=\||$)/, ' '); } else if (same) { h1.textContent = first[0]; if (crumb) crumb.textContent = first[1]; d.title = first[2]; }
         var own = same || base || rate && p.length !== 1; if (intro) intro.hidden = !own; more.forEach(function (x) { x.hidden = !own; });
         var u = new URL(root), q = new URLSearchParams(); p.forEach(function (i) { q.append(i.name, i.value); }); u.search = q; history.replaceState(null, '', same || base ? home : u);
-        if (up && bar.getBoundingClientRect().top < 0) main.scrollIntoView({ block: 'start' });
+        if (mini || up && bar.getBoundingClientRect().top < 0) toList();
       }).catch(function () { fl.submit(); });
     }
     var was = null; /* a second press on the chosen kind of care lets it go */
@@ -502,11 +517,11 @@
       if (i.type === 'radio') { i.parentNode.addEventListener('pointerdown', function () { was = i.checked ? i : null; }); i.addEventListener('click', function () { if (was === i) { i.checked = false; was = null; change(); } }); }
       i.addEventListener('change', function () { change(); });
     });
-    fl.addEventListener('submit', function (e) { e.preventDefault(); e.stopImmediatePropagation(); box.open = false; main.scrollIntoView({ block: 'start' }); });
-    go.addEventListener('click', function (e) { e.preventDefault(); box.open = false; main.scrollIntoView({ block: 'start' }); });
+    fl.addEventListener('submit', function (e) { e.preventDefault(); e.stopImmediatePropagation(); box.open = false; toList(); });
+    go.addEventListener('click', function (e) { e.preventDefault(); box.open = false; toList(); });
     fl.querySelector('.fl-x').addEventListener('click', clear);
     d.addEventListener('click', function (e) { if (small.matches && box.open && !fl.contains(e.target) && e.target.isConnected) box.open = false; });
-    fl.classList.add('live'); face(); mark();
+    fl.classList.add('live'); face(); mark(); num.innerHTML = count.innerHTML; follow();
     if (go) go.textContent = 'הצגת ' + (count.textContent || '');
 
     /* the numbered pages stay for Google; here more homes join the same page */
@@ -516,7 +531,6 @@
     var q = new URLSearchParams(location.search), want = q.getAll('area[]').concat(q.get('care') || []);
     if (want.length && !base) { ins.forEach(function (i) { i.checked = want.indexOf(i.value) > -1; }); if (key() !== start) change(); }
     var warm = function () { load().catch(function () {}); }; fl.addEventListener('pointerenter', warm, { once: true }); fl.addEventListener('focusin', warm, { once: true }); foot.addEventListener('pointerenter', warm, { once: true });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('far', !e[0].isIntersecting && e[0].boundingClientRect.top < 0); }).observe(fl);
   })();
 
   /* ---- phones ---- */
