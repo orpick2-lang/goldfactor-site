@@ -6,7 +6,7 @@ $ctx  = 'term:' . $term->term_id;
 $gf_more = gf( 'more', $ctx, term_description( $term ) );
 get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $ctx, $term->name ), 'intro' => gf( 'intro', $ctx ), 'ctx' => $ctx ) );
 ?>
-<section class="list"><div class="wrap">
+<section class="list homes"><div class="wrap">
 	<?php get_template_part( 'parts/filter', null, array( 'care' => $term->slug, 'area' => array( $term->slug ) ) ); ?>
 	<div class="list-m"><?php gf_count( $GLOBALS['wp_query']->found_posts ); ?><div class="cards">
 	<?php

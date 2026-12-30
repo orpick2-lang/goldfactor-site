@@ -1,7 +1,7 @@
 // Static, clickable copy of the local site for a private preview.
 const fs=require('fs'),path=require('path'),B='http://127.0.0.1:8088',O='/home/claude/preview';
 fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O+'/img',{recursive:true});
-const R='/דירוג-בתי-אבות/',P={'/':'index.html',[R]:'rating.html','/seniorliving/holon/':'holon.html','/seniorliving/center/':'center.html','/seniorliving/assisted-living/':'assisted-living.html','/seniorliving/nursing-home/':'nursing-home.html','/seniorliving/memory-care/':'memory-care.html'};
+const R='/דירוג-בתי-אבות/',P={'/':'index.html','/?gf-homes=1':'homes.html',[R]:'rating.html','/seniorliving/holon/':'holon.html','/seniorliving/center/':'center.html','/seniorliving/assisted-living/':'assisted-living.html','/seniorliving/nursing-home/':'nursing-home.html','/seniorliving/memory-care/':'memory-care.html'};
 const U=JSON.parse(fs.readFileSync('/home/claude/wp/urls.json'));
 for(const u of U){let k=decodeURI(u);if(!k.endsWith('/'))k+='/';if(P[k])continue;let f=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/^nursing\/(?=.)/,'home-').replace(/\//g,'-').replace(/[^\w\u0590-\u05ff.-]/g,'');if(Object.values(P).includes(f+'.html'))f+='-2';P[k]=f+'.html'}
 P['/pillow-booking/']='pillow-booking.html';P['/?home=calm']='home-calm.html';const LUX=JSON.parse(fs.readFileSync('/home/claude/wp/lux.json'));for(const f of Object.keys(LUX))for(const k of Object.keys(P))if(P[k]===f+'.html'){P[k]=LUX[f]+'.html'}
@@ -14,7 +14,7 @@ const done=new Set(Object.keys(P).filter(k=>Object.keys(P).some(j=>j!==k&&P[j]==
  for(const m of h.match(/http:\/\/127\.0\.0\.1:8088\/[^"'\s?#]*\/page\/\d+\//g)||[]){const k=decodeURI(new URL(m).pathname);if(!P[k])P[k]=k.replace(/^\/|\/$/g,'').replace(/^seniorliving\//,'').replace(/\//g,'-')+'.html'}
  h=h.replace(/<(?:meta (?:property|name)="(?:og:|twitter:)|link rel="(?:canonical|icon|apple-touch-icon))[^>]*>/g,t=>t.replace(/http:\/\/127\.0\.0\.1:8088/g,'https://goldfactor.co.il'));
  h=h.replace(/--m:url\(a[a-z0-9]+\//g,'--m:url(../');
- h=h.replace(/data-src="[^"]*gf-find=1"/,'data-src="find.json"');
+ h=h.replace(/data-src="[^"]*gf-find=1"/,'data-src="find.json"').replace(/data-homes="[^"]*"/,'data-homes="homes.html"');
  h=h.replace(/<img\b[^>]*>/g,t=>/src="http:\/\/127/.test(t)?t.replace(/ (srcset|sizes)="[^"]*"/g,''):t);
  h=h.replace(/<script type="speculationrules">[\s\S]*?<\/script>/g,'').replace(/<link rel="(alternate|https:\/\/api\.w\.org\/|EditURI)"[^>]*>/g,'').replace(/<link rel="alternate"[^>]*>/g,'').replace(/<style id="(global-styles|wp-img)[\s\S]*?<\/style>/g,'');
  for(const m of new Set(h.match(/http:\/\/127\.0\.0\.1:8088\/wp-content\/[^"'\s)&?]+/g)||[]))h=h.split(m).join(await asset(m));

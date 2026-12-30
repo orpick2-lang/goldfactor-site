@@ -39,7 +39,7 @@ function gf_rating_query() {
 	return new WP_Query( array(
 		'post_type'      => 'nursing',
 		'post_status'    => 'publish',
-		'posts_per_page' => 10,
+		'posts_per_page' => 12, // Full rows of three and of two.
 		'paged'          => max( 1, (int) get_query_var( 'paged' ) ),
 		'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
 		'tax_query'      => count( $tax ) > 1 ? $tax : array(), // phpcs:ignore
@@ -96,9 +96,82 @@ function gf_related( $post_id, $n = 3 ) {
 	return get_posts( array( 'post_type' => 'nursing', 'numberposts' => $n, 'post__not_in' => array( $post_id ), 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ), 'tax_query' => array( array( 'taxonomy' => 'seniorliving', 'terms' => $terms ) ) ) ); // phpcs:ignore
 }
 
+/** Every home with the categories it stands in, parents included: id => slugs. In the order of the lists. */
+function gf_home_terms() {
+	$out = get_transient( 'gf_home_terms' );
+	if ( is_array( $out ) ) {
+		return $out;
+	}
+	$out = array();
+	foreach ( get_posts( array( 'post_type' => 'nursing', 'post_status' => 'publish', 'numberposts' => -1, 'fields' => 'ids', 'orderby' => array( 'menu_order' => 'ASC', 'date' => 'DESC' ) ) ) as $id ) {
+		$out[ $id ] = array();
+		$terms      = get_the_terms( $id, 'seniorliving' );
+		foreach ( $terms && ! is_wp_error( $terms ) ? $terms : array() as $t ) {
+			$out[ $id ][] = $t->slug;
+			foreach ( get_ancestors( $t->term_id, 'seniorliving', 'taxonomy' ) as $up ) {
+				$out[ $id ][] = get_term( $up )->slug;
+			}
+		}
+		$out[ $id ] = array_values( array_unique( $out[ $id ] ) );
+	}
+	set_transient( 'gf_home_terms', $out, DAY_IN_SECONDS );
+	return $out;
+}
+
+/** How many homes stand behind every option, given what is already chosen. */
+function gf_facets( $base, $care, $area ) {
+	$n = array_fill_keys( array_merge( wp_list_pluck( gf_choices( 'care' ), 'slug' ), wp_list_pluck( gf_choices( 'areas' ), 'slug' ) ), 0 );
+	foreach ( gf_home_terms() as $have ) {
+		if ( $base && ! in_array( $base, $have, true ) ) {
+			continue;
+		}
+		if ( ! $area || array_intersect( $area, $have ) ) {
+			foreach ( gf_choices( 'care' ) as $c ) {
+				$n[ $c['slug'] ] += (int) in_array( $c['slug'], $have, true );
+			}
+		}
+		if ( ! $care || in_array( $care, $have, true ) ) {
+			foreach ( gf_choices( 'areas' ) as $a ) {
+				$n[ $a['slug'] ] += (int) in_array( $a['slug'], $have, true );
+			}
+		}
+	}
+	return $n;
+}
+
+/** All the cards at once, for the live filter. Asked for once, after the page has loaded. */
+add_action( 'template_redirect', function () {
+	if ( ! isset( $_GET['gf-homes'] ) ) { // phpcs:ignore
+		return;
+	}
+	header( 'X-Robots-Tag: noindex' );
+	header( 'Cache-Control: public, max-age=600' );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	$h = get_transient( 'gf_homes_html' );
+	if ( ! is_string( $h ) ) {
+		$h = '<meta name="robots" content="noindex, nofollow">';
+		$rating = url_to_postid( gf_url( gf( 'rating_url' ) ) ); // The titles of the pages, for a list that changed in place.
+		if ( $rating ) {
+			$h .= '<p data-page="" data-n="' . esc_attr( get_the_title( $rating ) ) . '" data-h="' . esc_attr( gf( 'h1', $rating, get_the_title( $rating ) ) ) . '"></p>';
+		}
+		foreach ( array_merge( gf_choices( 'care' ), gf_choices( 'areas' ) ) as $c ) {
+			$t  = get_term_by( 'slug', $c['slug'], 'seniorliving' );
+			$h .= '<p data-page="' . esc_attr( $c['slug'] ) . '" data-n="' . esc_attr( gf_proof( $t->name ) ) . '" data-h="' . esc_attr( gf( 'h1', 'term:' . $t->term_id, $t->name ) ) . '"></p>';
+		}
+		foreach ( gf_home_terms() as $id => $have ) {
+			ob_start();
+			get_template_part( 'parts/card', null, array( 'id' => $id ) );
+			$h .= '<div data-t="' . esc_attr( implode( ' ', $have ) ) . '">' . preg_replace( '~\s*\n\s*~', '', ob_get_clean() ) . "</div>\n";
+		}
+		set_transient( 'gf_homes_html', $h, DAY_IN_SECONDS );
+	}
+	echo $h; // phpcs:ignore
+	exit;
+}, 0 );
+
 function gf_count( $n ) {
 	$n = (int) $n;
-	echo '<p class="count" role="status">' . ( 1 === $n ? 'בית אבות אחד' : esc_html( number_format_i18n( $n ) ) . ' בתי אבות' ) . '</p>';
+	echo '<div class="found"><p class="count" role="status">' . ( 1 === $n ? 'בית אבות אחד' : '<b>' . esc_html( number_format_i18n( $n ) ) . '</b> בתי אבות' ) . '</p></div>';
 }
 
 /** Care types of one home: its own list, otherwise the care categories it belongs to. */
@@ -177,5 +250,7 @@ function gf_choice_counts() {
 foreach ( array( 'save_post_nursing', 'deleted_post', 'trashed_post', 'set_object_terms', 'edited_seniorliving', 'save_post_page' ) as $gf_h ) {
 	add_action( $gf_h, function () {
 		delete_transient( 'gf_choice_counts' );
+		delete_transient( 'gf_home_terms' );
+		delete_transient( 'gf_homes_html' );
 	} );
 }

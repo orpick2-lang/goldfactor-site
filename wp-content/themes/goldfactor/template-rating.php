@@ -8,7 +8,7 @@ $pid = get_queried_object_id();
 $q  = gf_rating_query();
 get_template_part( 'parts/inner-head', null, array( 'h1' => gf( 'h1', $pid, get_the_title( $pid ) ), 'intro' => gf( 'intro', $pid ) ) );
 ?>
-<section class="list"><div class="wrap">
+<section class="list homes"><div class="wrap">
 	<?php get_template_part( 'parts/filter', null, gf_picked() ); ?>
 	<div class="list-m">
 	<?php if ( $q->have_posts() ) : ?>
